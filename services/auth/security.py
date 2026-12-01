@@ -9,7 +9,8 @@ from cryptography.hazmat.primitives import serialization
 # Argon2 adds a salt which are random extra characters mixed in each time
 # so the same password gives a different hash every time
 from argon2 import PasswordHasher
-from argon2.exceptions import VerifyMismatchError
+from argon2.exceptions import InvalidHashError, VerificationError
+from email_validator import EmailNotValidError, validate_email
 
 ACCESS_TOKEN_SECONDS = 900
 REFRESH_TOKEN_DAYS = 7
@@ -27,8 +28,15 @@ def hash_password(password):
 def verify_password(password_hash, password):
     try:
         return _hasher.verify(password_hash, password)
-    except VerifyMismatchError:
+    except (VerificationError, InvalidHashError):
         return False
+
+
+def normalize_email(email):
+    try:
+        return validate_email(email, check_deliverability=False).normalized.lower()
+    except EmailNotValidError:
+        return None
 
 
 def key_id(public_key):

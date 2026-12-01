@@ -183,3 +183,26 @@ def test_me_for_deleted_user_returns_401(client, db):
     db.users.clear()
     r = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 401
+
+def test_register_rejects_email_with_display_name(client):
+    assert register(client, email="Student <student@lancaster.ac.uk>").status_code == 422
+
+
+def test_login_matches_the_same_unicode_email_written_differently(client):
+    register(client, email="Á@lancaster.ac.uk")              # Á as one code point
+    assert login(client, email="Á@lancaster.ac.uk").status_code == 200  # A + accent
+
+
+def test_login_with_invalid_email_gets_the_generic_401(client):
+    register(client)
+    wrong_password = login(client, password="wrong horse")
+    invalid_email = login(client, email="not-an-email")
+    assert invalid_email.status_code == 401
+    assert invalid_email.json() == wrong_password.json()
+
+
+def test_login_with_broken_stored_hash_returns_401(client, db):
+    register(client)
+    (user,) = db.users.values()
+    user["password_hash"] = "not-an-argon2-hash"
+    assert login(client).status_code == 401

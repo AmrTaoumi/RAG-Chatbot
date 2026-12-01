@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, Field, field_validator
 from fastapi.middleware.cors import CORSMiddleware
 
 import security
@@ -68,8 +68,16 @@ async def lifespan(app):
 
 
 class RegisterRequest(BaseModel): # request model 
-    email: EmailStr
+    email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("email")
+    @classmethod
+    def normalize_email(cls, value):
+        email = security.normalize_email(value)
+        if email is None:
+            raise ValueError("not a valid email address")
+        return email
 
 
 class LoginRequest(BaseModel): #  bad login always gets 401
@@ -97,7 +105,7 @@ def health():
 
 @app.post("/auth/register", status_code=201)
 def register(body: RegisterRequest, conn=Depends(get_conn)):  # get_conn gives this function the database connection
-    email = body.email.lower()
+    email = body.email
     user_id = store.create_user(conn, email, security.hash_password(body.password))
     if user_id is None:
         raise HTTPException(409, "email already registered")
@@ -136,7 +144,8 @@ def me (credentials: HTTPAuthorizationCredentials | None = Depends (bearer) , co
 @app.post("/auth/login")
 def login(body: LoginRequest, response: Response, conn=Depends(get_conn)):
     # 1 check email plus password
-    user = store.get_user_by_email(conn, body.email.lower())
+    email = security.normalize_email(body.email)
+    user = store.get_user_by_email(conn, email) if email else None
     password_hash = user["password_hash"] if user else security.DUMMY_HASH
     valid = security.verify_password(password_hash, body.password)
     if user is None or not valid:

@@ -4,6 +4,8 @@
 
 Update 1: Changes added in Sprint 2 with the auth service, the JWT keys and the Tier 1 tables. 23rd of November, 2026.
 
+Update 2: Auth register, login and `GET /auth/me`, and the access token format (T1-3). 30th of November, 2026.
+
 See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events/event-catalogue.md` for the events and `docs/services/` for one description per service.
 
 ---
@@ -17,7 +19,7 @@ See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events
 | retrieval  | 8003  | Vector search over pgvector                           |
 | chat       | 8004  | Score threshold, prompt + LLM, return answer + citations, serves the web UI |
 | extraction | 8005  | Extract per-page text from fetched PDFs               |
-| auth       | 8006  | Accounts and JWT issuing (Tier 1, only `GET /health` so far) |
+| auth       | 8006  | Accounts and JWT issuing (Tier 1)                     |
 | postgres   | 5432  | pgvector store                                        |
 | rabbitmq   | 5672  | AMQP broker                                           |
 | rabbitmq   | 15672 | Management UI                                         |
@@ -170,7 +172,64 @@ Errors:
 
 ### Auth (`localhost:8006`)
 
-Only `GET /health` so far. Register, login, refresh and logout come with T1-3 and T1-4.
+Register, login and `GET /auth/me` so far. Refresh and logout come with T1-4.
+
+Emails: register and login both validate the email with `email-validator` (no DNS lookup), take its normalised form and lowercase it. So `Student@Lancaster.AC.UK` and `student@lancaster.ac.uk` are the same account. Addresses with a display name (`Name <a@b.com>`) are not accepted.
+
+**POST /auth/register**
+
+Request:
+```json
+{"email": "student@lancaster.ac.uk", "password": "correct horse"}
+```
+
+`password` is 8–128 characters and stored only as an Argon2 hash, never in plain text.
+
+Response `201 Created`:
+```json
+{"user_id": "6f1c2a9e-4b7d-4c3e-9a51-2d8f0e7b3c10", "email": "student@lancaster.ac.uk"}
+```
+
+Errors:
+- `409` with `{"detail": "email already registered"}` — the email is already taken, in any letter case.
+- `422` — email not valid or over 254 characters, or password under 8 or over 128 characters.
+
+**POST /auth/login**
+
+Request: same body as register.
+
+Response `200 OK`:
+```json
+{"access_token": "eyJhbGciOiJSUzI1NiIs...", "token_type": "bearer", "expires_in": 900}
+```
+
+Also sets the refresh token cookie: `refresh_token=<random opaque token>; HttpOnly; SameSite=Strict; Path=/auth; Max-Age=604800` (7 days). No `Secure` flag while the app runs on plain `http://localhost`. Only the SHA-256 hash of the refresh token is stored in `refresh_tokens`. The UI must call login with `credentials: "include"`, otherwise the browser drops the cookie.
+
+Errors:
+- `401` with `{"detail": "invalid email or password"}` — wrong password, unknown email or an email that is not valid. All three get the same message, and an unknown email is still checked against a dummy hash, so the response takes the same time.
+- `422` — a field missing, email over 254 or password over 128 characters.
+
+No limit on login attempts in Sprint 2 (decision in #82).
+
+**GET /auth/me**
+
+Header: `Authorization: Bearer <access_token>`
+
+Response `200 OK`:
+```json
+{"user_id": "6f1c2a9e-4b7d-4c3e-9a51-2d8f0e7b3c10", "email": "student@lancaster.ac.uk"}
+```
+
+Errors (all with the `WWW-Authenticate: Bearer` header):
+- `401` with `{"detail": "not authorized"}` — no bearer token.
+- `401` with `{"detail": "invalid token"}` — the token fails the checks below, or its user no longer exists.
+
+**Access token** (JWT, signed by auth with the RS256 private key, valid 15 minutes)
+
+- Header: `alg` is `RS256`, `kid` identifies the key (see below).
+- Claims: `sub` (user ID), `email`, `iat`, `exp` (`iat` + 900), `jti` (random UUID, different for every token).
+- `kid`: the first 16 hex characters of the SHA-256 of the public key in DER `SubjectPublicKeyInfo` form (`security.key_id` in auth). Chat can compute the same value from its public key, so a different `kid` means auth and chat have different keys.
+- To accept a token, a service checks the signature with the public key, allows only `RS256` (never `none` or `HS256`), requires `sub`, `exp`, `iat` and `jti`, and rejects it once `exp` has passed.
 
 CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS` (the chat UI, `http://localhost:8004`), with credentials, methods `GET` and `POST`, and the `Authorization` and `Content-Type` headers. Other origins get no `Access-Control-Allow-Origin`, so the browser blocks them.
 

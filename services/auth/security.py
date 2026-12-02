@@ -14,6 +14,7 @@ from email_validator import EmailNotValidError, validate_email
 
 ACCESS_TOKEN_SECONDS = 900
 REFRESH_TOKEN_DAYS = 7
+REFRESH_TOKEN_SECONDS = REFRESH_TOKEN_DAYS * 24 * 3600  # cookie max_age needs seconds
 
 _hasher = PasswordHasher()
 

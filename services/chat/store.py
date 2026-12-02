@@ -1,3 +1,10 @@
+import uuid
+
+from psycopg.types.json import Jsonb #psycopg's wrapper for saving a Python list or dict into a jsonb column.
+
+TITLE_MAX = 100
+
+
 TABLES = [
     """
     CREATE TABLE IF NOT EXISTS conversations (
@@ -26,3 +33,29 @@ TABLES = [
 def ensure_tables(conn):
     for sql in TABLES:
         conn.execute(sql)
+
+
+
+def create_conversation(conn, user_id, title): #start a new chat
+    conversation_id = str(uuid.uuid4())
+    conn.execute(
+        "INSERT INTO conversations (id, user_id, title) VALUES (%s, %s, %s)",
+        (conversation_id, user_id, title[:TITLE_MAX]),
+    )
+    return conversation_id
+
+
+def conversation_belongs_to(conn, conversation_id, user_id):
+    row = conn.execute(
+        "SELECT 1 FROM conversations WHERE id = %s AND user_id = %s",
+        (conversation_id, user_id),
+    ).fetchone()
+    return row is not None
+
+
+def add_message(conn, conversation_id, role, content, citations=None): # adds row for user and one for assistent 
+    conn.execute(
+        "INSERT INTO messages (id, conversation_id, role, content, citations) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (str(uuid.uuid4()), conversation_id, role, content, Jsonb(citations or [])),
+    )

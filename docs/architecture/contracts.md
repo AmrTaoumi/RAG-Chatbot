@@ -132,9 +132,16 @@ Response `200 OK`: `text/html`
 
 **POST /chat**
 
-Request:
+Needs `Authorization: Bearer <access token>` from auth's `/auth/login`.
+
+Request, new conversation:
 ```json
 {"question": "what is the late submission penalty?"}
+```
+
+Request, follow-up in an existing conversation:
+```json
+{"question": "is there an extension?", "conversation_id": "c456"}
 ```
 
 Response `200 OK`:
@@ -147,7 +154,8 @@ Response `200 OK`:
       "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
       "page": 3
     }
-  ]
+  ],
+  "conversation_id": "c456"
 }
 ```
 
@@ -157,13 +165,18 @@ Fallback (no source found):
 ```json
 {
   "answer": "not certain / no source found",
-  "citations": []
+  "citations": [],
+  "conversation_id": "c456"
 }
 ```
 
 Chat returns the fallback without calling the LLM when retrieval returns no results or the top result's `score` is below `SCORE_THRESHOLD` (default `0.6`). It also returns the fallback when the LLM answer cites no valid source.
 
+Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too. The user ID always comes from the token, never from the request body.
+
 Errors:
+- `401` with `{"detail": "not authenticated"}` or `{"detail": "invalid or expired token"}` — no token, or the token is invalid or expired.
+- `404` with `{"detail": "conversation not found"}` — `conversation_id` does not exist or belongs to another user. Nothing is saved and the LLM is not called.
 - `422` — `question` missing or empty.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.

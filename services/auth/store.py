@@ -30,6 +30,44 @@ def save_refresh_token(conn, user_id, token_hash, expires_at):
         (str(uuid.uuid4()), user_id, token_hash, expires_at),
     )
 
+
+def get_refresh_token(conn, token_hash):
+    return conn.execute(
+        "SELECT user_id, expires_at, revoked_at FROM refresh_tokens WHERE token_hash = %s",
+        (token_hash,),
+    ).fetchone()
+
+
+def rotate_refresh_token(conn, old_hash, new_hash, expires_at):
+    # revoke the old token only if it is still active,
+    # so two requests with the same token cannot both get a new one
+    row = conn.execute(
+        "UPDATE refresh_tokens SET revoked_at = now() "
+        "WHERE token_hash = %s AND revoked_at IS NULL AND expires_at > now() "
+        "RETURNING user_id",
+        (old_hash,),
+    ).fetchone()
+    if row is None:
+        return None
+    save_refresh_token(conn, row["user_id"], new_hash, expires_at)
+    return row["user_id"]
+
+
+def revoke_refresh_token(conn, token_hash):
+    row = conn.execute(
+        "UPDATE refresh_tokens SET revoked_at = now() "
+        "WHERE token_hash = %s AND revoked_at IS NULL RETURNING user_id",
+        (token_hash,),
+    ).fetchone()
+    return row["user_id"] if row else None
+
+
+def revoke_all_refresh_tokens(conn, user_id):
+    conn.execute(
+        "UPDATE refresh_tokens SET revoked_at = now() WHERE user_id = %s AND revoked_at IS NULL",
+        (user_id,),
+    )
+
 TABLES = [
     """
     CREATE TABLE IF NOT EXISTS users (

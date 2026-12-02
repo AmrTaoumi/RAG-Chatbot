@@ -14,10 +14,11 @@ import pika
 import psycopg
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
 import store
+from auth import get_user_id
 from client import ask
 from prompt import FALLBACK_ANSWER, build_messages, build_response
 
@@ -126,9 +127,9 @@ def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 @app.post("/chat")
-def chat(request: ChatRequest):
+def chat(request: ChatRequest, user_id: str = Depends(get_user_id)):
     correlation_id = str(uuid.uuid4())
-    logger.info("chat request correlationId=%s", correlation_id)
+    logger.info("chat request correlationId=%s user_id=%s", correlation_id, user_id)
 
     try:
         snippets = search(request.question, correlation_id)

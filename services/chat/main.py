@@ -181,3 +181,28 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
         correlation_id, conversation_id, len(result["citations"]),
     )
     return {**result, "conversation_id": conversation_id}
+
+
+
+
+def not_found():
+    return HTTPException(status_code=404, detail="conversation not found")
+
+
+@app.get("/conversations")
+def list_my_conversations(user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
+    return {"conversations": store.list_conversations(conn, user_id)}
+
+
+@app.get("/conversations/{conversation_id}/messages")
+def get_my_messages(conversation_id: str, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
+    if not store.conversation_belongs_to(conn, conversation_id, user_id):
+        raise not_found()
+    return {"conversation_id": conversation_id, "messages": store.list_messages(conn, conversation_id)}
+
+
+@app.delete("/conversations/{conversation_id}", status_code=204)
+def delete_my_conversation(conversation_id: str, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
+    if not store.delete_conversation(conn, conversation_id, user_id):
+        raise not_found()
+    logger.info("conversation deleted conversation_id=%s user_id=%s", conversation_id, user_id)

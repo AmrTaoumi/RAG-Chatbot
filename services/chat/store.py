@@ -59,3 +59,26 @@ def add_message(conn, conversation_id, role, content, citations=None): # adds ro
         "VALUES (%s, %s, %s, %s, %s)",
         (str(uuid.uuid4()), conversation_id, role, content, Jsonb(citations or [])),
     )
+
+
+def list_conversations(conn, user_id): #gives all conversations owned by this user
+    return conn.execute(
+        "SELECT id, title, created_at FROM conversations WHERE user_id = %s ORDER BY created_at DESC",
+        (user_id,),
+    ).fetchall()
+
+
+def list_messages(conn, conversation_id): # gives all messages in a specific conversation from oldest first
+    return conn.execute(
+        "SELECT role, content, citations, created_at FROM messages "
+        "WHERE conversation_id = %s ORDER BY created_at, id",
+        (conversation_id,),
+    ).fetchall()
+
+
+def delete_conversation(conn, conversation_id, user_id): #delete this conversation, but only if it's this user's
+    row = conn.execute(
+        "DELETE FROM conversations WHERE id = %s AND user_id = %s RETURNING id",
+        (conversation_id, user_id),
+    ).fetchone()
+    return row is not None

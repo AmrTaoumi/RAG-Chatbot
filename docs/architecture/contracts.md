@@ -181,6 +181,42 @@ Errors:
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.
 
+**GET /conversations**
+
+Needs `Authorization: Bearer <access token>`. Returns the user's own conversations, newest first.
+
+Response `200 OK`:
+```json
+{
+  "conversations": [
+    {"id": "c456", "title": "what is the late submission penalty?", "created_at": "2026-12-03T10:00:00Z"}
+  ]
+}
+```
+
+**GET /conversations/{id}/messages**
+
+Needs `Authorization: Bearer <access token>`. Returns the messages of one of the user's conversations, oldest first.
+
+Response `200 OK`:
+```json
+{
+  "conversation_id": "c456",
+  "messages": [
+    {"role": "user", "content": "what is the late submission penalty?", "citations": [], "created_at": "2026-12-03T10:00:00Z"},
+    {"role": "assistant", "content": "A 5-mark deduction per day up to a maximum of 5 days...", "citations": [{"title": "Academic Integrity Regulations", "url": "https://www.lancaster.ac.uk/.../Academic-Integrity-Regs.pdf", "page": 3}], "created_at": "2026-12-03T10:00:01Z"}
+  ]
+}
+```
+
+**DELETE /conversations/{id}**
+
+Needs `Authorization: Bearer <access token>`. Deletes one of the user's conversations and all its messages. Response `204 No Content`.
+
+Errors for all three:
+- `401` — no token, or the token is invalid or expired.
+- `404` with `{"detail": "conversation not found"}` — the conversation does not exist or belongs to another user (GET messages and DELETE).
+
 ---
 
 ### Auth (`localhost:8006`)

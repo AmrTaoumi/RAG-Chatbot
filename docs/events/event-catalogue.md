@@ -175,7 +175,7 @@ Purpose: Record which chunks were returned for a query, for later analysis.
 ## AnswerGenerated
 Triggered by: chat  
 Consumed by: none yet  
-Purpose: Record the question, answer and citations that were returned to the user.
+Purpose: Record the question, answer and citations that were returned to the user, and which user and conversation they belong to.
 
 ```json
 {
@@ -192,7 +192,10 @@ Purpose: Record the question, answer and citations that were returned to the use
         "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
         "page": 3
       }
-    ]
+    ],
+    "user_id": "u123",
+    "conversation_id": "c456"
   }
 }
 ```
+`user_id` is the `sub` of the access token. `conversation_id` is the conversation the question and answer were saved in.

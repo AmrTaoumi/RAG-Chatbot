@@ -8,6 +8,8 @@ Update 2: Auth register, login and `GET /auth/me`, and the access token format (
 
 Update 3: Auth refresh and logout, refresh token rotation and the reuse rule (T1-4). 1st of December, 2026.
 
+Update 4: Auth publishes `UserLoggedIn` and `UserLoggedOut` (T1-8). 3rd of December, 2026.
+
 See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events/event-catalogue.md` for the events and `docs/services/` for one description per service.
 
 ---
@@ -207,6 +209,8 @@ Response `200 OK`:
 
 Also sets the refresh token cookie: `refresh_token=<random opaque token>; HttpOnly; SameSite=Strict; Path=/auth; Max-Age=604800` (7 days). No `Secure` flag while the app runs on plain `http://localhost`. Only the SHA-256 hash of the refresh token is stored in `refresh_tokens`. The UI must call login with `credentials: "include"`, otherwise the browser drops the cookie.
 
+After saving the refresh token, auth publishes `UserLoggedIn` (see `docs/events/event-catalogue.md`). A failed login publishes nothing. If RabbitMQ is down, the login still succeeds.
+
 Errors:
 - `401` with `{"detail": "invalid email or password"}` — wrong password, unknown email or an email that is not valid. All three get the same message, and an unknown email is still checked against a dummy hash, so the response takes the same time.
 - `422` — a field missing, email over 254 or password over 128 characters.
@@ -229,6 +233,8 @@ Reuse: if a revoked refresh token (rotated or logged out) is sent again, auth al
 No body. Revokes the refresh token in the cookie and clears the cookie (`refresh_token=""; Max-Age=0; Path=/auth`).
 
 Response `204 No Content`, also when the cookie is missing, unknown or already revoked. The access token stays valid until it expires (at most 15 minutes), so the UI must drop it from memory.
+
+When the logout revokes a token, auth publishes `UserLoggedOut`. A logout that revokes nothing publishes nothing.
 
 **GET /auth/me**
 
@@ -282,7 +288,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `JWT_PUBLIC_KEY_PATH`  | chat     | Set by compose to `/run/secrets/jwt_public_key`. Chat won't start without a valid RSA key (2048 bits or more) |
 | `JWT_PRIVATE_KEY_FILE`, `JWT_PUBLIC_KEY_FILE` | compose, `scripts/gen-keys.sh` | Key files on the host, default `./keys/jwt_private.pem` and `./keys/jwt_public.pem`. Never committed. The script reads them from the shell, not `.env` |
 | `DATABASE_URL`       | ingestion, extraction, indexing, retrieval, chat, auth | Built by compose from `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` |
-| `RABBITMQ_URL`       | all six services | Built by compose from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`. Auth doesn't publish anything yet |
+| `RABBITMQ_URL`       | all six services | Built by compose from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`. Auth only publishes (`UserLoggedIn`, `UserLoggedOut`) and consumes nothing |
 
 ---
 

@@ -37,7 +37,7 @@ ROUTING_KEY = "answer.generated"
 
 STATIC_DIR = Path(__file__).parent / "static"
 
-SCORE_THRESHOLD = float( os.environ.get("SCORE_THRESHOLD") or "0.6" )
+SCORE_THRESHOLD = float( os.environ.get("SCORE_THRESHOLD") or "0.58" )
 
 MIN_KEY_BITS = 2048
 

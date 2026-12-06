@@ -113,20 +113,26 @@ def test_broker_failure_does_not_fail_search(monkeypatch):
     assert client.get("/search", params={"q": "x"}).status_code == 200
 
 
-def test_are_neighbours():
-    a = {"chunk_id": "abc-p3-c4", "doc_id": "abc", "page": 3}
-    assert main.are_neighbours(a, {"chunk_id": "abc-p3-c5", "doc_id": "abc", "page": 3})
-    assert not main.are_neighbours(a, {"chunk_id": "abc-p3-c6", "doc_id": "abc", "page": 3})
-    assert not main.are_neighbours(a, {"chunk_id": "abc-p4-c5", "doc_id": "abc", "page": 4})
-    assert not main.are_neighbours(a, {"chunk_id": "xyz-p3-c5", "doc_id": "xyz", "page": 3})
+def test_find_group():
+    a = {"chunk_id": "abc-p3-c4", "doc_id": "abc", "page": 3, "merged": [4]}
+    assert main.find_group({"chunk_id": "abc-p3-c5", "doc_id": "abc", "page": 3}, [a]) is a
+    assert main.find_group({"chunk_id": "abc-p3-c3", "doc_id": "abc", "page": 3}, [a]) is a
+    assert main.find_group({"chunk_id": "abc-p3-c6", "doc_id": "abc", "page": 3}, [a]) is None
+    assert main.find_group({"chunk_id": "abc-p4-c5", "doc_id": "abc", "page": 4}, [a]) is None
+    assert main.find_group({"chunk_id": "xyz-p3-c5", "doc_id": "xyz", "page": 3}, [a]) is None
 
-def test_search_skips_neighbouring_chunks(monkeypatch, published):
+
+def test_search_merges_neighbouring_chunks(monkeypatch, published):
     rows = [
-        ("d-p3-c0", "d", "Title", "http://u", 3, "a", 0.9),
-        ("d-p3-c1", "d", "Title", "http://u", 3, "b", 0.8),   # neighbour of c0, skipped
-        ("d-p4-c0", "d", "Title", "http://u", 4, "c", 0.7),
+        ("d-p3-c1", "d", "Title", "http://u", 3, "b", 0.9),
+        ("d-p4-c0", "d", "Title", "http://u", 4, "c", 0.8),
+        ("d-p3-c0", "d", "Title", "http://u", 3, "a", 0.7),   # neighbour of c1, joined in front of it
+        ("d-p3-c5", "d", "Title", "http://u", 3, "x", 0.6),   # not a neighbour, and k is full
     ]
     monkeypatch.setattr(main.psycopg, "connect", lambda *a, **kw: fake_conn(rows))
-    ids = [r["chunk_id"] for r in client.get("/search", params={"q": "x", "k": 2}).json()["results"]]
-    assert ids == ["d-p3-c0", "d-p4-c0"]
+    results = client.get("/search", params={"q": "x", "k": 2}).json()["results"]
+    assert [r["chunk_id"] for r in results] == ["d-p3-c1", "d-p4-c0"]
+    assert results[0]["text"] == "a b"
+    assert "merged" not in results[0]
+
 

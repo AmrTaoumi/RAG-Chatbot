@@ -39,14 +39,22 @@ SEARCH_SQL = """
     ORDER BY embedding <=> %(v)s::vector, chunk_id
     LIMIT %(k)s
 """
-def are_neighbours(a, b):
-    # chunk_id is "{doc_id}-p{page}-c{index}"; chunks next to each other on one page share 40 tokens
-    if a["doc_id"] != b["doc_id"] or a["page"] != b["page"]:
-        return False
-    index_a = int(a["chunk_id"].rsplit("-c", 1)[1])
-    index_b = int(b["chunk_id"].rsplit("-c", 1)[1])
-    return abs(index_a - index_b) == 1
+MAX_MERGED = 3  # at most 3 neighbouring chunks (about 520 tokens) joined into one snippet
 
+
+def chunk_index(result):
+    # chunk_id is "{doc_id}-p{page}-c{index}"
+    return int(result["chunk_id"].rsplit("-c", 1)[1])
+
+
+def find_group(result, picked):
+    # the picked snippet this chunk sits directly before or after on the same page, or None
+    for p in picked:
+        if p["doc_id"] == result["doc_id"] and p["page"] == result["page"]:
+            i = chunk_index(result)
+            if i == min(p["merged"]) - 1 or i == max(p["merged"]) + 1:
+                return p
+    return None
 
 
 
@@ -70,14 +78,24 @@ def run_search(vector, k): #finds the closest chunks in the database
         for r in rows
     ]
 
-    # a neighbour of a chunk already picked repeats most of its text, so it is skipped to leave room for other pages
+    
+     # a neighbour of a picked chunk holds the previous or next part of the same page,
+    # so it is joined onto that snippet instead of taking its own slot or being dropped
     picked = []
     for result in results:
-        if any(are_neighbours(result, p) for p in picked):
-            continue
-        picked.append(result)
-        if len(picked) == k:
-            break
+        group = find_group(result, picked)
+        if group is None:
+            if len(picked) < k:
+                result["merged"] = [chunk_index(result)]
+                picked.append(result)
+        elif len(group["merged"]) < MAX_MERGED:
+            if chunk_index(result) < min(group["merged"]):
+                group["text"] = result["text"] + " " + group["text"]
+            else:
+                group["text"] = group["text"] + " " + result["text"]
+            group["merged"].append(chunk_index(result))
+    for p in picked:
+        del p["merged"]
     return picked
 
 

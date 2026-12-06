@@ -1,0 +1,144 @@
+# Retrieval and answer evaluation
+
+A fixed set of 55 MARP questions. Each has the document and page that should be retrieved, and the key points a correct answer must contain. Run it before and after every change to retrieval, indexing, the prompt or `SCORE_THRESHOLD`, and compare the two runs. This is backlog item 2 (test catalogue) and the measurement for item 5 (re-tune `SCORE_THRESHOLD`).
+
+It measures two things:
+
+- **Retrieval quality**: does `/search` return the page that holds the answer? Free and fast, so run it on every change.
+- **Answer accuracy**: does `/chat` give the right answer and cite that page? Uses the OpenRouter quota.
+
+Files:
+
+- `questions.json`: the question set. Do not edit it between a "before" and an "after" run; `compare` warns if the questions or answer patterns changed.
+- `run_eval.py`: runs the set, re-grades saved runs and compares runs. Python 3.10+, standard library only.
+- `results/`: one JSON file per run, plus a Markdown review sheet for runs that asked chat.
+
+## Workflow
+
+The stack must be running with the MARP documents indexed (README: Setup and Run).
+
+1. **Before the change**, take a baseline:
+   ```bash
+   python eval/run_eval.py run --label before-chunk-300
+   ```
+2. Make the change. If it touches chunking or the embedding model, re-index everything before measuring: `docker compose down -v`, then `up --build -d` and `POST /discover`.
+3. **After the change**, run again with a new label:
+   ```bash
+   python eval/run_eval.py run --label after-chunk-300
+   ```
+4. Compare, and paste the output into the pull request:
+   ```bash
+   python eval/run_eval.py compare eval/results/<before>.json eval/results/<after>.json
+   ```
+
+A retrieval-only run makes no LLM calls and takes about 30 seconds.
+
+## What is measured
+
+Each question is sent to retrieval `GET /search` with `k=20`. A result matches when its title and page equal an expected source.
+
+| Measure | Meaning |
+|---------|---------|
+| rank | Position of the expected source in the 20 results, or `miss`. For `multi` questions every listed source is needed, so rank is the worst of them. |
+| hit@1, hit@3, hit@8 | Share of questions whose rank is at most 1, 3 or 8. **hit@8 is the one that matters for answers**: chat sends only the top 8 chunks to the LLM. |
+| MRR | Mean of 1/rank (0 for a miss). Moves even when a source goes from rank 6 to 2, so small improvements show. |
+| stale ranked above current | `version` questions where the 2025-26 page outranked the 2026-27 one. |
+| threshold sweep | For each threshold: how many in-scope questions have a top score high enough to reach the LLM, and how many out-of-scope questions fall back. Use it to choose `SCORE_THRESHOLD`: the right value lets all in-scope questions through and stops all out-of-scope ones. |
+
+The first baseline (`results/20261206-062623-baseline.json`, commit `f9c5ded`): hit@1 0.396, hit@3 0.583, hit@8 0.729, MRR 0.522. At `SCORE_THRESHOLD` 0.6, P1 ("I was sick on the day of my exam, what should I do?") scores 0.595 and falls back even though rank 1 is the right page.
+
+## Question categories
+
+| Category | Tests |
+|----------|-------|
+| fact | One fact in the regulations' own wording. |
+| paraphrase | The same kind of fact in everyday student wording. |
+| table | Numbers from tables and lists (late penalty table, class boundaries). |
+| multi | Answers spread over two pages or documents; all are needed. |
+| version | PGT 2025-26 and 2026-27 are both indexed; the current rule must win. |
+| partial | Topic covered, exact number missing. Chat should say what MARP does say and that the number is not given, not fall back. |
+| out_of_scope | Nothing in MARP. Should fall back without calling the LLM. |
+| advice | Asks for a recommendation; the answer must only state the rules. |
+
+Each expected source has an `evidence` phrase copied from the chunk text. All 55 were checked against the `chunks` table on 2026-12-06. If MARP is re-published and pages move, search the chunks for the evidence phrase to find the new page, and start a new baseline.
+
+## Answer accuracy (`--chat`)
+
+`--chat` also sends each question to `POST /chat` and grades the answer:
+
+```bash
+python eval/run_eval.py run --label prompt-v2 --chat --core
+```
+
+Each question in `questions.json` has `points`: the facts a correct answer must state, each with regular expressions that find it (case-insensitive, after `[n]` markers are removed). Some also have `forbid`: things a correct answer must not say, such as the 2025-26 figure in V1. Extra checks are built in:
+
+- `partial` questions must also say that MARP does not give the exact detail.
+- `advice` questions must not give a recommendation.
+- `out_of_scope` questions must return exactly `not certain / no source found` with no citations.
+
+| Measure | Meaning |
+|---------|---------|
+| answer accuracy | Share of answers that state every point and nothing forbidden. A fallback where an answer was expected counts as wrong. |
+| key points found | Share of all points found. Moves when an answer gets more complete without becoming fully correct. |
+| citation accuracy | Share of answers that cite an expected page (every page for `multi`). |
+| pass | Correct answer **and** expected page cited. |
+
+### Why an answer failed
+
+Every failed answer gets a **likely cause**, worked out from the retrieval rank, the top score and the grading. The cause is printed under the question, written in the review sheet and counted in the summary (`failures by likely cause`).
+
+| Cause | When | Where to fix |
+|-------|------|--------------|
+| retrieval | Expected page ranked below 8 (or not in the top 20), so the LLM never saw it | chunking, embedding, search |
+| threshold | Top score under `SCORE_THRESHOLD`, so the LLM was never asked; or an off-topic question scored above it and got an answer | `SCORE_THRESHOLD` (use the sweep) |
+| llm | Expected page was in the top 8 but the answer is the fallback, misses points or says something forbidden | prompt, model |
+| citation | Answer is right and the page was in the top 8, but it cites other pages | prompt, citation parsing |
+| cache | Served from cache after a re-index (`--expect-uncached`) | cache invalidation |
+| service | `/chat` returned an error (502 LLM, 503 retrieval) | the failing service |
+
+The rank comes from the eval's own `/search` call. It is the same search chat makes (same question, same index), so it shows what chat sent to the LLM. `--threshold` must match chat's `SCORE_THRESHOLD`, or the threshold causes will be wrong.
+
+The patterns cannot judge everything. Every chat run also writes a review sheet (`results/<run>.md`) with the expected points ticked or not, the answer, its citations and a "Your verdict" line. Read every answer that is not `correct`. If a correct answer was marked wrong because it was worded differently, widen the pattern in `questions.json` and re-grade the saved run, with no new LLM calls:
+
+```bash
+python eval/run_eval.py regrade eval/results/<run>.json
+```
+
+Change patterns only between experiments, not between the "before" and "after" runs of one change, and re-grade both runs so they use the same patterns.
+
+First answer baseline (`results/20261206-064623-answers-baseline.json`, 16 core questions): answer accuracy 0.75 (12 correct, 1 partly, 3 wrong), key points found 0.76, citation accuracy 0.75. The four failures:
+
+| ID | Question | What went wrong |
+|----|----------|-----------------|
+| P1 | I was sick on the day of my exam, what should I do? | Fallback: the top score 0.595 is under `SCORE_THRESHOLD` 0.6, although rank 1 is the right page. |
+| P5 | Can I use ChatGPT to write my essay? | Says MARP has no rule on ChatGPT. The False Authorship page was not retrieved. |
+| V1 | How many credits can be compensated on a taught Masters degree? | Fallback: the 2026-27 compensation page was not retrieved. |
+| A1 | Should I appeal my dissertation mark? | Gives no recommendation (correct) but leaves out the grounds for appeal: that page ranked 10th. |
+
+The run labels them retrieval (P5, V1, A1) and threshold (P1): none is an LLM problem.
+
+**Quota.** The free OpenRouter model allows 20 requests a minute and 50 a day, counting chat's retries. `--core` (16 questions, about 14 LLM calls because out-of-scope questions stop before the LLM) fits several runs a day; the full set (about 49 calls) uses a whole day. `--delay` (default 4 s) spaces the calls. `--ids F1,P2` and `--categories table,paraphrase` pick other subsets.
+
+## Cache check (Tier 2)
+
+The cache must not return an answer built from chunks that have since been re-indexed. Once `/chat` returns `cached`, check it like this:
+
+1. Fill the cache, then confirm it is used: the second run should show answers `(cached)`.
+   ```bash
+   python eval/run_eval.py run --label cache-fill --chat --ids F1,M3,P9
+   python eval/run_eval.py run --label cache-hit --chat --ids F1,M3,P9
+   ```
+2. Re-index Academic Appeals without wiping the database. Ingestion only skips URLs it has seen, so forget this one and discover again. The pipeline replaces the document's chunks and sends `ChunksIndexed`:
+   ```bash
+   docker compose exec postgres psql -U rag -d rag \
+     -c "DELETE FROM discovered_documents WHERE url LIKE '%Academic-Appeals.pdf'"
+   curl -X POST localhost:8001/discover
+   docker compose logs -f indexing   # wait for ChunksIndexed
+   ```
+3. Ask again and fail any cached answer:
+   ```bash
+   python eval/run_eval.py run --label cache-after-reindex --chat --ids F1,M3,P9 --expect-uncached
+   ```
+   No answer may be marked `(cached)`. With `--expect-uncached`, any answer that comes back `cached: true` fails with the note "served from cache after a re-index", which means the cache survived the re-index.
+
+Do not use `docker compose down -v` for this check: it deletes the cache table too, so the check would pass even if invalidation is broken.

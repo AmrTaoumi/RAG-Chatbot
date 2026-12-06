@@ -50,7 +50,7 @@ def test_search_uses_cosine_operator_and_k(monkeypatch, published):
     client.get("/search", params={"q": "x", "k": 7})
     sql, params = conn.execute.call_args.args
     assert "<=>" in sql and "ORDER BY" in sql and "chunk_id" in sql
-    assert params["k"] == 7
+    assert params["k"] == 21
 
 
 @pytest.mark.parametrize("params", [{}, {"q": ""}, {"q": "x", "k": 0}, {"q": "x", "k": 21}])
@@ -111,3 +111,22 @@ def test_broker_failure_does_not_fail_search(monkeypatch):
     monkeypatch.setattr(main.pika, "BlockingConnection", boom)
     monkeypatch.setattr(main.psycopg, "connect", lambda *a, **kw: fake_conn([ROW]))
     assert client.get("/search", params={"q": "x"}).status_code == 200
+
+
+def test_are_neighbours():
+    a = {"chunk_id": "abc-p3-c4", "doc_id": "abc", "page": 3}
+    assert main.are_neighbours(a, {"chunk_id": "abc-p3-c5", "doc_id": "abc", "page": 3})
+    assert not main.are_neighbours(a, {"chunk_id": "abc-p3-c6", "doc_id": "abc", "page": 3})
+    assert not main.are_neighbours(a, {"chunk_id": "abc-p4-c5", "doc_id": "abc", "page": 4})
+    assert not main.are_neighbours(a, {"chunk_id": "xyz-p3-c5", "doc_id": "xyz", "page": 3})
+
+def test_search_skips_neighbouring_chunks(monkeypatch, published):
+    rows = [
+        ("d-p3-c0", "d", "Title", "http://u", 3, "a", 0.9),
+        ("d-p3-c1", "d", "Title", "http://u", 3, "b", 0.8),   # neighbour of c0, skipped
+        ("d-p4-c0", "d", "Title", "http://u", 4, "c", 0.7),
+    ]
+    monkeypatch.setattr(main.psycopg, "connect", lambda *a, **kw: fake_conn(rows))
+    ids = [r["chunk_id"] for r in client.get("/search", params={"q": "x", "k": 2}).json()["results"]]
+    assert ids == ["d-p3-c0", "d-p4-c0"]
+

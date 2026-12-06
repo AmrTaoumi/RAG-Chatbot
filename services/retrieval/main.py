@@ -39,14 +39,25 @@ SEARCH_SQL = """
     ORDER BY embedding <=> %(v)s::vector, chunk_id
     LIMIT %(k)s
 """
+def are_neighbours(a, b):
+    # chunk_id is "{doc_id}-p{page}-c{index}"; chunks next to each other on one page share 40 tokens
+    if a["doc_id"] != b["doc_id"] or a["page"] != b["page"]:
+        return False
+    index_a = int(a["chunk_id"].rsplit("-c", 1)[1])
+    index_b = int(b["chunk_id"].rsplit("-c", 1)[1])
+    return abs(index_a - index_b) == 1
+
+
+
+
 
 
 def run_search(vector, k): #finds the closest chunks in the database
     # pgvector accepts a vector written as text
     v = "[" + ",".join(str(x) for x in vector) + "]"
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as conn:
-        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k}).fetchall() # executes the SQL query
-    return [
+        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k * 3}).fetchall() # executes the SQL query
+    results= [
         {
             "chunk_id": r[0],
             "doc_id": r[1],
@@ -58,6 +69,16 @@ def run_search(vector, k): #finds the closest chunks in the database
         }
         for r in rows
     ]
+
+    # a neighbour of a chunk already picked repeats most of its text, so it is skipped to leave room for other pages
+    picked = []
+    for result in results:
+        if any(are_neighbours(result, p) for p in picked):
+            continue
+        picked.append(result)
+        if len(picked) == k:
+            break
+    return picked
 
 
 EXCHANGE = "rag.topic" # the exchange receives messages and routes them to matching queues

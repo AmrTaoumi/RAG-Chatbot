@@ -313,7 +313,7 @@ Retrieval reads this table, read-only.
 
 | Column          | Type          | Notes                                   |
 |-----------------|---------------|-----------------------------------------|
-| `url`           | `TEXT` PK     | One row per PDF URL, written once the `DocumentDiscovered` event is confirmed |
+| `url`           | `TEXT` PK     | One row per PDF URL. Discovery writes it once the `DocumentDiscovered` event is confirmed, but the fetcher can create it first when it saves the dates. Both use `ON CONFLICT`, so whichever comes second does not fail |
 | `last_modified` | `TIMESTAMPTZ` | The PDF's `Last-Modified` response header, saved when the fetcher downloads it. Null if the site sends none or it can't be parsed |
 | `fetched_at`    | `TIMESTAMPTZ` | When the fetcher downloaded the PDF. Null until then |
 

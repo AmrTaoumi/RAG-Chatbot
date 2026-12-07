@@ -166,7 +166,7 @@ This makes `keys/jwt_private.pem` (auth uses it to sign tokens) and `keys/jwt_pu
 docker compose up --build -d
 ```
 
-The first build takes several minutes. After start-up, give indexing and retrieval up to a minute to load the embedding model. Then check:
+The first build takes several minutes. After start-up, give indexing and retrieval up to a minute to load the embedding model. Compose checks each app service's `/health` every 10 seconds: `docker compose ps` shows `healthy` once a service answers. Chat starts only after retrieval is healthy. Or check by hand:
 
 ```bash
 curl localhost:8001/health      # ingestion  -> {"status":"ok"}

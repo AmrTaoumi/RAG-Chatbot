@@ -1,3 +1,11 @@
+x-app-healthcheck: &app-healthcheck
+  # no curl in the images, so use python; urlopen errors on a non-2xx
+  test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+  interval: 10s
+  timeout: 5s
+  retries: 5
+  start_period: 20s
+
 services:
   rabbitmq:
     image: rabbitmq:3.13-management
@@ -27,6 +35,7 @@ services:
 
   ingestion:
     build: ./services/ingestion
+    healthcheck: *app-healthcheck
     ports:
       - "8001:8000"
     env_file: .env
@@ -43,6 +52,7 @@ services:
 
   extraction:
     build: ./services/extraction
+    healthcheck: *app-healthcheck
     ports:
       - "8005:8000"
     env_file: .env
@@ -59,6 +69,10 @@ services:
 
   retrieval:
     build: ./services/retrieval
+    healthcheck:
+      <<: *app-healthcheck
+      # needs time to load the embedding model
+      start_period: 60s
     ports:
       - "8003:8000"
     env_file: .env
@@ -73,6 +87,7 @@ services:
 
   indexing:
     build: ./services/indexing
+    healthcheck: *app-healthcheck
     ports:
       - "8002:8000"
     env_file: .env
@@ -86,6 +101,7 @@ services:
         condition: service_healthy
   chat:
     build: ./services/chat
+    healthcheck: *app-healthcheck
     ports:
       - "8004:8000"
     env_file: .env
@@ -102,9 +118,10 @@ services:
       postgres:
         condition: service_healthy
       retrieval:
-        condition: service_started  
+        condition: service_healthy
   auth:
     build: ./services/auth
+    healthcheck: *app-healthcheck
     ports:
       - "8006:8000"
     env_file: .env

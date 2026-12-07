@@ -108,10 +108,20 @@ def load_robots(client, url):
     return robots
 
 
+def ensure_table(conn):
+    conn.execute("CREATE TABLE IF NOT EXISTS discovered_documents (url TEXT PRIMARY KEY)")
+    # the date columns were added later, so older tables get them here
+    conn.execute(
+        "ALTER TABLE discovered_documents"
+        " ADD COLUMN IF NOT EXISTS last_modified TIMESTAMPTZ,"
+        " ADD COLUMN IF NOT EXISTS fetched_at TIMESTAMPTZ"
+    )
+
+
 def filter_new(docs, conn):
     if not docs:
         return []
-    conn.execute("CREATE TABLE IF NOT EXISTS discovered_documents (url TEXT PRIMARY KEY)")
+    ensure_table(conn)
     rows = conn.execute(
         "SELECT url FROM discovered_documents WHERE url = ANY(%s)",
         ([d["url"] for d in docs],),

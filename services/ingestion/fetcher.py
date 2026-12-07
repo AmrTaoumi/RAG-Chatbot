@@ -4,6 +4,7 @@ import logging
 import os
 import uuid
 from datetime import datetime, timezone
+from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -23,7 +24,7 @@ class Unreadable(Exception):
     pass
 
 
-def handle_discovered(body, client, user_agent):
+def handle_discovered(body, client, user_agent, conn):
     # turns a DocumentDiscovered message into the DocumentFetched event to publish; a network
     # error or a 5xx from the site is not an Unreadable error, so the caller retries it
     message = parse(body)
@@ -35,7 +36,9 @@ def handle_discovered(body, client, user_agent):
     if path.is_file():
         logger.info("already downloaded, publishing again (%s)", context)
     else:
-        pdf = download(client, payload["url"], user_agent, context)
+        pdf, last_modified = download(client, payload["url"], user_agent, context)
+        # save the dates first: if that fails there's no file yet, so the retry downloads again
+        save_dates(payload["url"], last_modified, conn)
         partial = path.with_suffix(".part")
         partial.write_bytes(pdf)
         os.replace(partial, path)
@@ -91,4 +94,30 @@ def download(client, url, user_agent, context):
         raise Unreadable(f"{url} answered {resp.status_code} ({context})")
     if not resp.content.startswith(b"%PDF-"):
         raise Unreadable(f"{url} is not a PDF ({context})")
-    return resp.content
+    return resp.content, parse_http_date(resp.headers.get("Last-Modified"))
+
+
+def parse_http_date(value):
+    # Last-Modified is the only date we get; a missing or broken header just gives None
+    if not value:
+        return None
+    try:
+        date = parsedate_to_datetime(value)
+    except (TypeError, ValueError):
+        return None
+    # HTTP dates are GMT, but "-0000" parses with no zone
+    return date if date.tzinfo else date.replace(tzinfo=timezone.utc)
+
+
+def save_dates(url, last_modified, conn):
+    # upsert: the fetcher can get here before discovery saves the row
+    conn.execute(
+        """
+        INSERT INTO discovered_documents (url, last_modified, fetched_at)
+        VALUES (%s, %s, now())
+        ON CONFLICT (url) DO UPDATE SET
+            last_modified = EXCLUDED.last_modified,
+            fetched_at = EXCLUDED.fetched_at
+        """,
+        (url, last_modified),
+    )

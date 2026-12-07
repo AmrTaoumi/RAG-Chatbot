@@ -45,7 +45,7 @@ Each question is sent to retrieval `GET /search` with `k=20`. A result matches w
 | stale ranked above current | `version` questions where the 2025-26 page outranked the 2026-27 one. |
 | threshold sweep | For each threshold: how many in-scope questions have a top score high enough to reach the LLM, and how many out-of-scope questions fall back. Use it to choose `SCORE_THRESHOLD`: the right value lets all in-scope questions through and stops all out-of-scope ones. |
 
-The first baseline (`results/20261206-062623-baseline.json`, commit `f9c5ded`): hit@1 0.396, hit@3 0.583, hit@8 0.729, MRR 0.522. At `SCORE_THRESHOLD` 0.6, P1 ("I was sick on the day of my exam, what should I do?") scores 0.595 and falls back even though rank 1 is the right page.
+The first baseline (`results/baseline-retrieval.json`, commit `f9c5ded`): hit@1 0.396, hit@3 0.583, hit@8 0.729, MRR 0.522. At `SCORE_THRESHOLD` 0.6, P1 ("I was sick on the day of my exam, what should I do?") scores 0.595 and falls back even though rank 1 is the right page.
 
 ## Question categories
 
@@ -106,7 +106,7 @@ python eval/run_eval.py regrade eval/results/<run>.json
 
 Change patterns only between experiments, not between the "before" and "after" runs of one change, and re-grade both runs so they use the same patterns.
 
-First answer baseline (`results/20261206-064623-answers-baseline.json`, 16 core questions): answer accuracy 0.75 (12 correct, 1 partly, 3 wrong), key points found 0.76, citation accuracy 0.75. The four failures:
+First answer baseline (`results/baseline-core-chat.json`, 16 core questions): answer accuracy 0.75 (12 correct, 1 partly, 3 wrong), key points found 0.76, citation accuracy 0.75. The four failures:
 
 | ID | Question | What went wrong |
 |----|----------|-----------------|

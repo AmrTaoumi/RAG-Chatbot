@@ -1,4 +1,4 @@
-# Answer review: answers-baseline
+# Answer review: baseline-core-chat
 
 2026-12-06T06:46:23, commit f9c5ded-dirty. Automatic verdicts come from the patterns in `eval/questions.json`; a pattern can miss a correct answer that is worded differently, so check every answer that is not `correct` and write your verdict under it.
 

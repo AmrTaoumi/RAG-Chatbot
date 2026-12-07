@@ -8,13 +8,34 @@
   <script src="/static/app.js" defer></script>
 </head>
 <body>
-  <h1>MARP Guide</h1>
-  <form id="ask-form">
-    <input id="question" placeholder="Ask about the regulations" required>
-    <button id="ask-button">Ask</button>
-  </form>
-  <p id="status"></p>
-  <p id="answer"></p>
-  <ol id="sources"></ol>
+  <header>
+    <h1>MARP Guide</h1>
+    <button id="logout-button" hidden>Log out</button>
+  </header>
+
+  <section id="auth-view" hidden>
+    <form id="auth-form">
+      <input id="email" type="email" placeholder="Email" autocomplete="username" required>
+      <input id="password" type="password" placeholder="Password (at least 8 characters)" autocomplete="current-password" required>
+      <button id="login-button">Log in</button>
+      <button id="register-button" type="button">Register</button>
+    </form>
+    <p id="auth-status"></p>
+  </section>
+
+  <section id="chat-view" hidden>
+    <aside>
+      <button id="new-chat-button">New chat</button>
+      <ul id="conversations"></ul>
+    </aside>
+    <main>
+      <ul id="messages"></ul>
+      <form id="ask-form">
+        <input id="question" placeholder="Ask about the regulations" required>
+        <button id="ask-button">Ask</button>
+      </form>
+      <p id="status"></p>
+    </main>
+  </section>
 </body>
 </html>

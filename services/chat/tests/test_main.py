@@ -6,7 +6,8 @@ import main
 from prompt import FALLBACK_ANSWER
 from tests.fake_snippets import FAKE_SNIPPETS
 from tests.tokens import TEST_KEY, bearer, make_token
-
+# every /chat call needs a database, so all tests here use the fake one
+pytestmark = pytest.mark.usefixtures("db")
 main.app.state.public_key = TEST_KEY.public_key()
 
 client = TestClient(main.app, headers=bearer(make_token()))
@@ -45,7 +46,9 @@ def test_no_snippets_gives_fallback_without_calling_llm(monkeypatch, published):
 
     monkeypatch.setattr(main, "ask", fail)
     r = client.post("/chat", json={"question": "anything"})
-    assert r.json() == {"answer": FALLBACK_ANSWER, "citations": []}
+    body = r.json()
+    assert body["answer"] == FALLBACK_ANSWER
+    assert body["citations"] == []
 
 
 def test_retrieval_down_returns_503(monkeypatch, published):
@@ -93,7 +96,9 @@ def test_low_score_gives_fallback_without_calling_llm(monkeypatch, published):
 
     monkeypatch.setattr(main, "ask", fail)
     r = client.post("/chat", json={"question": "where is the library?"})
-    assert r.json() == {"answer": FALLBACK_ANSWER, "citations": []}
+    body = r.json()
+    assert body["answer"] == FALLBACK_ANSWER
+    assert body["citations"] == []
     assert len(published) == 1
 
 

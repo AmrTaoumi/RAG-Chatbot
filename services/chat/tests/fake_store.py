@@ -26,6 +26,33 @@ class FakeStore:
         self.messages.append(
             {"conversation_id": conversation_id, "role": role, "content": content, "citations": citations or []}
         )
+     # dicts and lists keep insertion order, so the last one added is the newest
+    def list_conversations(self, conn, user_id):
+        mine = [{"id": cid, "title": c["title"]} for cid, c in self.conversations.items() if c["user_id"] == user_id]
+        return list(reversed(mine))
+
+    def list_messages(self, conn, conversation_id):
+        return [
+            {"role": m["role"], "content": m["content"], "citations": m["citations"]}
+            for m in self.messages
+            if m["conversation_id"] == conversation_id
+        ]
+
+    def delete_conversation(self, conn, conversation_id, user_id):
+        if not self.conversation_belongs_to(conn, conversation_id, user_id):
+            return False
+        del self.conversations[conversation_id]
+        # like ON DELETE CASCADE, the messages go too
+        self.messages = [m for m in self.messages if m["conversation_id"] != conversation_id]
+        return True
 
 
-STORE_FUNCTIONS = ("create_conversation", "conversation_belongs_to", "add_message")
+STORE_FUNCTIONS = (
+    "create_conversation",
+    "conversation_belongs_to",
+    "add_message",
+    "list_conversations",
+    "list_messages",
+    "delete_conversation",
+)
+

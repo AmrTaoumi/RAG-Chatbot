@@ -332,6 +332,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 |----------------------|------------|----------------------------------------------------|
 | `OPENROUTER_API_KEY` | chat       | Secret, `.env` only                                |
 | `OPENROUTER_MODEL`   | chat       | Model slug, default `nvidia/nemotron-3.5-super-vl:free` |
+| `OPENROUTER_URL`     | chat       | Chat completions URL, default `https://openrouter.ai/api/v1/chat/completions`. The integration tests point it at a stub LLM |
 | `SCORE_THRESHOLD`    | chat       | Minimum top retrieval score before the LLM is called, default `0.6` |
 | `RETRIEVAL_URL`      | chat       | Set by compose to `http://retrieval:8000`          |
 | `MARP_URL`           | ingestion  | MARP index page to scrape                          |

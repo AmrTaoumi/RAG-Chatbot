@@ -6,7 +6,8 @@ import httpx
 
 # OpenRouter client for the chat service.
 # Reads OPENROUTER_API_KEY and OPENROUTER_MODEL from the environment (.env via docker compose).
-OPENROUTER_URL =  "https://openrouter.ai/api/v1/chat/completions"
+# OPENROUTER_URL can point chat at another server with the same API, like the stub LLM in the integration tests.
+OPENROUTER_URL = os.environ.get("OPENROUTER_URL") or "https://openrouter.ai/api/v1/chat/completions"
 
 
 

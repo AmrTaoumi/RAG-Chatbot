@@ -1,0 +1,29 @@
+# Settings for the dev tools that CI runs on every service (see .github/workflows/ci.yml).
+# The tools themselves are pinned in requirements-dev.txt. Each service keeps its own requirements.txt.
+
+[tool.ruff]
+target-version = "py312"
+# the code already uses long lines, and 120 keeps the formatting commit small
+line-length = 120
+# each service imports its own modules by bare name (`import store`), so every service
+# folder is a source root; this keeps them first-party when ruff sorts imports
+src = ["services/*", "tests/integration"]
+
+[tool.ruff.lint]
+# pycodestyle errors and warnings, pyflakes, import order
+select = ["E", "W", "F", "I"]
+# the formatter already wraps code at 120; long comments and strings are left alone
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.12"
+# CI runs mypy without the services' packages installed, so their imports are typed as Any
+ignore_missing_imports = true
+
+[tool.coverage.run]
+# measure the service code, not the tests
+omit = ["*/tests/*"]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true

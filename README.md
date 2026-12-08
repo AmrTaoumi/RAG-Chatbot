@@ -224,7 +224,7 @@ cd ../..
 
 CI fails a service whose coverage drops below its minimum in `.github/workflows/ci.yml`.
 
-**Integration tests** run against the whole stack with `docker-compose.test.yml`. It replaces OpenRouter with a stub LLM, so you don't need an API key. It runs as a separate Compose project with its own database, but it uses the same ports, so stop the dev stack first. Run these from the repo root:
+**Integration tests** run against the whole stack with `docker-compose.test.yml`. It replaces OpenRouter with a stub LLM and the MARP website with a stub site, so you don't need an API key and the tests never call lancaster.ac.uk. It runs as a separate Compose project with its own database, but it uses the same ports, so stop the dev stack first. Run these from the repo root:
 
 ```bash
 export COMPOSE_FILE=docker-compose.yml:docker-compose.test.yml

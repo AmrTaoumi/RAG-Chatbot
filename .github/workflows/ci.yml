@@ -85,7 +85,7 @@ jobs:
     needs: [lint, unit-tests]
     runs-on: ubuntu-latest
     env:
-      # the whole stack, but with a stub LLM instead of OpenRouter
+      # the whole stack, with stubs for OpenRouter and the MARP site
       COMPOSE_FILE: docker-compose.yml:docker-compose.test.yml
     steps:
       - uses: actions/checkout@v4

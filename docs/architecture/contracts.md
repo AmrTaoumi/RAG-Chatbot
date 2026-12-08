@@ -130,7 +130,7 @@ Errors:
 ### Chat (`localhost:8004`)
 
 **GET /**  
-Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` on the same origin, so no CORS is needed. The page does not send an access token yet, so its `/chat` calls get `401` until the login UI (T1-9, #70) adds one.
+Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` and the `/conversations` endpoints on the same origin, so no CORS is needed. It logs in through auth (`localhost:8006`) with `credentials: "include"`, so the refresh cookie is sent, and keeps the access token in memory only (not `localStorage` or `sessionStorage`). It sends the token to chat as `Authorization: Bearer`, calls `/auth/refresh` on page load, and after a `401` refreshes once and retries before it shows the login form.
 
 Response `200 OK`: `text/html`
 

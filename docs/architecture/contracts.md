@@ -126,11 +126,15 @@ Errors:
 ### Chat (`localhost:8004`)
 
 **GET /**  
-Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` on the same origin, so no CORS is needed.
+Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` on the same origin, so no CORS is needed. The page does not send an access token yet, so its `/chat` calls get `401` until the login UI (T1-9, #70) adds one.
 
 Response `200 OK`: `text/html`
 
 **POST /chat**
+
+Header: `Authorization: Bearer <access_token>` (from `POST /auth/login`)
+
+Chat checks the token with auth's public key before it calls retrieval or the LLM. It follows the access token rules in the Auth section, and also rejects a token whose `kid` header is missing or differs from the `kid` of its own public key. The user ID comes only from the token's `sub` claim, never from the request body.
 
 Request:
 ```json
@@ -164,6 +168,8 @@ Fallback (no source found):
 Chat returns the fallback without calling the LLM when retrieval returns no results or the top result's `score` is below `SCORE_THRESHOLD` (default `0.6`). It also returns the fallback when the LLM answer cites no valid source.
 
 Errors:
+- `401` with `{"detail": "not authenticated"}` and the `WWW-Authenticate: Bearer` header — no `Authorization` header, or a scheme other than `Bearer`.
+- `401` with `{"detail": "invalid or expired token"}` and the `WWW-Authenticate: Bearer` header — the token fails the checks above.
 - `422` — `question` missing or empty.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.

@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocumentFetched payload",
+  "description": "Written from docs/events/event-catalogue.md, section DocumentFetched.",
+  "type": "object",
+  "required": [
+    "doc_id",
+    "url",
+    "title",
+    "path"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "description": "MD5 of the URL"
+    },
+    "url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "path": {
+      "type": "string",
+      "pattern": "^/data/pdfs/[0-9a-f]{32}\\.pdf$"
+    }
+  }
+}

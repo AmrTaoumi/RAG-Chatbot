@@ -1,5 +1,7 @@
 # RAG-Chatbot
 
+[![CI](https://github.com/AmrTaoumi/RAG-Chatbot/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/AmrTaoumi/RAG-Chatbot/actions/workflows/ci.yml)
+
 A retrieval-augmented chatbot that answers questions using your own documents.
 
 ## Team
@@ -127,7 +129,7 @@ Scrum artefacts (product goal, backlog, sprint log, retrospective): [`docs/scrum
 | LLM             | OpenRouter (model set by `OPENROUTER_MODEL`, default `nvidia/nemotron-3.5-super-vl:free`) |
 | JWT keys        | RS256 pair made with `openssl`, loaded with `cryptography`     |
 | Packaging       | Docker, Docker Compose                                         |
-| Testing / CI    | pytest, GitHub Actions (tests + `docker compose build`)        |
+| Testing / CI    | pytest, pytest-cov, ruff, mypy, jsonschema, GitHub Actions (lint, unit tests, integration tests, build check) |
 
 ## Setup and Run
 
@@ -198,11 +200,42 @@ Stop: `docker compose down` (add `-v` to also wipe the database and downloaded P
 
 ### Tests
 
+CI runs four jobs on every push and pull request to `develop` and `main`. `lint` and `unit-tests` run first, then `integration-tests`, then `build`. You can run each one locally with Python 3.12. The tool versions are pinned in `requirements-dev.txt` and their settings are in `pyproject.toml`.
+
+**Lint, format and types** (from the repo root):
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .                  # lint and import order
+ruff format --check .         # format
+for dir in services/*/ tests/integration/; do (cd "$dir" && mypy --config-file ../../pyproject.toml .); done
+```
+
+`ruff format .` then `ruff check --fix .` fixes most of what the first two find. Mypy runs in each folder on its own, like in CI.
+
+**Unit tests with coverage** (one service at a time):
+
 ```bash
 cd services/ingestion   # or extraction, indexing, retrieval, chat, auth
-pip install -r requirements.txt
-python -m pytest
+pip install -r requirements.txt -r ../../requirements-dev.txt
+python -m pytest --cov=. --cov-config=../../pyproject.toml --cov-report=term
+cd ../..
 ```
+
+CI fails a service whose coverage drops below its minimum in `.github/workflows/ci.yml`.
+
+**Integration tests** run against the whole stack with `docker-compose.test.yml`. It replaces OpenRouter with a stub LLM, so you don't need an API key. It runs as a separate Compose project with its own database, but it uses the same ports, so stop the dev stack first. Run these from the repo root:
+
+```bash
+export COMPOSE_FILE=docker-compose.yml:docker-compose.test.yml
+docker compose up -d --build --wait
+pip install -r tests/integration/requirements.txt
+python -m pytest tests/integration/ -v
+docker compose down -v
+unset COMPOSE_FILE
+```
+
+The tests publish events and read RabbitMQ and Postgres through their ports on localhost. Each test makes its own documents and user, and removes its documents afterwards. Runs with the real model stay manual, because they need an API key and the free tier has a daily limit.
 
 ## Branching & Workflow
 - `main`: stable, release-ready code

@@ -109,7 +109,7 @@ def test_filter_new_makes_sure_the_table_exists(monkeypatch):
     assert tables == [conn]
 
 
-connect_kwargs = {}
+connect_kwargs: dict[str, object] = {}
 
 
 def _setup(monkeypatch, robots=(200, "User-agent: *\nAllow: /"), seen=(), lock=True):

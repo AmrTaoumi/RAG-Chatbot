@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlparse
+from urllib.robotparser import RobotFileParser
 
 import discovery
 
@@ -17,7 +18,7 @@ REQUIRED = ("url", "title")
 RETRY_STATUSES = {408, 429}  # a 4xx that may pass meaning every other 4xx is final
 
 # robots.txt per site
-robots_cache = {}
+robots_cache: dict[str, RobotFileParser] = {}
 
 
 class Unreadable(Exception):

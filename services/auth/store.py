@@ -1,5 +1,4 @@
 import uuid
-import security
 
 def create_user(conn, email, password_hash):
     row = conn.execute(

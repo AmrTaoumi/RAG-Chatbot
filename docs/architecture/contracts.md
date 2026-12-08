@@ -335,7 +335,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `OPENROUTER_URL`     | chat       | Chat completions URL, default `https://openrouter.ai/api/v1/chat/completions`. The integration tests point it at a stub LLM |
 | `SCORE_THRESHOLD`    | chat       | Minimum top retrieval score before the LLM is called, default `0.6` |
 | `RETRIEVAL_URL`      | chat       | Set by compose to `http://retrieval:8000`          |
-| `MARP_URL`           | ingestion  | MARP index page to scrape                          |
+| `MARP_URL`           | ingestion  | MARP index page to scrape. The integration tests point it at a stub MARP site |
 | `USER_AGENT`         | ingestion  | Sent on every request to the MARP site and checked against `robots.txt` |
 | `PDF_DIR`            | ingestion, extraction | Default `/data/pdfs` (the `pdfs` volume) |
 | `CORS_ALLOWED_ORIGINS` | auth     | Comma-separated origins allowed to call auth from the browser, `*` is not allowed. Auth won't start without it |

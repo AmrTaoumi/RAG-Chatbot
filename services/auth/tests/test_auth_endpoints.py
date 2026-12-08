@@ -97,7 +97,19 @@ def db(monkeypatch, key):
 
 
 @pytest.fixture
-def client(db):
+def published(monkeypatch, db):
+    # records publishes instead of sending them, with the commit count at that point
+    calls = []
+
+    def publish(event_type, user_id):
+        calls.append({"event_type": event_type, "user_id": user_id, "commits_before": db.commits})
+
+    monkeypatch.setattr(main.events, "publish_user_event", publish)
+    return calls
+
+
+@pytest.fixture
+def client(db, published):
     return TestClient(main.app)
 
 
@@ -318,6 +330,7 @@ def test_reused_token_revokes_all_sessions_of_that_user(client, db):
     first = logged_in(client)
     second = login(client).cookies["refresh_token"]
     rotated = refresh(client, first).cookies["refresh_token"]
+    db.commits = 0  # only count the reuse request
 
     assert refresh(client, first).status_code == 401  # reuse
     assert all(t["revoked_at"] is not None for t in db.refresh_tokens)
@@ -337,6 +350,7 @@ def test_reuse_does_not_touch_other_users(client, db):
 
 def test_refresh_with_expired_token_returns_401(client, db):
     token = logged_in(client)
+    db.commits = 0  # only count the refresh request
     (saved,) = db.refresh_tokens
     saved["expires_at"] = datetime.now(timezone.utc) - timedelta(seconds=1)
     assert refresh(client, token).status_code == 401
@@ -390,3 +404,63 @@ def test_logout_ends_only_that_session(client):
     second = login(client).cookies["refresh_token"]
     logout(client, first)
     assert refresh(client, second).status_code == 200
+
+
+# events
+
+def test_login_publishes_user_logged_in_after_saving(client, published):
+    user_id = register(client).json()["user_id"]
+    login(client)
+    assert published == [{"event_type": "UserLoggedIn", "user_id": user_id, "commits_before": 1}]
+
+
+@pytest.mark.parametrize(
+    "email, password",
+    [(EMAIL, "wrong horse"), ("nobody@lancaster.ac.uk", PASSWORD), ("not-an-email", PASSWORD)],
+)
+def test_failed_login_publishes_nothing(client, published, email, password):
+    register(client)
+    assert login(client, email=email, password=password).status_code == 401
+    assert published == []
+
+
+def test_logout_publishes_user_logged_out_after_saving(client, db, published):
+    user_id = register(client).json()["user_id"]
+    token = login(client).cookies["refresh_token"]
+    published.clear()
+    db.commits = 0
+    logout(client, token)
+    assert published == [{"event_type": "UserLoggedOut", "user_id": user_id, "commits_before": 1}]
+
+
+def test_logout_that_revokes_nothing_publishes_nothing(client, published):
+    token = logged_in(client)
+    logout(client, token)
+    published.clear()
+    logout(client, token)  # already logged out
+    logout(client, "not-a-real-token")
+    client.post("/auth/logout")  # no cookie
+    assert published == []
+
+
+def test_register_refresh_and_reuse_publish_nothing(client, published):
+    register(client)
+    assert published == []
+    token = login(client).cookies["refresh_token"]
+    published.clear()
+    refresh(client, token)
+    refresh(client, token)  # reuse, not a logout
+    assert published == []
+
+
+def test_login_and_logout_still_work_when_the_broker_is_down(db, monkeypatch):
+    def broker_down(*args, **kwargs):
+        raise main.events.pika.exceptions.AMQPConnectionError("broker down")
+
+    monkeypatch.setenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
+    monkeypatch.setattr(main.events.pika, "BlockingConnection", broker_down)
+    client = TestClient(main.app)
+    register(client)
+    r = login(client)
+    assert r.status_code == 200
+    assert logout(client, r.cookies["refresh_token"]).status_code == 204

@@ -14,6 +14,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 from fastapi.middleware.cors import CORSMiddleware
 
+import events
 import security
 import store
 
@@ -22,6 +23,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='{"time": "%(asctime)s", "level": "%(levelname)s", "message": "%(message)s"}',
 )
+logging.getLogger("pika").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
@@ -177,11 +179,16 @@ def login(body: LoginRequest, response: Response, conn=Depends(get_conn)):
     # 2 make the refresh token, save only its hash
     refresh_token, refresh_hash = security.new_refresh_token()
     store.save_refresh_token(conn, user["id"], refresh_hash, security.refresh_expiry())
+    conn.commit()  # save before publishing the event
 
     # 3 give the refresh token to the browser in a cookie, the access token in the body
     set_refresh_cookie(response, refresh_token)
+    tokens = token_response(user)
     logger.info(f"user logged in: {user['id']}")
-    return token_response(user)
+
+    # 4 publish the event last
+    events.publish_user_event(events.USER_LOGGED_IN, user["id"])
+    return tokens
 
 
 @app.post("/auth/refresh")
@@ -223,8 +230,11 @@ def logout(
 
     if refresh_token:
         user_id = store.revoke_refresh_token(conn, security.hash_refresh_token(refresh_token))
+        # None means nothing was revoked
         if user_id is not None:
+            conn.commit()
             logger.info(f"user logged out: {user_id}")
+            events.publish_user_event(events.USER_LOGGED_OUT, user_id)
     response.delete_cookie(
         key=REFRESH_COOKIE,
         httponly=True,

@@ -1,4 +1,5 @@
 import uuid
+from datetime import timezone
 
 from psycopg.types.json import Jsonb #psycopg's wrapper for saving a Python list or dict into a jsonb column.
 
@@ -61,19 +62,27 @@ def add_message(conn, conversation_id, role, content, citations=None): # adds ro
     )
 
 
+def utc_timestamp(value):
+    return value.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def with_utc_timestamps(rows):
+    return [{**row, "created_at": utc_timestamp(row["created_at"])} for row in rows]
+
+
 def list_conversations(conn, user_id): #gives all conversations owned by this user
-    return conn.execute(
+    return with_utc_timestamps(conn.execute(
         "SELECT id, title, created_at FROM conversations WHERE user_id = %s ORDER BY created_at DESC",
         (user_id,),
-    ).fetchall()
+    ).fetchall())
 
 
 def list_messages(conn, conversation_id): # gives all messages in a specific conversation from oldest first
-    return conn.execute(
+    return with_utc_timestamps(conn.execute(
         "SELECT role, content, citations, created_at FROM messages "
         "WHERE conversation_id = %s ORDER BY created_at, role = 'assistant'",
         (conversation_id,),
-    ).fetchall()
+    ).fetchall())
 
 
 def delete_conversation(conn, conversation_id, user_id): #delete this conversation, but only if it's this user's

@@ -10,10 +10,14 @@ line-length = 120
 src = ["services/*", "tests/integration"]
 
 [tool.ruff.lint]
-# pycodestyle errors and warnings, pyflakes, import order
-select = ["E", "W", "F", "I"]
+# pycodestyle errors and warnings, pyflakes, import order, security (bandit's checks)
+select = ["E", "W", "F", "I", "S"]
 # the formatter already wraps code at 120; long comments and strings are left alone
 ignore = ["E501"]
+
+[tool.ruff.lint.per-file-ignores]
+# tests use assert, fake passwords, small keys and subprocess on purpose
+"**/tests/**" = ["S"]
 
 [tool.mypy]
 python_version = "3.12"

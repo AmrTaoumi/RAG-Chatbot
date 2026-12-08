@@ -1,6 +1,7 @@
 from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
+from psycopg.types.json import Jsonb
 
 import main
 import store
@@ -58,3 +59,71 @@ def test_startup_creates_tables(monkeypatch):
 
     assert connect.call_args.args == ("postgresql://test",)
     assert calls == [connect.return_value.__enter__.return_value]
+
+
+def test_create_conversation_saves_owner_and_short_title():
+    conn = MagicMock()
+    conversation_id = store.create_conversation(conn, "u123", "x" * 150)
+    sql, values = conn.execute.call_args.args
+    assert "INSERT INTO conversations" in sql
+    assert values[0] == conversation_id
+    assert values[1] == "u123"
+    assert values[2] == "x" * store.TITLE_MAX
+
+
+def test_conversation_belongs_to_checks_id_and_owner_together():
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = None
+    assert store.conversation_belongs_to(conn, "c1", "u123") is False
+    sql, values = conn.execute.call_args.args
+    assert "WHERE id = %s AND user_id = %s" in sql
+    assert values == ("c1", "u123")
+
+    conn.execute.return_value.fetchone.return_value = {"?column?": 1}
+    assert store.conversation_belongs_to(conn, "c1", "u123") is True
+
+
+def test_add_message_stores_citations_as_jsonb():
+    conn = MagicMock()
+    citations = [{"title": "Regs", "url": "https://example.ac.uk/r.pdf", "page": 3}]
+    store.add_message(conn, "c1", "assistant", "answer", citations)
+    sql, values = conn.execute.call_args.args
+    assert "INSERT INTO messages" in sql
+    assert values[1:4] == ("c1", "assistant", "answer")
+    assert isinstance(values[4], Jsonb)
+    assert values[4].obj == citations
+
+
+def test_add_message_without_citations_stores_empty_list():
+    conn = MagicMock()
+    store.add_message(conn, "c1", "user", "question")
+    assert conn.execute.call_args.args[1][4].obj == []
+
+def test_list_conversations_only_the_users_own_newest_first():
+    conn = MagicMock()
+    store.list_conversations(conn, "u123")
+    sql, values = conn.execute.call_args.args
+    assert "WHERE user_id = %s" in sql
+    assert "ORDER BY created_at DESC" in sql
+    assert values == ("u123",)
+
+
+def test_list_messages_in_the_order_they_were_saved():
+    conn = MagicMock()
+    store.list_messages(conn, "c1")
+    sql, values = conn.execute.call_args.args
+    assert "WHERE conversation_id = %s" in sql
+    assert "ORDER BY created_at, role = 'assistant'" in sql
+    assert values == ("c1",)
+
+
+def test_delete_conversation_checks_id_and_owner_together():
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = None
+    assert store.delete_conversation(conn, "c1", "u123") is False
+    sql, values = conn.execute.call_args.args
+    assert "DELETE FROM conversations WHERE id = %s AND user_id = %s" in sql
+    assert values == ("c1", "u123")
+
+    conn.execute.return_value.fetchone.return_value = {"id": "c1"}
+    assert store.delete_conversation(conn, "c1", "u123") is True

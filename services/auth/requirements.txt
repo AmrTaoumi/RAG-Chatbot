@@ -7,3 +7,4 @@ cryptography==50.0.2
 argon2-cffi==25.1.0      #hashes passwords.
 PyJWT[crypto]==2.15.1    #makes and checks JWTs. The [crypto] part is needed for RS256.
 email-validator==2.4.0      #checks that the email looks real.
+pika==1.3.2

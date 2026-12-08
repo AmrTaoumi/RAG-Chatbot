@@ -8,6 +8,8 @@ Update 2: Auth register, login and `GET /auth/me`, and the access token format (
 
 Update 3: Auth refresh and logout, refresh token rotation and the reuse rule (T1-4). 1st of December, 2026.
 
+Update 4: Auth publishes `UserLoggedIn` and `UserLoggedOut` (T1-8). 3rd of December, 2026.
+
 See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events/event-catalogue.md` for the events and `docs/services/` for one description per service.
 
 ---
@@ -128,15 +130,24 @@ Errors:
 ### Chat (`localhost:8004`)
 
 **GET /**  
-Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` on the same origin, so no CORS is needed.
+Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` on the same origin, so no CORS is needed. The page does not send an access token yet, so its `/chat` calls get `401` until the login UI (T1-9, #70) adds one.
 
 Response `200 OK`: `text/html`
 
 **POST /chat**
 
-Request:
+Header: `Authorization: Bearer <access_token>` (from `POST /auth/login`)
+
+Chat checks the token with auth's public key before it calls retrieval or the LLM. It follows the access token rules in the Auth section, and also rejects a token whose `kid` header is missing or differs from the `kid` of its own public key. The user ID comes only from the token's `sub` claim, never from the request body.
+
+Request, new conversation:
 ```json
 {"question": "what is the late submission penalty?"}
+```
+
+Request, follow-up in an existing conversation:
+```json
+{"question": "is there an extension?", "conversation_id": "c456"}
 ```
 
 Response `200 OK`:
@@ -149,7 +160,8 @@ Response `200 OK`:
       "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
       "page": 3
     }
-  ]
+  ],
+  "conversation_id": "c456"
 }
 ```
 
@@ -159,16 +171,58 @@ Fallback (no source found):
 ```json
 {
   "answer": "not certain / no source found",
-  "citations": []
+  "citations": [],
+  "conversation_id": "c456"
 }
 ```
 
 Chat returns the fallback without calling the LLM when retrieval returns no results or the top result's `score` is below `SCORE_THRESHOLD` (default `0.6`). It also returns the fallback when the LLM answer cites no valid source.
 
+Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too.
+
 Errors:
+- `401` with `{"detail": "not authenticated"}` and the `WWW-Authenticate: Bearer` header — no `Authorization` header, or a scheme other than `Bearer`.
+- `401` with `{"detail": "invalid or expired token"}` and the `WWW-Authenticate: Bearer` header — the token fails the checks above.
+- `404` with `{"detail": "conversation not found"}` — `conversation_id` does not exist or belongs to another user. Nothing is saved and the LLM is not called.
 - `422` — `question` missing or empty.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.
+
+**GET /conversations**
+
+Needs `Authorization: Bearer <access token>`. Returns the user's own conversations, newest first.
+
+Response `200 OK`:
+```json
+{
+  "conversations": [
+    {"id": "c456", "title": "what is the late submission penalty?", "created_at": "2026-12-03T10:00:00Z"}
+  ]
+}
+```
+
+**GET /conversations/{id}/messages**
+
+Needs `Authorization: Bearer <access token>`. Returns the messages of one of the user's conversations, oldest first.
+
+Response `200 OK`:
+```json
+{
+  "conversation_id": "c456",
+  "messages": [
+    {"role": "user", "content": "what is the late submission penalty?", "citations": [], "created_at": "2026-12-03T10:00:00Z"},
+    {"role": "assistant", "content": "A 5-mark deduction per day up to a maximum of 5 days...", "citations": [{"title": "Academic Integrity Regulations", "url": "https://www.lancaster.ac.uk/.../Academic-Integrity-Regs.pdf", "page": 3}], "created_at": "2026-12-03T10:00:01Z"}
+  ]
+}
+```
+
+**DELETE /conversations/{id}**
+
+Needs `Authorization: Bearer <access token>`. Deletes one of the user's conversations and all its messages. Response `204 No Content`.
+
+Errors for all three:
+- `401` — no token, or the token is invalid or expired.
+- `404` with `{"detail": "conversation not found"}` — the conversation does not exist or belongs to another user (GET messages and DELETE).
 
 ---
 
@@ -207,6 +261,8 @@ Response `200 OK`:
 
 Also sets the refresh token cookie: `refresh_token=<random opaque token>; HttpOnly; SameSite=Strict; Path=/auth; Max-Age=604800` (7 days). No `Secure` flag while the app runs on plain `http://localhost`. Only the SHA-256 hash of the refresh token is stored in `refresh_tokens`. The UI must call login with `credentials: "include"`, otherwise the browser drops the cookie.
 
+After saving the refresh token, auth publishes `UserLoggedIn` (see `docs/events/event-catalogue.md`). A failed login publishes nothing. If RabbitMQ is down, the login still succeeds.
+
 Errors:
 - `401` with `{"detail": "invalid email or password"}` — wrong password, unknown email or an email that is not valid. All three get the same message, and an unknown email is still checked against a dummy hash, so the response takes the same time.
 - `422` — a field missing, email over 254 or password over 128 characters.
@@ -229,6 +285,8 @@ Reuse: if a revoked refresh token (rotated or logged out) is sent again, auth al
 No body. Revokes the refresh token in the cookie and clears the cookie (`refresh_token=""; Max-Age=0; Path=/auth`).
 
 Response `204 No Content`, also when the cookie is missing, unknown or already revoked. The access token stays valid until it expires (at most 15 minutes), so the UI must drop it from memory.
+
+When the logout revokes a token, auth publishes `UserLoggedOut`. A logout that revokes nothing publishes nothing.
 
 **GET /auth/me**
 
@@ -282,7 +340,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `JWT_PUBLIC_KEY_PATH`  | chat     | Set by compose to `/run/secrets/jwt_public_key`. Chat won't start without a valid RSA key (2048 bits or more) |
 | `JWT_PRIVATE_KEY_FILE`, `JWT_PUBLIC_KEY_FILE` | compose, `scripts/gen-keys.sh` | Key files on the host, default `./keys/jwt_private.pem` and `./keys/jwt_public.pem`. Never committed. The script reads them from the shell, not `.env` |
 | `DATABASE_URL`       | ingestion, extraction, indexing, retrieval, chat, auth | Built by compose from `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` |
-| `RABBITMQ_URL`       | all six services | Built by compose from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`. Auth doesn't publish anything yet |
+| `RABBITMQ_URL`       | all six services | Built by compose from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`. Auth only publishes (`UserLoggedIn`, `UserLoggedOut`) and consumes nothing |
 
 ---
 

@@ -129,7 +129,7 @@ Scrum artefacts (product goal, backlog, sprint log, retrospective): [`docs/scrum
 | LLM             | OpenRouter (model set by `OPENROUTER_MODEL`, default `nvidia/nemotron-3.5-super-vl:free`) |
 | JWT keys        | RS256 pair made with `openssl`, loaded with `cryptography`     |
 | Packaging       | Docker, Docker Compose                                         |
-| Testing / CI    | pytest, pytest-cov, ruff, mypy, jsonschema, GitHub Actions (lint, unit tests, integration tests, build check) |
+| Testing / CI    | pytest, pytest-cov, ruff, mypy, pre-commit, jsonschema, GitHub Actions (lint, unit tests, integration tests, build check) |
 
 ## Setup and Run
 
@@ -200,18 +200,20 @@ Stop: `docker compose down` (add `-v` to also wipe the database and downloaded P
 
 ### Tests
 
-CI runs four jobs on every push and pull request to `develop` and `main`. `lint` and `unit-tests` run first, then `integration-tests`, then `build`. You can run each one locally with Python 3.12. The tool versions are pinned in `requirements-dev.txt` and their settings are in `pyproject.toml`.
+CI runs four jobs on every push, to any branch, and on every pull request to `develop` and `main`. `lint` and `unit-tests` run first, then `integration-tests`, then `build`. You can run each one locally with Python 3.12. The tool versions are pinned in `requirements-dev.txt` and their settings are in `pyproject.toml`.
 
 **Lint, format and types** (from the repo root):
 
 ```bash
 pip install -r requirements-dev.txt
-ruff check .                  # lint and import order
+ruff check .                  # lint, import order and security checks
 ruff format --check .         # format
 for dir in services/*/ tests/integration/; do (cd "$dir" && mypy --config-file ../../pyproject.toml .); done
 ```
 
 `ruff format .` then `ruff check --fix .` fixes most of what the first two find. Mypy runs in each folder on its own, like in CI.
+
+To run ruff on your staged files before every commit, set up the pre-commit hook once: `pip install pre-commit && pre-commit install`.
 
 **Unit tests with coverage** (one service at a time):
 

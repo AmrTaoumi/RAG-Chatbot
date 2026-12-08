@@ -71,7 +71,7 @@ def list_conversations(conn, user_id): #gives all conversations owned by this us
 def list_messages(conn, conversation_id): # gives all messages in a specific conversation from oldest first
     return conn.execute(
         "SELECT role, content, citations, created_at FROM messages "
-        "WHERE conversation_id = %s ORDER BY created_at, id",
+        "WHERE conversation_id = %s ORDER BY created_at, role = 'assistant'",
         (conversation_id,),
     ).fetchall()
 

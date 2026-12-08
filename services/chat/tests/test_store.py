@@ -113,7 +113,7 @@ def test_list_messages_in_the_order_they_were_saved():
     store.list_messages(conn, "c1")
     sql, values = conn.execute.call_args.args
     assert "WHERE conversation_id = %s" in sql
-    assert "ORDER BY created_at, id" in sql
+    assert "ORDER BY created_at, role = 'assistant'" in sql
     assert values == ("c1",)
 
 

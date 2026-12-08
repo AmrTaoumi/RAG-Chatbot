@@ -76,8 +76,10 @@ def test_messages_of_unknown_conversation_is_the_same_404(db):
 def test_delete_removes_the_conversation_and_its_messages(db):
     conversation_id = chat_with(db, "alice", "mine")
     other = chat_with(db, "alice", "keep me")
+    commits_before = db.commits
     r = layla.delete(f"/conversations/{conversation_id}")
     assert r.status_code == 204
+    assert db.commits == commits_before + 1
     assert r.content == b""
     assert list(db.conversations) == [other]
     assert all(m["conversation_id"] == other for m in db.messages)

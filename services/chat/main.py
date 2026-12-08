@@ -205,4 +205,5 @@ def get_my_messages(conversation_id: str, user_id: str = Depends(get_user_id), c
 def delete_my_conversation(conversation_id: str, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
     if not store.delete_conversation(conn, conversation_id, user_id):
         raise not_found()
+    conn.commit()
     logger.info("conversation deleted conversation_id=%s user_id=%s", conversation_id, user_id)

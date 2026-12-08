@@ -87,7 +87,10 @@ services:
 
   indexing:
     build: ./services/indexing
-    healthcheck: *app-healthcheck
+    healthcheck:
+      <<: *app-healthcheck
+      # same as retrieval
+      start_period: 60s
     ports:
       - "8002:8000"
     env_file: .env

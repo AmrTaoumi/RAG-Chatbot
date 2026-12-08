@@ -44,10 +44,16 @@ async function login(emailValue, passwordValue) {
   return true;
 }
 
+// all tabs share the cookie, so they take turns using it
+// (navigator.locks only exists on localhost or https)
+function withCookieLock(task) {
+  return navigator.locks ? navigator.locks.request("auth-cookie", task) : task();
+}
+
 // one refresh at a time: a second call would reuse the old cookie and log the user out
 function refresh() {
   if (!refreshing) {
-    refreshing = authPost("/auth/refresh")
+    refreshing = withCookieLock(() => authPost("/auth/refresh"))
       .then(async (response) => {
         if (!response.ok) return false;
         accessToken = (await response.json()).access_token;
@@ -217,7 +223,7 @@ registerButton.addEventListener("click", async () => {
 
 logoutButton.addEventListener("click", async () => {
   try {
-    await authPost("/auth/logout");
+    await withCookieLock(() => authPost("/auth/logout"));
   } finally {
     showLogin("You have logged out.");
   }

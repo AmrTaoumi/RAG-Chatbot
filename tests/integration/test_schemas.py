@@ -53,6 +53,12 @@ def test_catalogue_example_matches_schema(event_type):
         ("search", ["**GET /search**", "Response `200 OK`:"]),
         ("chat", ["**POST /chat**", "Response `200 OK`:"]),
         ("chat", ["**POST /chat**", "Fallback (no source found):"]),
+        ("discover", ["**POST /discover**", "Response `200 OK`:"]),
+        ("conversations", ["**GET /conversations**", "Response `200 OK`:"]),
+        ("messages", ["**GET /conversations/{id}/messages**", "Response `200 OK`:"]),
+        ("auth-user", ["**POST /auth/register**", "Response `201 Created`:"]),
+        ("auth-token", ["**POST /auth/login**", "Response `200 OK`:"]),
+        ("auth-user", ["**GET /auth/me**", "Response `200 OK`:"]),
     ],
 )
 def test_contracts_example_matches_schema(name, markers):

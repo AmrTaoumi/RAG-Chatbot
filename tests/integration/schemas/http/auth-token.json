@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POST /auth/login and POST /auth/refresh response (auth)",
+  "description": "Written from docs/architecture/contracts.md, Auth.",
+  "type": "object",
+  "required": [
+    "access_token",
+    "token_type",
+    "expires_in"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "access_token": {
+      "type": "string",
+      "minLength": 1,
+      "description": "RS256 JWT"
+    },
+    "token_type": {
+      "const": "bearer"
+    },
+    "expires_in": {
+      "const": 900,
+      "description": "seconds, 15 minutes"
+    }
+  }
+}

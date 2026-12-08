@@ -84,3 +84,40 @@ def test_save_refresh_token_stores_the_hash_it_is_given():
     sql, values = conn.execute.call_args.args
     assert "INSERT INTO refresh_tokens" in sql
     assert values[1:] == ("u123", "token-hash", "2026-12-01")
+
+def test_rotate_revokes_only_an_active_token_and_saves_the_new_one():
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = {"user_id": "u123"}
+    assert store.rotate_refresh_token(conn, "old-hash", "new-hash", "expiry") == "u123"
+    update, insert = conn.execute.call_args_list
+    sql, values = update.args
+    assert "SET revoked_at = now()" in sql
+    assert "revoked_at IS NULL AND expires_at > now()" in sql
+    assert "RETURNING user_id" in sql
+    assert values == ("old-hash",)
+    assert "INSERT INTO refresh_tokens" in insert.args[0]
+    assert insert.args[1][1:] == ("u123", "new-hash", "expiry")
+
+
+def test_rotate_inactive_token_saves_nothing():
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = None
+    assert store.rotate_refresh_token(conn, "old-hash", "new-hash", "expiry") is None
+    assert conn.execute.call_count == 1
+
+
+def test_revoke_refresh_token_returns_user_id_of_active_token():
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = {"user_id": "u123"}
+    assert store.revoke_refresh_token(conn, "hash") == "u123"
+    sql, values = conn.execute.call_args.args
+    assert "revoked_at IS NULL" in sql
+    assert values == ("hash",)
+
+
+def test_revoke_all_touches_only_that_users_active_tokens():
+    conn = MagicMock()
+    store.revoke_all_refresh_tokens(conn, "u123")
+    sql, values = conn.execute.call_args.args
+    assert "WHERE user_id = %s AND revoked_at IS NULL" in sql
+    assert values == ("u123",)

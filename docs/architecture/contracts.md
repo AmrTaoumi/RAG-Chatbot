@@ -6,6 +6,8 @@ Update 1: Changes added in Sprint 2 with the auth service, the JWT keys and the 
 
 Update 2: Auth register, login and `GET /auth/me`, and the access token format (T1-3). 30th of November, 2026.
 
+Update 3: Auth refresh and logout, refresh token rotation and the reuse rule (T1-4). 1st of December, 2026.
+
 See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events/event-catalogue.md` for the events and `docs/services/` for one description per service.
 
 ---
@@ -126,13 +128,15 @@ Errors:
 ### Chat (`localhost:8004`)
 
 **GET /**  
-Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` on the same origin, so no CORS is needed.
+Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` on the same origin, so no CORS is needed. The page does not send an access token yet, so its `/chat` calls get `401` until the login UI (T1-9, #70) adds one.
 
 Response `200 OK`: `text/html`
 
 **POST /chat**
 
-Needs `Authorization: Bearer <access token>` from auth's `/auth/login`.
+Header: `Authorization: Bearer <access_token>` (from `POST /auth/login`)
+
+Chat checks the token with auth's public key before it calls retrieval or the LLM. It follows the access token rules in the Auth section, and also rejects a token whose `kid` header is missing or differs from the `kid` of its own public key. The user ID comes only from the token's `sub` claim, never from the request body.
 
 Request, new conversation:
 ```json
@@ -172,10 +176,11 @@ Fallback (no source found):
 
 Chat returns the fallback without calling the LLM when retrieval returns no results or the top result's `score` is below `SCORE_THRESHOLD` (default `0.6`). It also returns the fallback when the LLM answer cites no valid source.
 
-Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too. The user ID always comes from the token, never from the request body.
+Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too.
 
 Errors:
-- `401` with `{"detail": "not authenticated"}` or `{"detail": "invalid or expired token"}` — no token, or the token is invalid or expired.
+- `401` with `{"detail": "not authenticated"}` and the `WWW-Authenticate: Bearer` header — no `Authorization` header, or a scheme other than `Bearer`.
+- `401` with `{"detail": "invalid or expired token"}` and the `WWW-Authenticate: Bearer` header — the token fails the checks above.
 - `404` with `{"detail": "conversation not found"}` — `conversation_id` does not exist or belongs to another user. Nothing is saved and the LLM is not called.
 - `422` — `question` missing or empty.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
@@ -185,7 +190,7 @@ Errors:
 
 ### Auth (`localhost:8006`)
 
-Register, login and `GET /auth/me` so far. Refresh and logout come with T1-4.
+Register, login, refresh, logout and `GET /auth/me`.
 
 Emails: register and login both validate the email with `email-validator` (no DNS lookup), take its normalised form and lowercase it. So `Student@Lancaster.AC.UK` and `student@lancaster.ac.uk` are the same account. Addresses with a display name (`Name <a@b.com>`) are not accepted.
 
@@ -223,6 +228,23 @@ Errors:
 - `422` — a field missing, email over 254 or password over 128 characters.
 
 No limit on login attempts in Sprint 2 (decision in #82).
+
+**POST /auth/refresh**
+
+No body. Reads the `refresh_token` cookie, so the UI must call it with `credentials: "include"`.
+
+Response `200 OK`: same body as login, with a new access token. Also sets a new `refresh_token` cookie with the same flags as login. The old refresh token is revoked (rotation), so each refresh token works only once.
+
+Errors:
+- `401` with `{"detail": "invalid refresh token"}` — no cookie, or the token is unknown, expired, already rotated or logged out.
+
+Reuse: if a revoked refresh token (rotated or logged out) is sent again, auth also revokes every active refresh token of that user, and all their sessions must log in again (decision in T1-4). A revoked token that comes back means someone copied it, and auth cannot tell the thief from the real user. Access tokens already issued stay valid until they expire. Two tabs that refresh with the same cookie at the same time count as reuse, so the UI must send only one refresh at a time.
+
+**POST /auth/logout**
+
+No body. Revokes the refresh token in the cookie and clears the cookie (`refresh_token=""; Max-Age=0; Path=/auth`).
+
+Response `204 No Content`, also when the cookie is missing, unknown or already revoked. The access token stays valid until it expires (at most 15 minutes), so the UI must drop it from memory.
 
 **GET /auth/me**
 

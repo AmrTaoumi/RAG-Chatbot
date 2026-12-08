@@ -1,6 +1,7 @@
 import base64
 import json
 
+import pytest
 from fastapi import Depends, FastAPI
 from fastapi.testclient import TestClient
 
@@ -70,6 +71,22 @@ def test_alg_none_token_is_401():
 
 def test_hs256_token_is_401():
     r = whoami_with(bearer(make_token(key="a-shared-secret-that-is-long-enough", algorithm="HS256")))
+    assert r.status_code == 401
+
+
+@pytest.mark.parametrize("claim", ["sub", "exp", "iat", "jti"])
+def test_missing_claim_is_401(claim):
+    r = whoami_with(bearer(make_token(drop=claim)))
+    assert r.status_code == 401
+
+
+def test_missing_kid_is_401():
+    r = whoami_with(bearer(make_token(kid=None)))
+    assert r.status_code == 401
+
+
+def test_wrong_kid_is_401():
+    r = whoami_with(bearer(make_token(kid="wrong")))
     assert r.status_code == 401
 
 

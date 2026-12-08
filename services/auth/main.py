@@ -9,7 +9,7 @@ import jwt
 from psycopg.rows import dict_row
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field, field_validator
 from fastapi.middleware.cors import CORSMiddleware
@@ -114,6 +114,29 @@ def register(body: RegisterRequest, conn=Depends(get_conn)):  # get_conn gives t
 
 
 INVALID_LOGIN = "invalid email or password"
+INVALID_REFRESH = "invalid refresh token"
+
+REFRESH_COOKIE = "refresh_token"
+REFRESH_COOKIE_PATH = "/auth"
+
+
+def set_refresh_cookie(response, token):
+    response.set_cookie(
+        key=REFRESH_COOKIE,
+        value=token,
+        httponly=True,
+        samesite="strict",
+        path=REFRESH_COOKIE_PATH,
+        max_age=security.REFRESH_TOKEN_SECONDS,
+    )
+
+
+def token_response(user):
+    return {
+        "access_token": security.create_access_token(app.state.private_key, user["id"], user["email"]),
+        "token_type": "bearer",
+        "expires_in": security.ACCESS_TOKEN_SECONDS,
+    }
 
 #httpbearer means token reader 
 bearer = HTTPBearer(auto_error= False)
@@ -151,25 +174,60 @@ def login(body: LoginRequest, response: Response, conn=Depends(get_conn)):
     if user is None or not valid:
         raise HTTPException(401, INVALID_LOGIN)
 
-    # 2 make the access token
-    access_token = security.create_access_token(app.state.private_key, user["id"], user["email"])
-
-    # 3 make the refresh token, save only its hash
+    # 2 make the refresh token, save only its hash
     refresh_token, refresh_hash = security.new_refresh_token()
     store.save_refresh_token(conn, user["id"], refresh_hash, security.refresh_expiry())
 
-    # 4 give the refresh token to the browser in a cookie
-    response.set_cookie(
-        key="refresh_token",
-        value=refresh_token,
+    # 3 give the refresh token to the browser in a cookie, the access token in the body
+    set_refresh_cookie(response, refresh_token)
+    logger.info(f"user logged in: {user['id']}")
+    return token_response(user)
+
+
+@app.post("/auth/refresh")
+def refresh(
+    response: Response,
+    refresh_token: str | None = Cookie(default=None),
+    conn=Depends(get_conn),
+):
+    if not refresh_token:
+        raise HTTPException(401, INVALID_REFRESH)
+
+    old_hash = security.hash_refresh_token(refresh_token)
+    new_token, new_hash = security.new_refresh_token()
+    user_id = store.rotate_refresh_token(conn, old_hash, new_hash, security.refresh_expiry())
+
+    if user_id is None:
+        saved = store.get_refresh_token(conn, old_hash)
+        if saved is not None and saved["revoked_at"] is not None:
+            store.revoke_all_refresh_tokens(conn, saved["user_id"])
+            conn.commit()
+            logger.warning(f"refresh token reused, all sessions revoked for user: {saved['user_id']}")
+        raise HTTPException(401, INVALID_REFRESH)
+
+    user = store.get_user_by_id(conn, user_id)
+    if user is None:
+        raise HTTPException(401, INVALID_REFRESH)
+
+    set_refresh_cookie(response, new_token)
+    logger.info(f"refresh token rotated for user: {user_id}")
+    return token_response(user)
+
+
+@app.post("/auth/logout", status_code=204)
+def logout(
+    response: Response,
+    refresh_token: str | None = Cookie(default=None),
+    conn=Depends(get_conn),
+):
+
+    if refresh_token:
+        user_id = store.revoke_refresh_token(conn, security.hash_refresh_token(refresh_token))
+        if user_id is not None:
+            logger.info(f"user logged out: {user_id}")
+    response.delete_cookie(
+        key=REFRESH_COOKIE,
         httponly=True,
         samesite="strict",
-        path="/auth",
-        max_age=security.REFRESH_TOKEN_DAYS * 24 * 3600, # 7 days 
+        path=REFRESH_COOKIE_PATH,
     )
-    logger.info(f"user logged in: {user['id']}")
-    return {
-        "access_token": access_token,
-        "token_type": "bearer",
-        "expires_in": security.ACCESS_TOKEN_SECONDS,
-    }

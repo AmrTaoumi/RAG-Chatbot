@@ -39,9 +39,7 @@ def test_publish(monkeypatch):
 
     discovery.publish([{"url": "https://x.example/a.pdf", "title": "A"}], "amqp://guest:guest@localhost/")
 
-    channel.exchange_declare.assert_called_once_with(
-        exchange="rag.topic", exchange_type="topic", durable=True
-    )
+    channel.exchange_declare.assert_called_once_with(exchange="rag.topic", exchange_type="topic", durable=True)
     channel.queue_declare.assert_called_once_with(queue="ingestion.fetch", durable=True)
     channel.queue_bind.assert_called_once_with(
         queue="ingestion.fetch", exchange="rag.topic", routing_key="document.discovered"
@@ -139,9 +137,7 @@ def _setup(monkeypatch, robots=(200, "User-agent: *\nAllow: /"), seen=(), lock=T
     connect_kwargs.clear()
     monkeypatch.setattr(psycopg, "connect", lambda *a, **kw: connect_kwargs.update(kw) or conn)
     monkeypatch.setattr(discovery, "publish", fake_publish)
-    monkeypatch.setattr(
-        discovery, "filter_new", lambda docs, conn: [d for d in docs if d["url"] not in seen]
-    )
+    monkeypatch.setattr(discovery, "filter_new", lambda docs, conn: [d for d in docs if d["url"] not in seen])
     monkeypatch.setattr(discovery, "mark_discovered", lambda doc, conn: marked.append(doc))
     monkeypatch.setattr(discovery, "last_request", None)
     monkeypatch.setattr(discovery.time, "sleep", lambda s: None)

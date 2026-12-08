@@ -22,6 +22,7 @@ def chat_with(db, user_id, title, answer="an answer"):
 
 # GET /conversations
 
+
 def test_list_returns_only_my_conversations_newest_first(db):
     first = chat_with(db, "alice", "first question")
     chat_with(db, "bob", "bob's question")
@@ -38,6 +39,7 @@ def test_list_is_empty_for_a_new_user(db):
 
 
 # GET /conversations/{id}/messages
+
 
 def test_messages_come_back_in_order(db):
     conversation_id = chat_with(db, "alice", "What if I miss an exam?", "Zero marks [1].")
@@ -73,6 +75,7 @@ def test_messages_of_unknown_conversation_is_the_same_404(db):
 
 # DELETE /conversations/{id}
 
+
 def test_delete_removes_the_conversation_and_its_messages(db):
     conversation_id = chat_with(db, "alice", "mine")
     other = chat_with(db, "alice", "keep me")
@@ -105,6 +108,7 @@ def test_delete_twice_is_404_the_second_time(db):
 
 
 # login needed
+
 
 def test_every_history_endpoint_needs_a_token(db):
     conversation_id = chat_with(db, "alice", "mine")

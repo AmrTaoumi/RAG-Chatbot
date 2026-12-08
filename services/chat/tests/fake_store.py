@@ -26,7 +26,8 @@ class FakeStore:
         self.messages.append(
             {"conversation_id": conversation_id, "role": role, "content": content, "citations": citations or []}
         )
-     # dicts and lists keep insertion order, so the last one added is the newest
+
+    # dicts and lists keep insertion order, so the last one added is the newest
     def list_conversations(self, conn, user_id):
         mine = [{"id": cid, "title": c["title"]} for cid, c in self.conversations.items() if c["user_id"] == user_id]
         return list(reversed(mine))
@@ -55,4 +56,3 @@ STORE_FUNCTIONS = (
     "list_messages",
     "delete_conversation",
 )
-

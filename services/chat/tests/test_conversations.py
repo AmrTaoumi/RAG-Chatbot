@@ -45,6 +45,7 @@ def ask(client, question, conversation_id=None):
 
 # new conversation
 
+
 def test_first_question_creates_a_conversation_owned_by_the_user(db, answers, published):
     r = ask(alice, "What if I miss an exam?")
     assert r.status_code == 200
@@ -56,7 +57,12 @@ def test_first_question_saves_the_question_and_the_answer(db, answers, published
     conversation_id = ask(alice, "What if I miss an exam?").json()["conversation_id"]
     assert db.messages == [
         {"conversation_id": conversation_id, "role": "user", "content": "What if I miss an exam?", "citations": []},
-        {"conversation_id": conversation_id, "role": "assistant", "content": "Zero marks [1].", "citations": [CITATION]},
+        {
+            "conversation_id": conversation_id,
+            "role": "assistant",
+            "content": "Zero marks [1].",
+            "citations": [CITATION],
+        },
     ]
 
 
@@ -67,6 +73,7 @@ def test_reply_still_has_answer_and_citations(answers, published):
 
 
 # follow-up
+
 
 def test_follow_up_adds_two_messages_to_the_same_conversation(db, answers, published):
     conversation_id = ask(alice, "What if I miss an exam?").json()["conversation_id"]
@@ -88,6 +95,7 @@ def test_each_new_question_without_id_starts_a_new_conversation(db, answers, pub
 
 
 # isolation
+
 
 def test_another_users_conversation_returns_404_and_saves_nothing(db, monkeypatch, published):
     db.conversations["alices-chat"] = {"user_id": "alice", "title": "mine"}
@@ -117,6 +125,7 @@ def test_user_id_comes_from_the_token_not_the_body(db, answers, published):
 
 
 # fallback and failures
+
 
 def test_fallback_answer_is_saved_with_no_citations(db, monkeypatch, published):
     monkeypatch.setattr(main, "search", lambda q, cid: [])
@@ -152,6 +161,7 @@ def test_retrieval_failure_saves_nothing(db, monkeypatch, published):
 
 
 # AnswerGenerated
+
 
 def test_event_carries_user_and_conversation_and_is_sent_after_saving(answers, published):
     conversation_id = ask(alice, "What if I miss an exam?").json()["conversation_id"]

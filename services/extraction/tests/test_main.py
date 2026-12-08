@@ -1,9 +1,9 @@
 from unittest.mock import MagicMock
 
 import psycopg
-import store
 from fastapi.testclient import TestClient
 
+import store
 from main import app
 
 client = TestClient(app)

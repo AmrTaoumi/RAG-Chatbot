@@ -1,18 +1,20 @@
-'''
-retrieval service. Its job is to take a user's question, find the most relevant pieces 
-of information in a database, and return them. It also sends an event to RabbitMQ to 
+"""
+retrieval service. Its job is to take a user's question, find the most relevant pieces
+of information in a database, and return them. It also sends an event to RabbitMQ to
 let other services know that retrieval has finished
 
-'''
-import uuid
-import logging #lets application record messages about what is happening
-import sys
-import os 
-import psycopg #to communicate with PostgreSQL databases
+"""
+
 import json
-import pika #communicating with rabbitmq
+import logging  # lets application record messages about what is happening
+import os
+import sys
+import uuid
 from datetime import datetime, timezone
-from fastapi import FastAPI, Query, Header, HTTPException
+
+import pika  # communicating with rabbitmq
+import psycopg  # to communicate with PostgreSQL databases
+from fastapi import FastAPI, Header, HTTPException, Query
 from sentence_transformers import SentenceTransformer
 
 logging.basicConfig(
@@ -29,8 +31,10 @@ QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 model = SentenceTransformer(MODEL_NAME)
 
-def embed(text): # turns text into 384 numbers
+
+def embed(text):  # turns text into 384 numbers
     return model.encode(QUERY_PREFIX + text, normalize_embeddings=True).tolist()
+
 
 SEARCH_SQL = """
     SELECT chunk_id, doc_id, title, url, page, text,
@@ -41,11 +45,11 @@ SEARCH_SQL = """
 """
 
 
-def run_search(vector, k): #finds the closest chunks in the database
+def run_search(vector, k):  # finds the closest chunks in the database
     # pgvector accepts a vector written as text
     v = "[" + ",".join(str(x) for x in vector) + "]"
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as conn:
-        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k}).fetchall() # executes the SQL query
+        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k}).fetchall()  # executes the SQL query
     return [
         {
             "chunk_id": r[0],
@@ -60,8 +64,8 @@ def run_search(vector, k): #finds the closest chunks in the database
     ]
 
 
-EXCHANGE = "rag.topic" # the exchange receives messages and routes them to matching queues
-ROUTING_KEY = "retrieval.completed" # the routing key identifies the type of event being published
+EXCHANGE = "rag.topic"  # the exchange receives messages and routes them to matching queues
+ROUTING_KEY = "retrieval.completed"  # the routing key identifies the type of event being published
 
 
 def publish_retrieval_completed(query, k, results, correlation_id):
@@ -90,7 +94,7 @@ def publish_retrieval_completed(query, k, results, correlation_id):
     try:
         connection = pika.BlockingConnection(pika.URLParameters(os.environ["RABBITMQ_URL"]))
         try:
-            channel = connection.channel() #opens a channel for communicating with RabbitMQ
+            channel = connection.channel()  # opens a channel for communicating with RabbitMQ
             channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
             channel.basic_publish(
                 exchange=EXCHANGE,
@@ -103,9 +107,11 @@ def publish_retrieval_completed(query, k, results, correlation_id):
     except Exception as e:
         logger.warning("could not publish RetrievalCompleted: %s", e)
 
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
 @app.get("/search")
 def search(

@@ -100,6 +100,7 @@ def test_add_message_without_citations_stores_empty_list():
     store.add_message(conn, "c1", "user", "question")
     assert conn.execute.call_args.args[1][4].obj == []
 
+
 def test_list_conversations_only_the_users_own_newest_first():
     conn = MagicMock()
     store.list_conversations(conn, "u123")

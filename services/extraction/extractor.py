@@ -10,7 +10,7 @@ DOT_LEADERS = re.compile(r"(\.\s?){6,}")
 LIST_MARKER = re.compile(r"^([•\-–*▪◦]|\(?\w{1,4}[.)]|\d+(\.\d+)+)\s")
 EDGE_LINES = 3  # lines at the top and bottom of a page checked for headers and footers
 # all 3 picked by eye and only checked against the MARP PDFs
-REPEAT_SHARE = 0.6 # # share of pages a top/bottom line must repeat on to be a header or footer
+REPEAT_SHARE = 0.6  # # share of pages a top/bottom line must repeat on to be a header or footer
 SHORT_LINE_SHARE = 0.15  # a line ending this far short of the right edge ends its paragraph
 PARAGRAPH_GAP = 1.5  # a vertical gap this many times the usual line gap starts a new paragraph
 
@@ -18,10 +18,7 @@ PARAGRAPH_GAP = 1.5  # a vertical gap this many times the usual line gap starts 
 def extract_pages(pdf_bytes):
     # page_count is the PDF's real length, before cleanup drops any pages
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-        raw = [
-            {"page": n, "lines": page_lines(page)}
-            for n, page in enumerate(pdf.pages, start=1)
-        ]
+        raw = [{"page": n, "lines": page_lines(page)} for n, page in enumerate(pdf.pages, start=1)]
     return clean_pages(raw), len(raw)
 
 
@@ -34,15 +31,10 @@ def page_lines(page):
             tables.append((table.bbox, text))
     if tables:
         # keep table cells out of the line extraction, they are added back as rows
-        page = page.filter(
-            lambda obj: obj["object_type"] != "char"
-            or not any(inside(obj, bbox) for bbox, _ in tables)
-        )
+        page = page.filter(lambda obj: obj["object_type"] != "char" or not any(inside(obj, bbox) for bbox, _ in tables))
     lines = page.extract_text_lines(strip=True, return_chars=False)
     for (x0, top, x1, bottom), text in tables:
-        lines.append(
-            {"text": text, "x0": x0, "x1": x1, "top": top, "bottom": bottom, "table": True}
-        )
+        lines.append({"text": text, "x0": x0, "x1": x1, "top": top, "bottom": bottom, "table": True})
     return sorted(lines, key=lambda line: line["top"])
 
 

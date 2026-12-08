@@ -5,17 +5,17 @@ import sys
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-
 from pathlib import Path
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+
 import httpx
 import pika
 import psycopg
-from psycopg.rows import dict_row
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
 import store
@@ -39,9 +39,10 @@ ROUTING_KEY = "answer.generated"
 
 STATIC_DIR = Path(__file__).parent / "static"
 
-SCORE_THRESHOLD = float( os.environ.get("SCORE_THRESHOLD") or "0.6" )
+SCORE_THRESHOLD = float(os.environ.get("SCORE_THRESHOLD") or "0.6")
 
 MIN_KEY_BITS = 2048
+
 
 def load_public_key(path: str | None) -> rsa.RSAPublicKey:
     if not path:
@@ -79,9 +80,11 @@ app = FastAPI(lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+
 class ChatRequest(BaseModel):
-    question: str = Field(min_length=1)   # empty question FastAPI returns 422 
+    question: str = Field(min_length=1)  # empty question FastAPI returns 422
     conversation_id: str | None = None
+
 
 def search(question, correlation_id):
     response = httpx.get(
@@ -90,7 +93,7 @@ def search(question, correlation_id):
         headers={"X-Correlation-ID": correlation_id},
         timeout=30,
     )
-    response.raise_for_status()          # turns 4xx/5xx into an httpx.HTTPStatusError
+    response.raise_for_status()  # turns 4xx/5xx into an httpx.HTTPStatusError
     return response.json()["results"]
 
 
@@ -130,9 +133,11 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
 def health():
     return {"status": "ok"}
 
+
 @app.get("/")
 def index():
     return FileResponse(STATIC_DIR / "index.html")
+
 
 @app.post("/chat")
 def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
@@ -155,9 +160,11 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
         top_score = snippets[0]["score"] if snippets else None
         logger.info(
             "skipping LLM correlationId=%s top_score=%s threshold=%s",
-            correlation_id, top_score, SCORE_THRESHOLD,
+            correlation_id,
+            top_score,
+            SCORE_THRESHOLD,
         )
-        result = {"answer": FALLBACK_ANSWER, "citations": []}        
+        result = {"answer": FALLBACK_ANSWER, "citations": []}
     else:
         messages = build_messages(request.question, snippets)
         try:
@@ -167,7 +174,7 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
             raise HTTPException(status_code=502, detail="language model unavailable")
         result = build_response(answer, snippets)
 
-     # 3 save the question and the answer
+    # 3 save the question and the answer
     if conversation_id is None:
         conversation_id = store.create_conversation(conn, user_id, request.question)
     store.add_message(conn, conversation_id, "user", request.question)
@@ -178,11 +185,11 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
     publish_answer_generated(request.question, result, correlation_id, user_id, conversation_id)
     logger.info(
         "chat answered correlationId=%s conversation_id=%s citations=%d",
-        correlation_id, conversation_id, len(result["citations"]),
+        correlation_id,
+        conversation_id,
+        len(result["citations"]),
     )
     return {**result, "conversation_id": conversation_id}
-
-
 
 
 def not_found():

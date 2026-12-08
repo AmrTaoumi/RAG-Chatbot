@@ -6,6 +6,7 @@ import main
 from prompt import FALLBACK_ANSWER
 from tests.fake_snippets import FAKE_SNIPPETS
 from tests.tokens import TEST_KEY, bearer, make_token
+
 # every /chat call needs a database, so all tests here use the fake one
 pytestmark = pytest.mark.usefixtures("db")
 main.app.state.public_key = TEST_KEY.public_key()
@@ -87,6 +88,7 @@ def test_chat_with_bad_token_is_401(published):
 def test_empty_question_rejected():
     assert client.post("/chat", json={"question": ""}).status_code == 422
 
+
 def test_low_score_gives_fallback_without_calling_llm(monkeypatch, published):
     low = [dict(FAKE_SNIPPETS[0], score=main.SCORE_THRESHOLD - 0.1)]
     monkeypatch.setattr(main, "search", lambda q, cid: low)
@@ -109,11 +111,13 @@ def test_score_at_threshold_calls_llm(monkeypatch, published):
     r = client.post("/chat", json={"question": "late penalty?"})
     assert r.json()["citations"] != []
 
+
 def test_index_serves_the_demo_page():
     r = client.get("/")
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
     assert "MARP Guide" in r.text
+
 
 def test_static_css_and_js_are_served():
     assert client.get("/static/style.css").status_code == 200

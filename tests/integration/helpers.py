@@ -17,10 +17,14 @@ SCHEMAS = Path(__file__).resolve().parent / "schemas"
 
 # the stack started with docker-compose.test.yml, through its ports on the host
 HOST = os.environ.get("STACK_HOST", "localhost")
-AUTH_URL = f"http://{HOST}:8006"
+INGESTION_URL = f"http://{HOST}:8001"
+INDEXING_URL = f"http://{HOST}:8002"
+RETRIEVAL_URL = f"http://{HOST}:8003"
 CHAT_URL = f"http://{HOST}:8004"
 EXTRACTION_URL = f"http://{HOST}:8005"
-RETRIEVAL_URL = f"http://{HOST}:8003"
+AUTH_URL = f"http://{HOST}:8006"
+# ingestion's MARP_URL in docker-compose.test.yml; links found there start with this
+STUB_MARP_URL = "http://stub-marp:8000/"
 # the defaults match .env.example, which CI copies to .env
 RABBITMQ_URL = os.environ.get("RABBITMQ_URL", f"amqp://guest:guest@{HOST}:5672/")
 DATABASE_URL = os.environ.get("DATABASE_URL", f"postgresql://rag:rag@{HOST}:5432/rag")

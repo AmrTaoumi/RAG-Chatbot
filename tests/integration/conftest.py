@@ -42,6 +42,8 @@ def created_docs(db):
     if doc_ids:
         db.execute("DELETE FROM chunks WHERE doc_id = ANY(%s)", (doc_ids,))
         db.execute("DELETE FROM documents WHERE doc_id = ANY(%s)", (doc_ids,))
+        # discovered_documents is keyed by URL, and doc_id is the MD5 of the URL
+        db.execute("DELETE FROM discovered_documents WHERE md5(url) = ANY(%s)", (doc_ids,))
         compose("exec", "-T", "ingestion", "rm", "-f", *[f"/data/pdfs/{doc_id}.pdf" for doc_id in doc_ids])
 
 

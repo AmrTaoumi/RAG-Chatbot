@@ -33,6 +33,20 @@ The stack must be running with the MARP documents indexed (README: Setup and Run
 
 A retrieval-only run makes no LLM calls and takes about 30 seconds.
 
+## When to run it
+
+Pick the run by what the change can affect and what the run costs:
+
+| Run | Cost | Run it |
+|-----|------|--------|
+| Retrieval only (`run`) | Free, about 30 seconds | Before and after every change to chunking, embedding, search, extraction or indexing. |
+| Core answers (`run --chat --core`) | About 14 LLM calls | Before and after every change to the prompt, `SCORE_THRESHOLD`, the model or how chat builds its answer. |
+| Full answers (`run --chat`) | About 49 LLM calls, a whole day's quota | Once per sprint, before a demo or report, and for large retrieval changes. |
+
+Changes that cannot change answers, such as auth, the UI, CI or docs, do not need a run. Take a new baseline when `questions.json` changes or MARP is re-published. Run the cache check below once the semantic cache is in.
+
+The eval is not part of CI. It needs the real MARP PDFs indexed, which takes internet access and minutes of indexing on every run, and `--chat` would use the shared OpenRouter quota.
+
 ## What is measured
 
 Each question is sent to retrieval `GET /search` with `k=20`. A result matches when its title and page equal an expected source.

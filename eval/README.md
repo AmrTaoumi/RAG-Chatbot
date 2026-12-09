@@ -70,6 +70,8 @@ Each expected source has an `evidence` phrase copied from the chunk text. All 55
 python eval/run_eval.py run --label prompt-v2 --chat --core
 ```
 
+`/chat` needs a login, so a `--chat` run first registers a new user (`eval-<random>@example.com`, random password) with the auth service at `--auth-url` (default `http://localhost:8006`). It sends that user's token with every question, and logs in again when the 15-minute token expires.
+
 Each question in `questions.json` has `points`: the facts a correct answer must state, each with regular expressions that find it (case-insensitive, after `[n]` markers are removed). Some also have `forbid`: things a correct answer must not say, such as the 2025-26 figure in V1. Extra checks are built in:
 
 - `partial` questions must also say that MARP does not give the exact detail.

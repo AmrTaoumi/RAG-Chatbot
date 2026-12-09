@@ -13,12 +13,14 @@ import argparse
 import hashlib
 import json
 import re
+import secrets
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from datetime import datetime
 from pathlib import Path
 
@@ -110,11 +112,17 @@ def grade_answer(q, answer):
     return ("partly" if hits else "wrong"), points, forbidden
 
 
-def http_json(url, body=None, timeout=30):
+def http_json(url, body=None, timeout=30, token=None):
+    # urlopen also opens file: URLs, so only let http(s) through
+    if urllib.parse.urlsplit(url).scheme not in ("http", "https"):
+        raise ValueError(f"not an http(s) URL: {url}")
     data = json.dumps(body).encode() if body is not None else None
-    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    req = urllib.request.Request(url, data=data, headers=headers)  # noqa: S310
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # noqa: S310
             return resp.status, json.loads(resp.read())
     except urllib.error.HTTPError as e:
         try:
@@ -124,10 +132,14 @@ def http_json(url, body=None, timeout=30):
         return e.code, detail
 
 
+def git(*args):
+    return subprocess.run(["git", *args], capture_output=True, text=True, cwd=HERE).stdout.strip()  # noqa: S603, S607
+
+
 def git_version():
     try:
-        commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()
-        dirty = subprocess.run(["git", "status", "--porcelain"], capture_output=True, text=True, cwd=HERE).stdout.strip()
+        commit = git("rev-parse", "--short", "HEAD")
+        dirty = git("status", "--porcelain")
         return commit + ("-dirty" if dirty else "")
     except OSError:
         return "unknown"
@@ -163,9 +175,32 @@ def search(args, question):
     return body["results"]
 
 
-def ask_chat(args, q):
+class Login:
+    """A new user for each run, because /chat needs a login (Tier 1). No password to keep anywhere."""
+
+    def __init__(self, auth_url):
+        self.auth_url = auth_url
+        self.account = {"email": f"eval-{uuid.uuid4().hex[:12]}@example.com", "password": secrets.token_urlsafe(16)}
+        self.call("/auth/register", 201)
+        self.renew()
+
+    def call(self, path, expected):
+        status, body = http_json(f"{self.auth_url}{path}", self.account)
+        if status != expected:
+            raise RuntimeError(f"{path} returned {status}: {body}")
+        return body
+
+    def renew(self):
+        self.token = self.call("/auth/login", 200)["access_token"]
+
+
+def ask_chat(args, q, login):
     start = time.monotonic()
-    status, body = http_json(f"{args.chat_url}/chat", {"question": q["question"]}, timeout=120)
+    status, body = http_json(f"{args.chat_url}/chat", {"question": q["question"]}, timeout=120, token=login.token)
+    if status == 401:  # token expired during the run
+        login.renew()
+        start = time.monotonic()
+        status, body = http_json(f"{args.chat_url}/chat", {"question": q["question"]}, timeout=120, token=login.token)
     out = {"status": status, "seconds": round(time.monotonic() - start, 2)}
     if status != 200:
         out["error"] = body
@@ -219,16 +254,28 @@ def diagnose(rec, threshold):
     fallback = c.get("answer", "").strip() == FALLBACK
 
     if c["verdict"] == "error":
-        stage, why = "service", f'/chat returned {c["status"]} {c.get("error")} (502 = LLM unavailable, 503 = retrieval unavailable)'
+        stage, why = (
+            "service",
+            f"/chat returned {c['status']} {c.get('error')} (502 = LLM unavailable, 503 = retrieval unavailable)",
+        )
     elif c.get("note"):
         stage, why = "cache", c["note"]
     elif rec["expect"] == "fallback":
         if top is not None and top >= threshold:
-            stage, why = "threshold", f"off-topic question scored {top}, not below SCORE_THRESHOLD {threshold}, so it reached the LLM, which answered instead of falling back"
+            stage, why = (
+                "threshold",
+                f"off-topic question scored {top}, not below SCORE_THRESHOLD {threshold}, so it reached the LLM, which answered instead of falling back",
+            )
         else:
-            stage, why = "config", f"the LLM answered although the top score {top} is below --threshold {threshold}: check that --threshold matches chat's SCORE_THRESHOLD"
+            stage, why = (
+                "config",
+                f"the LLM answered although the top score {top} is below --threshold {threshold}: check that --threshold matches chat's SCORE_THRESHOLD",
+            )
     elif fallback and top is not None and top < threshold:
-        stage, why = "threshold", f"top score {top} is below SCORE_THRESHOLD {threshold}, so the LLM was never asked (the expected page was {where})"
+        stage, why = (
+            "threshold",
+            f"top score {top} is below SCORE_THRESHOLD {threshold}, so the LLM was never asked (the expected page was {where})",
+        )
     elif rank is None or rank > CHAT_K:
         stage = "retrieval"
         why = f"the expected page was {where}, and chat only gives the LLM the top {CHAT_K}"
@@ -237,9 +284,15 @@ def diagnose(rec, threshold):
     elif fallback:
         stage, why = "llm", f"the expected page was in the context ({where}) but the LLM replied with the fallback"
     elif c["answer_verdict"] != "correct":
-        stage, why = "llm", f"the expected page was in the context ({where}) but the answer misses points or says something it should not"
+        stage, why = (
+            "llm",
+            f"the expected page was in the context ({where}) but the answer misses points or says something it should not",
+        )
     else:
-        stage, why = "citation", f"the answer is right and the expected page was in the context ({where}), but it cites other pages"
+        stage, why = (
+            "citation",
+            f"the answer is right and the expected page was in the context ({where}), but it cites other pages",
+        )
     c["cause"] = {"stage": stage, "detail": why}
 
 
@@ -252,7 +305,10 @@ def summarise(records, threshold):
         n = len(rows)
         if not n:
             return None
-        hit = lambda k: round(sum(1 for r in rows if r["rank"] and r["rank"] <= k) / n, 3)
+
+        def hit(k):
+            return round(sum(1 for r in rows if r["rank"] and r["rank"] <= k) / n, 3)
+
         mrr = round(sum(1 / r["rank"] for r in rows if r["rank"]) / n, 3)
         return {"n": n, "hit@1": hit(1), "hit@3": hit(3), f"hit@{CHAT_K}": hit(CHAT_K), "mrr": mrr}
 
@@ -261,8 +317,7 @@ def summarise(records, threshold):
         "retrieval": metrics(scored),
         "by_category": {c: metrics([r for r in scored if r["category"] == c]) for c in categories},
         "stale_ranked_above_current": [
-            r["id"] for r in records
-            if r.get("stale_rank") and (r["rank"] is None or r["stale_rank"] < r["rank"])
+            r["id"] for r in records if r.get("stale_rank") and (r["rank"] is None or r["stale_rank"] < r["rank"])
         ],
         "threshold": threshold,
         "sweep": [
@@ -287,7 +342,9 @@ def summarise(records, threshold):
         summary["chat"] = {
             "asked": len(chats),
             "errors": len(chats) - len(answered),
-            "answer_accuracy": round(sum(c["answer_verdict"] == "correct" for c in graded) / len(graded), 3) if graded else None,
+            "answer_accuracy": round(sum(c["answer_verdict"] == "correct" for c in graded) / len(graded), 3)
+            if graded
+            else None,
             "points_found": round(sum(p["ok"] for p in points) / len(points), 3) if points else None,
             "citation_accuracy": round(sum(c["cited"] is True for c in graded) / len(graded), 3) if graded else None,
             **{v: sum(1 for c in chats if c["verdict"] == v) for v in ("pass", "fail", "manual")},
@@ -303,63 +360,75 @@ def summarise(records, threshold):
 
 
 def short(result):
-    return f'{result["title"][:34]} p{result["page"]} ({result["score"]:.3f})'
+    return f"{result['title'][:34]} p{result['page']} ({result['score']:.3f})"
 
 
 def print_run(records, summary):
-    print(f'{"id":<4} {"category":<13} {"rank":>4}  {"top":>5}  chat')
+    print(f"{'id':<4} {'category':<13} {'rank':>4}  {'top':>5}  chat")
     for r in records:
         rank = "-" if r.get("expected") is None else (str(r["rank"]) if r["rank"] else "miss")
-        top = f'{r["top_score"]:.3f}' if r["top_score"] is not None else "  -  "
+        top = f"{r['top_score']:.3f}" if r["top_score"] is not None else "  -  "
         chat = ""
         if "chat" in r:
             c = r["chat"]
             if c["verdict"] == "error":
-                chat = f'error {c["status"]}'
+                chat = f"error {c['status']}"
             else:
                 cite = "-" if c["cited"] is None else ("yes" if c["cited"] else "no")
-                chat = f'{c["verdict"]:<6} answer {c["answer_verdict"]:<7} cited {cite}'
+                chat = f"{c['verdict']:<6} answer {c['answer_verdict']:<7} cited {cite}"
             if c.get("cached"):
                 chat += " (cached)"
-        print(f'{r["id"]:<4} {r["category"]:<13} {rank:>4}  {top}  {chat}')
+        print(f"{r['id']:<4} {r['category']:<13} {rank:>4}  {top}  {chat}")
         if r.get("expected") and (r["rank"] is None or r["rank"] > CHAT_K):
-            want = ", ".join(f'{s["doc"][:34]} p{s["page"]}' for s in r["expected"])
+            want = ", ".join(f"{s['doc'][:34]} p{s['page']}" for s in r["expected"])
             print(f"       want: {want}")
-            print(f'       got:  {"; ".join(short(x) for x in r["retrieved"][:3])}')
+            print(f"       got:  {'; '.join(short(x) for x in r['retrieved'][:3])}")
         if "chat" in r and r["chat"]["verdict"] == "fail":
             missing = [p["text"] for p in r["chat"].get("points", []) if not p["ok"]]
             missing += [f"has: {f}" for f in r["chat"].get("forbidden", [])]
             if missing:
-                print(f'       answer missing: {"; ".join(missing)}')
+                print(f"       answer missing: {'; '.join(missing)}")
         if "chat" in r and r["chat"].get("cause"):
             cause = r["chat"]["cause"]
-            print(f'       likely cause: {cause["stage"]}: {cause["detail"]}')
+            print(f"       likely cause: {cause['stage']}: {cause['detail']}")
 
     m = summary["retrieval"]
     if m:
-        print(f'\nretrieval ({m["n"]} questions): hit@1 {m["hit@1"]}  hit@3 {m["hit@3"]}  '
-              f'hit@{CHAT_K} {m[f"hit@{CHAT_K}"]}  MRR {m["mrr"]}')
+        print(
+            f"\nretrieval ({m['n']} questions): hit@1 {m['hit@1']}  hit@3 {m['hit@3']}  "
+            f"hit@{CHAT_K} {m[f'hit@{CHAT_K}']}  MRR {m['mrr']}"
+        )
         for c, cm in summary["by_category"].items():
-            print(f'  {c:<13} n={cm["n"]:<3} hit@1 {cm["hit@1"]:<5}  hit@{CHAT_K} {cm[f"hit@{CHAT_K}"]:<5}  MRR {cm["mrr"]}')
+            print(
+                f"  {c:<13} n={cm['n']:<3} hit@1 {cm['hit@1']:<5}  hit@{CHAT_K} {cm[f'hit@{CHAT_K}']:<5}  MRR {cm['mrr']}"
+            )
     if summary["stale_ranked_above_current"]:
-        print(f'stale 2025-26 page ranked above the current one: {", ".join(summary["stale_ranked_above_current"])}')
+        print(f"stale 2025-26 page ranked above the current one: {', '.join(summary['stale_ranked_above_current'])}")
 
     print("\nthreshold  in-scope reaching LLM  out-of-scope falling back")
     for s in summary["sweep"]:
         mark = "  <- SCORE_THRESHOLD" if s["threshold"] == summary["threshold"] else ""
-        print(f'{s["threshold"]:>9.2f}  {s["in_scope_reach_llm"]:>9}/{s["in_scope_total"]:<12}'
-              f'{s["out_of_scope_fall_back"]:>9}/{s["out_of_scope_total"]}{mark}')
-    print(f'lowest in-scope top score {summary["lowest_in_scope_top_score"]}, '
-          f'highest out-of-scope top score {summary["highest_out_of_scope_top_score"]}')
+        print(
+            f"{s['threshold']:>9.2f}  {s['in_scope_reach_llm']:>9}/{s['in_scope_total']:<12}"
+            f"{s['out_of_scope_fall_back']:>9}/{s['out_of_scope_total']}{mark}"
+        )
+    print(
+        f"lowest in-scope top score {summary['lowest_in_scope_top_score']}, "
+        f"highest out-of-scope top score {summary['highest_out_of_scope_top_score']}"
+    )
 
     if "chat" in summary:
         c = summary["chat"]
         a = c["answers"]
-        print(f'\nanswers ({c["asked"]} asked): accuracy {c["answer_accuracy"]} '
-              f'({a["correct"]} correct, {a["partly"]} partly, {a["wrong"]} wrong), '
-              f'key points found {c["points_found"]}, cited the expected page {c["citation_accuracy"]}')
-        print(f'chat: {c["pass"]} pass, {c["fail"]} fail, {c["manual"]} to read by hand, '
-              f'{c["errors"]} errors, {c["cached"]} served from cache')
+        print(
+            f"\nanswers ({c['asked']} asked): accuracy {c['answer_accuracy']} "
+            f"({a['correct']} correct, {a['partly']} partly, {a['wrong']} wrong), "
+            f"key points found {c['points_found']}, cited the expected page {c['citation_accuracy']}"
+        )
+        print(
+            f"chat: {c['pass']} pass, {c['fail']} fail, {c['manual']} to read by hand, "
+            f"{c['errors']} errors, {c['cached']} served from cache"
+        )
         if c["failures_by_cause"]:
             causes = ", ".join(f"{k} {v}" for k, v in sorted(c["failures_by_cause"].items(), key=lambda kv: -kv[1]))
             print(f"failures by likely cause: {causes}")
@@ -367,42 +436,51 @@ def print_run(records, summary):
 
 def write_review(path, records, meta):
     """Markdown sheet with expected and actual answers side by side, for checking by hand."""
-    lines = [f'# Answer review: {meta["label"]}', "",
-             f'{meta["time"]}, commit {meta["git"]}. Automatic verdicts come from the patterns in '
-             "`eval/questions.json`; a pattern can miss a correct answer that is worded differently, "
-             "so check every answer that is not `correct` and write your verdict under it.", ""]
+    lines = [
+        f"# Answer review: {meta['label']}",
+        "",
+        f"{meta['time']}, commit {meta['git']}. Automatic verdicts come from the patterns in "
+        "`eval/questions.json`; a pattern can miss a correct answer that is worded differently, "
+        "so check every answer that is not `correct` and write your verdict under it.",
+        "",
+    ]
     for r in records:
         c = r.get("chat")
         if not c:
             continue
-        lines.append(f'## {r["id"]} ({r["category"]}): {r["question"]}')
+        lines.append(f"## {r['id']} ({r['category']}): {r['question']}")
         lines.append("")
         if c.get("cause"):
-            lines += [f'**Likely cause:** {c["cause"]["stage"]}: {c["cause"]["detail"]}', ""]
+            lines += [f"**Likely cause:** {c['cause']['stage']}: {c['cause']['detail']}", ""]
         if c["verdict"] == "error":
-            lines += [f'**Error {c["status"]}:** `{json.dumps(c.get("error"))}`', ""]
+            lines += [f"**Error {c['status']}:** `{json.dumps(c.get('error'))}`", ""]
             continue
         cite = "-" if c["cited"] is None else ("yes" if c["cited"] else "no")
-        lines.append(f'**Automatic:** {c["verdict"]} (answer {c["answer_verdict"]}, cited expected page {cite})'
-                     + (" (cached)" if c.get("cached") else ""))
+        lines.append(
+            f"**Automatic:** {c['verdict']} (answer {c['answer_verdict']}, cited expected page {cite})"
+            + (" (cached)" if c.get("cached") else "")
+        )
         lines.append("")
         if r["expect"] == "fallback":
             lines.append(f"**Expected:** `{FALLBACK}`")
         elif c["points"]:
             lines.append("**Expected points:**")
-            lines += [f'- [{"x" if p["ok"] else " "}] {p["text"]}' for p in c["points"]]
+            lines += [f"- [{'x' if p['ok'] else ' '}] {p['text']}" for p in c["points"]]
         for f in c["forbidden"]:
             lines.append(f"- **Should not:** {f}")
         if r.get("note"):
-            lines.append(f'**Expected:** {r["note"]}')
+            lines.append(f"**Expected:** {r['note']}")
         if r.get("expected"):
             lines.append("")
-            lines.append("**Expected source:** " + "; ".join(f'{s["doc"]} p{s["page"]}' for s in r["expected"]))
+            lines.append("**Expected source:** " + "; ".join(f"{s['doc']} p{s['page']}" for s in r["expected"]))
         lines += ["", "**Answer:**", ""]
         lines += ["> " + line if line else ">" for line in c["answer"].splitlines()]
         lines.append("")
         if c["citations"]:
-            lines.append("**Citations:** " + "; ".join(f'[{i}] {x["title"]} p{x["page"]}' for i, x in enumerate(c["citations"], 1)))
+            lines.append(
+                "**Citations:** "
+                + "; ".join(f"[{i}] {x['title']} p{x['page']}" for i, x in enumerate(c["citations"], 1))
+            )
             lines.append("")
         lines += ["**Your verdict:** ", ""]
     path.write_text("\n".join(lines))
@@ -437,38 +515,59 @@ def run(args):
     if not questions:
         sys.exit("no questions match the filters")
 
+    login = None
+    if args.chat:
+        try:
+            login = Login(args.auth_url)
+        except (urllib.error.URLError, RuntimeError) as e:
+            sys.exit(f"login failed at {args.auth_url}: {e}")
+
     records = []
     for i, q in enumerate(questions):
         try:
             results = search(args, q["question"])
         except (urllib.error.URLError, RuntimeError) as e:
             sys.exit(f"retrieval failed at {args.search_url}: {e}")
-        rec = {"id": q["id"], "category": q["category"], "expect": q["expect"], "question": q["question"],
-               "retrieved": [{"title": r["title"], "page": r["page"], "score": r["score"]} for r in results]}
+        rec = {
+            "id": q["id"],
+            "category": q["category"],
+            "expect": q["expect"],
+            "question": q["question"],
+            "retrieved": [{"title": r["title"], "page": r["page"], "score": r["score"]} for r in results],
+        }
         score_retrieval(q, rec)
         if args.chat:
             if i:
                 time.sleep(args.delay)  # stay under the free model's 20 requests a minute
             try:
-                rec["chat"] = ask_chat(args, q)
+                rec["chat"] = ask_chat(args, q, login)
             except urllib.error.URLError as e:
                 sys.exit(f"chat failed at {args.chat_url}: {e}")
+            except RuntimeError as e:
+                sys.exit(f"login failed at {args.auth_url}: {e}")
             diagnose(rec, args.threshold)
-            print(f'  {q["id"]}: {rec["chat"]["verdict"]}', file=sys.stderr)
+            print(f"  {q['id']}: {rec['chat']['verdict']}", file=sys.stderr)
         records.append(rec)
 
     run_data = {
-        "label": args.label, "time": datetime.now().isoformat(timespec="seconds"), "git": git_version(),
+        "label": args.label,
+        "time": datetime.now().isoformat(timespec="seconds"),
+        "git": git_version(),
         "fingerprints": fingerprints,
-        "config": {"search_url": args.search_url, "k": args.k, "threshold": args.threshold,
-                   "chat": args.chat, "expect_uncached": args.expect_uncached,
-                   "filters": {"core": args.core, "ids": args.ids, "categories": args.categories}},
+        "config": {
+            "search_url": args.search_url,
+            "k": args.k,
+            "threshold": args.threshold,
+            "chat": args.chat,
+            "expect_uncached": args.expect_uncached,
+            "filters": {"core": args.core, "ids": args.ids, "categories": args.categories},
+        },
         "records": records,
     }
     print_run(records, summarise(records, args.threshold))
     RESULTS.mkdir(exist_ok=True)
     label = re.sub(r"[^A-Za-z0-9_.-]+", "-", args.label)
-    save(RESULTS / f'{datetime.now().strftime("%Y%m%d-%H%M%S")}-{label}.json', run_data, args.threshold)
+    save(RESULTS / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{label}.json", run_data, args.threshold)
 
 
 def regrade(args):
@@ -485,7 +584,9 @@ def regrade(args):
             diagnose(rec, run_data["config"]["threshold"])
     run_data["records"] = records
     run_data["fingerprints"] = {
-        "questions": fingerprint([questions[r["id"]] for r in records], ["id", "question", "expect", "expected", "need_all", "stale"]),
+        "questions": fingerprint(
+            [questions[r["id"]] for r in records], ["id", "question", "expect", "expected", "need_all", "stale"]
+        ),
         "answer_checks": fingerprint([questions[r["id"]] for r in records], ["id", "points", "forbid"]),
     }
     print_run(records, summarise(records, run_data["config"]["threshold"]))
@@ -494,33 +595,40 @@ def regrade(args):
 
 def compare(args):
     old, new = (json.loads(Path(p).read_text()) for p in (args.old, args.new))
-    print(f'old: {old["label"]} ({old["time"]}, {old["git"]})')
-    print(f'new: {new["label"]} ({new["time"]}, {new["git"]})')
-    same_questions = (old["fingerprints"]["questions"] == new["fingerprints"]["questions"]
-                      and old["config"]["filters"] == new["config"]["filters"])
+    print(f"old: {old['label']} ({old['time']}, {old['git']})")
+    print(f"new: {new['label']} ({new['time']}, {new['git']})")
+    same_questions = (
+        old["fingerprints"]["questions"] == new["fingerprints"]["questions"]
+        and old["config"]["filters"] == new["config"]["filters"]
+    )
     if not same_questions:
         print("WARNING: the runs used different questions, so the numbers are not directly comparable")
 
     om, nm = old["summary"]["retrieval"], new["summary"]["retrieval"]
-    print(f'\n{"retrieval":<18} {"old":>6} {"new":>6} {"change":>7}')
+    print(f"\n{'retrieval':<18} {'old':>6} {'new':>6} {'change':>7}")
     for key in ("hit@1", "hit@3", f"hit@{CHAT_K}", "mrr"):
         print(f"{key:<18} {om[key]:>6} {nm[key]:>6} {nm[key] - om[key]:>+7.3f}")
 
     oc, nc = old["summary"].get("chat"), new["summary"].get("chat")
     if oc and nc:
         if same_questions and old["fingerprints"]["answer_checks"] != new["fingerprints"]["answer_checks"]:
-            print("WARNING: the answer patterns changed between the runs, so answer accuracy is not directly comparable")
-        print(f'\n{"answers":<18} {"old":>6} {"new":>6} {"change":>7}')
+            print(
+                "WARNING: the answer patterns changed between the runs, so answer accuracy is not directly comparable"
+            )
+        print(f"\n{'answers':<18} {'old':>6} {'new':>6} {'change':>7}")
         for key in ("answer_accuracy", "points_found", "citation_accuracy"):
             if oc[key] is not None and nc[key] is not None:
                 print(f"{key:<18} {oc[key]:>6} {nc[key]:>6} {nc[key] - oc[key]:>+7.3f}")
 
     def fallback_at(run):
         s = next(x for x in run["summary"]["sweep"] if x["threshold"] == run["summary"]["threshold"])
-        return f'{s["in_scope_reach_llm"]}/{s["in_scope_total"]} in-scope reach LLM, ' \
-               f'{s["out_of_scope_fall_back"]}/{s["out_of_scope_total"]} out-of-scope fall back'
-    print(f'\nat SCORE_THRESHOLD {old["summary"]["threshold"]}: {fallback_at(old)}')
-    print(f'at SCORE_THRESHOLD {new["summary"]["threshold"]}: {fallback_at(new)}')
+        return (
+            f"{s['in_scope_reach_llm']}/{s['in_scope_total']} in-scope reach LLM, "
+            f"{s['out_of_scope_fall_back']}/{s['out_of_scope_total']} out-of-scope fall back"
+        )
+
+    print(f"\nat SCORE_THRESHOLD {old['summary']['threshold']}: {fallback_at(old)}")
+    print(f"at SCORE_THRESHOLD {new['summary']['threshold']}: {fallback_at(new)}")
 
     olds = {r["id"]: r for r in old["records"]}
     better, worse = [], []
@@ -531,7 +639,7 @@ def compare(args):
             continue
         if r.get("expected"):
             a, b = o["rank"] or 999, r["rank"] or 999
-            line = f'{r["id"]:<4} rank {o["rank"] or "miss"} -> {r["rank"] or "miss"}   {r["question"]}'
+            line = f"{r['id']:<4} rank {o['rank'] or 'miss'} -> {r['rank'] or 'miss'}   {r['question']}"
             if b < a:
                 better.append(line)
             elif b > a:
@@ -540,7 +648,7 @@ def compare(args):
             ov = o["chat"].get("answer_verdict", o["chat"]["verdict"])
             nv = r["chat"].get("answer_verdict", r["chat"]["verdict"])
             if ov != nv:
-                line = f'{r["id"]:<4} answer {ov} -> {nv}'
+                line = f"{r['id']:<4} answer {ov} -> {nv}"
                 (better if order.get(nv, 0) > order.get(ov, 0) else worse).append(line)
     print(f"\nbetter ({len(better)}):")
     print("\n".join("  " + x for x in better) or "  none")
@@ -556,6 +664,7 @@ def main():
     r.add_argument("--label", default="run", help="name for this run, e.g. baseline or chunk-300")
     r.add_argument("--search-url", default="http://localhost:8003")
     r.add_argument("--chat-url", default="http://localhost:8004")
+    r.add_argument("--auth-url", default="http://localhost:8006", help="where --chat registers and logs in its user")
     r.add_argument("--k", type=int, default=20, help="results to fetch per question (max 20)")
     r.add_argument("--threshold", type=float, default=0.6, help="SCORE_THRESHOLD the chat service uses")
     r.add_argument("--chat", action="store_true", help="also ask /chat (uses the OpenRouter quota)")

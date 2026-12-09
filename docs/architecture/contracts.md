@@ -10,6 +10,8 @@ Update 3: Auth refresh and logout, refresh token rotation and the reuse rule (T1
 
 Update 4: Auth publishes `UserLoggedIn` and `UserLoggedOut` (T1-8). 3rd of December, 2026.
 
+Update 5: Ingestion stores each PDF's `Last-Modified` date and fetch time in `discovered_documents`; Compose health checks use `/health`. 6th of December, 2026.
+
 See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events/event-catalogue.md` for the events and `docs/services/` for one description per service.
 
 ---
@@ -28,7 +30,7 @@ See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events
 | rabbitmq   | 5672  | AMQP broker                                           |
 | rabbitmq   | 15672 | Management UI                                         |
 
-All backend services expose `GET /health → {"status": "ok"}`.
+All backend services expose `GET /health → {"status": "ok"}`. Compose uses it as each app container's health check, and chat waits for retrieval to be healthy before it starts.
 
 ---
 
@@ -346,7 +348,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 
 ## Database Schema
 
-Each table has one owning service. Other services must not write to it. `chunks` is created by `db/init/001_chunks.sql`, which also enables the pgvector extension. The other tables are created by their owner with `CREATE TABLE IF NOT EXISTS`: `documents` by extraction when its consumer starts (or on the first `GET /documents`), `discovered_documents` by ingestion on the first `POST /discover`, `users` and `refresh_tokens` by auth on startup, `conversations` and `messages` by chat on startup.
+Each table has one owning service. Other services must not write to it. `chunks` is created by `db/init/001_chunks.sql`, which also enables the pgvector extension. The other tables are created by their owner with `CREATE TABLE IF NOT EXISTS`: `documents` by extraction when its consumer starts (or on the first `GET /documents`), `discovered_documents` by ingestion when its fetcher starts (or on the first `POST /discover`), `users` and `refresh_tokens` by auth on startup, `conversations` and `messages` by chat on startup.
 
 ### `chunks` (owner: indexing; created by `db/init/001_chunks.sql`)
 
@@ -367,9 +369,13 @@ Retrieval reads this table, read-only.
 
 ### `discovered_documents` (owner: ingestion)
 
-| Column | Type      | Notes                                   |
-|--------|-----------|-----------------------------------------|
-| `url`  | `TEXT` PK | One row per PDF URL, written once the `DocumentDiscovered` event is confirmed |
+| Column          | Type          | Notes                                   |
+|-----------------|---------------|-----------------------------------------|
+| `url`           | `TEXT` PK     | One row per PDF URL. Discovery writes it once the `DocumentDiscovered` event is confirmed, but the fetcher can create it first when it saves the dates. Both use `ON CONFLICT`, so whichever comes second does not fail |
+| `last_modified` | `TIMESTAMPTZ` | The PDF's `Last-Modified` response header, saved when the fetcher downloads it. Null if the site sends none or it can't be parsed |
+| `fetched_at`    | `TIMESTAMPTZ` | When the fetcher downloaded the PDF. Null until then |
+
+The fetcher saves both dates before it writes the PDF file. A PDF already on the `pdfs` volume is not downloaded again, so it gets no dates; PDFs fetched before these columns existed stay null until they are fetched again. Ingestion adds the columns with `ADD COLUMN IF NOT EXISTS`, so an older table is upgraded in place.
 
 ### `documents` (owner: extraction)
 

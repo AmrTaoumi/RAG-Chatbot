@@ -89,6 +89,26 @@ def test_publish_reports_each_event_as_it_is_confirmed(monkeypatch):
     assert sent == [docs[0]]
 
 
+def test_ensure_table_adds_the_date_columns_to_an_older_table():
+    conn = MagicMock()
+    discovery.ensure_table(conn)
+    create, alter = [c.args[0] for c in conn.execute.call_args_list]
+    assert "CREATE TABLE IF NOT EXISTS discovered_documents (url TEXT PRIMARY KEY)" in create
+    assert "ADD COLUMN IF NOT EXISTS last_modified TIMESTAMPTZ" in alter
+    assert "ADD COLUMN IF NOT EXISTS fetched_at TIMESTAMPTZ" in alter
+
+
+def test_filter_new_makes_sure_the_table_exists(monkeypatch):
+    conn = MagicMock()
+    conn.execute.return_value.fetchall.return_value = [("https://x.example/a.pdf",)]
+    tables = []
+    monkeypatch.setattr(discovery, "ensure_table", tables.append)
+    docs = [{"url": f"https://x.example/{n}.pdf", "title": n} for n in "ab"]
+
+    assert discovery.filter_new(docs, conn) == [docs[1]]
+    assert tables == [conn]
+
+
 connect_kwargs = {}
 
 

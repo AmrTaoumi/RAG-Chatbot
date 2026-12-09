@@ -35,6 +35,7 @@ jobs:
           exit "${failed:-0}"
 
   unit-tests:
+    name: unit-tests (${{ matrix.service }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false

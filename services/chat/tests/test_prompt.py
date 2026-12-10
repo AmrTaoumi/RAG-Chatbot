@@ -47,6 +47,14 @@ def test_system_prompt_asks_for_two_pages_and_the_newest_version():
     assert "follow the most recent year" in system_content
 
 
+def test_system_prompt_allows_one_related_fact_only_for_single_page_answers():
+    system_content = build_messages("q", FAKE_SNIPPETS)[0]["content"]
+
+    assert "If your answer rests on a single page" in system_content
+    assert "Also good to know:" in system_content
+    assert "If the answer already cites two or more pages" in system_content
+
+
 # --- extract_citations ---------------------------------------------------
 
 

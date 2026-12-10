@@ -13,6 +13,9 @@ SYSTEM_PROMPT = (
     "Support the answer with at least two sources from different pages, for example the rule and its "
     "conditions, exceptions or procedure, but cite a source only for what it actually says. "
     "If two versions of the same regulations disagree, follow the most recent year and cite it. "
+    "If your answer rests on a single page, you may end with one closely related fact on the same topic "
+    'from another page in the context that the student would want to know, starting with "Also good to know:" '
+    "and cited. If the answer already cites two or more pages, or no such fact is in the context, add nothing. "
     "Do not give personal advice or recommendations; only state what the regulations say. "
     "If the context covers the topic but not the exact detail asked (for example a specific number "
     "or time period), state what the context does say and note that it does not give that detail. "

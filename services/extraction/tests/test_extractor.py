@@ -62,16 +62,12 @@ def test_clean_pages_omits_page_without_text():
 
 
 def test_join_wrapped_lines_joins_full_width_lines():
-    text = join_wrapped_lines(
-        [line("The quick brown fox jumps", 100), line("over the lazy dog.", 112, x1=300)]
-    )
+    text = join_wrapped_lines([line("The quick brown fox jumps", 100), line("over the lazy dog.", 112, x1=300)])
     assert text == "The quick brown fox jumps over the lazy dog."
 
 
 def test_join_wrapped_lines_breaks_after_short_line():
-    text = join_wrapped_lines(
-        [line("A short heading", 100, x1=200), line("Body starts here and runs on", 112)]
-    )
+    text = join_wrapped_lines([line("A short heading", 100, x1=200), line("Body starts here and runs on", 112)])
     assert text == "A short heading\nBody starts here and runs on"
 
 
@@ -122,7 +118,5 @@ def test_table_text_ignores_single_cell_boxes():
 
 def test_join_wrapped_lines_keeps_table_between_paragraphs():
     table = {"text": "A | 1\nB | 2", "x0": 72, "x1": 500, "top": 120, "bottom": 150, "table": True}
-    text = join_wrapped_lines(
-        [line("Before the table", 100, x1=200), table, line("After the table", 160, x1=200)]
-    )
+    text = join_wrapped_lines([line("Before the table", 100, x1=200), table, line("After the table", 160, x1=200)])
     assert text == "Before the table\nA | 1\nB | 2\nAfter the table"

@@ -32,9 +32,7 @@ def test_save_document_updates_the_row_when_doc_id_exists():
 def test_list_documents_returns_the_contract_shape():
     conn = MagicMock()
     when = datetime(2026, 10, 20, 12, 1, 0, tzinfo=timezone.utc)
-    conn.execute.return_value.fetchall.return_value = [
-        (DOC["doc_id"], DOC["title"], DOC["url"], 2, when)
-    ]
+    conn.execute.return_value.fetchall.return_value = [(DOC["doc_id"], DOC["title"], DOC["url"], 2, when)]
     assert store.list_documents(conn) == [
         {
             "doc_id": DOC["doc_id"],

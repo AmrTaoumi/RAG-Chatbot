@@ -10,7 +10,7 @@ DOT_LEADERS = re.compile(r"(\.\s?){6,}")
 LIST_MARKER = re.compile(r"^([•\-–*▪◦]|\(?\w{1,4}[.)]|\d+(\.\d+)+)\s")
 EDGE_LINES = 3  # lines at the top and bottom of a page checked for headers and footers
 # all 3 picked by eye and only checked against the MARP PDFs
-REPEAT_SHARE = 0.6 # # share of pages a top/bottom line must repeat on to be a header or footer
+REPEAT_SHARE = 0.6  # # share of pages a top/bottom line must repeat on to be a header or footer
 SHORT_LINE_SHARE = 0.15  # a line ending this far short of the right edge ends its paragraph
 PARAGRAPH_GAP = 1.5  # a vertical gap this many times the usual line gap starts a new paragraph
 
@@ -18,10 +18,7 @@ PARAGRAPH_GAP = 1.5  # a vertical gap this many times the usual line gap starts 
 def extract_pages(pdf_bytes):
     # page_count is the PDF's real length, before cleanup drops any pages
     with pdfplumber.open(io.BytesIO(pdf_bytes)) as pdf:
-        raw = [
-            {"page": n, "lines": page_lines(page)}
-            for n, page in enumerate(pdf.pages, start=1)
-        ]
+        raw = [{"page": n, "lines": page_lines(page)} for n, page in enumerate(pdf.pages, start=1)]
     return clean_pages(raw), len(raw)
 
 
@@ -34,16 +31,11 @@ def page_lines(page):
             tables.append((table.bbox, text))
     if tables:
         # keep table cells out of the line extraction, they are added back as rows
-        page = page.filter(
-            lambda obj: obj["object_type"] != "char"
-            or not any(inside(obj, bbox) for bbox, _ in tables)
-        )
+        page = page.filter(lambda obj: obj["object_type"] != "char" or not any(inside(obj, bbox) for bbox, _ in tables))
     lines = page.extract_text_lines(strip=True, return_chars=False)
     for (x0, top, x1, bottom), text in tables:
-        lines.append(
-            {"text": text, "x0": x0, "x1": x1, "top": top, "bottom": bottom, "table": True}
-        )
-    return sorted(lines, key=lambda l: l["top"])
+        lines.append({"text": text, "x0": x0, "x1": x1, "top": top, "bottom": bottom, "table": True})
+    return sorted(lines, key=lambda line: line["top"])
 
 
 def inside(char, bbox):
@@ -59,8 +51,8 @@ def table_text(rows):
     for row in merge_continuation_rows(rows):
         cells = [" ".join((cell or "").split()) for cell in row]
         lines.append(" | ".join(c for c in cells if c))
-    lines = [l for l in lines if l]
-    has_columns = any(" | " in l for l in lines)
+    lines = [line for line in lines if line]
+    has_columns = any(" | " in line for line in lines)
     if len(lines) < 2 or not has_columns:
         return ""
     return "\n".join(lines)
@@ -86,8 +78,8 @@ def clean_pages(pages):
     footers = repeated_keys(pages, bottom_lines)
     cleaned = []
     for page in pages:
-        lines = [l for l in page["lines"] if l["text"].strip()]
-        if sum(1 for l in lines if DOT_LEADERS.search(l["text"])) >= 5:
+        lines = [line for line in page["lines"] if line["text"].strip()]
+        if sum(1 for line in lines if DOT_LEADERS.search(line["text"])) >= 5:
             continue  # contents page
         text = join_wrapped_lines(strip_running_lines(lines, headers, footers))
         if text:
@@ -116,8 +108,8 @@ def repeated_keys(pages, pick):
         return set()
     counts = Counter()
     for page in pages:
-        lines = [l for l in page["lines"] if l["text"].strip()]
-        counts.update({line_key(l) for l in pick(lines)})
+        lines = [line for line in page["lines"] if line["text"].strip()]
+        counts.update({line_key(line) for line in pick(lines)})
     return {key for key, n in counts.items() if n >= len(pages) * REPEAT_SHARE}
 
 
@@ -150,8 +142,8 @@ def join_wrapped_lines(lines):
 def join_text_lines(lines):
     if not lines:
         return ""
-    left = min(l["x0"] for l in lines)
-    right = max(l["x1"] for l in lines)
+    left = min(line["x0"] for line in lines)
+    right = max(line["x1"] for line in lines)
     gaps = [b["top"] - a["bottom"] for a, b in zip(lines, lines[1:]) if b["top"] > a["bottom"]]
     usual_gap = statistics.median(gaps) if gaps else 0
 

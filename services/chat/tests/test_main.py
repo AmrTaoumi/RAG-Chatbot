@@ -5,8 +5,14 @@ from fastapi.testclient import TestClient
 import main
 from prompt import FALLBACK_ANSWER
 from tests.fake_snippets import FAKE_SNIPPETS
+from tests.tokens import TEST_KEY, bearer, make_token
 
-client = TestClient(main.app)
+# every /chat call needs a database, so all tests here use the fake one
+pytestmark = pytest.mark.usefixtures("db")
+main.app.state.public_key = TEST_KEY.public_key()
+
+client = TestClient(main.app, headers=bearer(make_token()))
+anonymous = TestClient(main.app)
 
 
 @pytest.fixture
@@ -41,7 +47,9 @@ def test_no_snippets_gives_fallback_without_calling_llm(monkeypatch, published):
 
     monkeypatch.setattr(main, "ask", fail)
     r = client.post("/chat", json={"question": "anything"})
-    assert r.json() == {"answer": FALLBACK_ANSWER, "citations": []}
+    body = r.json()
+    assert body["answer"] == FALLBACK_ANSWER
+    assert body["citations"] == []
 
 
 def test_retrieval_down_returns_503(monkeypatch, published):
@@ -65,8 +73,21 @@ def test_llm_error_returns_502(monkeypatch, published):
     assert r.status_code == 502
 
 
+def test_chat_without_token_is_401(published):
+    r = anonymous.post("/chat", json={"question": "anything"})
+    assert r.status_code == 401
+    assert published == []
+
+
+def test_chat_with_bad_token_is_401(published):
+    r = anonymous.post("/chat", json={"question": "anything"}, headers=bearer("not-a-jwt"))
+    assert r.status_code == 401
+    assert published == []
+
+
 def test_empty_question_rejected():
     assert client.post("/chat", json={"question": ""}).status_code == 422
+
 
 def test_low_score_gives_fallback_without_calling_llm(monkeypatch, published):
     low = [dict(FAKE_SNIPPETS[0], score=main.SCORE_THRESHOLD - 0.1)]
@@ -77,7 +98,9 @@ def test_low_score_gives_fallback_without_calling_llm(monkeypatch, published):
 
     monkeypatch.setattr(main, "ask", fail)
     r = client.post("/chat", json={"question": "where is the library?"})
-    assert r.json() == {"answer": FALLBACK_ANSWER, "citations": []}
+    body = r.json()
+    assert body["answer"] == FALLBACK_ANSWER
+    assert body["citations"] == []
     assert len(published) == 1
 
 
@@ -88,11 +111,13 @@ def test_score_at_threshold_calls_llm(monkeypatch, published):
     r = client.post("/chat", json={"question": "late penalty?"})
     assert r.json()["citations"] != []
 
+
 def test_index_serves_the_demo_page():
     r = client.get("/")
     assert r.status_code == 200
     assert "text/html" in r.headers["content-type"]
     assert "MARP Guide" in r.text
+
 
 def test_static_css_and_js_are_served():
     assert client.get("/static/style.css").status_code == 200

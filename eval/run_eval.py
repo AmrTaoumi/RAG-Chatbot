@@ -4,6 +4,7 @@
     python eval/run_eval.py run --label after-change --chat --core
     python eval/run_eval.py compare eval/results/A.json eval/results/B.json
     python eval/run_eval.py regrade eval/results/A.json
+    python eval/run_eval.py run --label holdout-baseline --questions eval/questions-holdout.json
 
 Standard library only, so it runs from any Python 3.10+ without installing anything.
 See eval/README.md for the workflow.
@@ -150,8 +151,17 @@ def fingerprint(questions, keys):
     return hashlib.sha256(json.dumps(parts, sort_keys=True).encode()).hexdigest()[:12]
 
 
+def repo_path(path):
+    """A question file as saved in a result: relative to the repo when inside it, so results do not hold home paths."""
+    path = Path(path).resolve()
+    try:
+        return str(path.relative_to(HERE.parent))
+    except ValueError:
+        return str(path)
+
+
 def load_questions(args):
-    questions = json.loads(QUESTIONS.read_text())["questions"]
+    questions = json.loads(Path(args.questions).read_text())["questions"]
     if args.core:
         questions = [q for q in questions if q.get("core")]
     if args.ids:
@@ -503,11 +513,11 @@ def save(path, run_data, threshold):
     """Write the result file, plus the review sheet when the run asked chat."""
     run_data["summary"] = summarise(run_data["records"], threshold)
     path.write_text(json.dumps(run_data, indent=2))
-    print(f"\nsaved {path.relative_to(HERE.parent)}")
+    print(f"\nsaved {repo_path(path)}")
     if any("chat" in r for r in run_data["records"]):
         review = path.with_suffix(".md")
         write_review(review, run_data["records"], run_data)
-        print(f"answers to check by hand: {review.relative_to(HERE.parent)}")
+        print(f"answers to check by hand: {repo_path(review)}")
 
 
 def run(args):
@@ -560,6 +570,7 @@ def run(args):
             "threshold": args.threshold,
             "chat": args.chat,
             "expect_uncached": args.expect_uncached,
+            "questions": repo_path(args.questions),
             "filters": {"core": args.core, "ids": args.ids, "categories": args.categories},
         },
         "records": records,
@@ -571,10 +582,12 @@ def run(args):
 
 
 def regrade(args):
-    """Re-apply the current questions.json to a saved run: no retrieval or LLM calls."""
+    """Re-apply the current question file to a saved run: no retrieval or LLM calls."""
     path = Path(args.result).resolve()
     run_data = json.loads(path.read_text())
-    questions = {q["id"]: q for q in json.loads(QUESTIONS.read_text())["questions"]}
+    # runs saved before --questions existed used questions.json
+    source = args.questions or HERE.parent / run_data["config"].get("questions", repo_path(QUESTIONS))
+    questions = {q["id"]: q for q in json.loads(Path(source).read_text())["questions"]}
     records = [r for r in run_data["records"] if r["id"] in questions]
     for rec in records:
         q = questions[rec["id"]]
@@ -605,9 +618,10 @@ def compare(args):
         print("WARNING: the runs used different questions, so the numbers are not directly comparable")
 
     om, nm = old["summary"]["retrieval"], new["summary"]["retrieval"]
-    print(f"\n{'retrieval':<18} {'old':>6} {'new':>6} {'change':>7}")
-    for key in ("hit@1", "hit@3", f"hit@{CHAT_K}", "mrr"):
-        print(f"{key:<18} {om[key]:>6} {nm[key]:>6} {nm[key] - om[key]:>+7.3f}")
+    if om and nm:  # None when a run has only out-of-scope questions
+        print(f"\n{'retrieval':<18} {'old':>6} {'new':>6} {'change':>7}")
+        for key in ("hit@1", "hit@3", f"hit@{CHAT_K}", "mrr"):
+            print(f"{key:<18} {om[key]:>6} {nm[key]:>6} {nm[key] - om[key]:>+7.3f}")
 
     oc, nc = old["summary"].get("chat"), new["summary"].get("chat")
     if oc and nc:
@@ -673,10 +687,12 @@ def main():
     r.add_argument("--core", action="store_true", help="only questions marked core")
     r.add_argument("--ids", help="comma-separated question ids, e.g. F1,P2")
     r.add_argument("--categories", help="comma-separated categories, e.g. table,paraphrase")
+    r.add_argument("--questions", type=Path, default=QUESTIONS, help="question file (default eval/questions.json)")
     r.set_defaults(func=run)
 
-    g = sub.add_parser("regrade", help="re-check a saved run against the current questions.json")
+    g = sub.add_parser("regrade", help="re-check a saved run against the current question file")
     g.add_argument("result")
+    g.add_argument("--questions", type=Path, help="question file (default: the one the run used)")
     g.set_defaults(func=regrade)
 
     c = sub.add_parser("compare", help="show what changed between two result files")

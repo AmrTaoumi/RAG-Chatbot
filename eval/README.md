@@ -76,6 +76,23 @@ The first baseline (`results/baseline-retrieval.json`, commit `f9c5ded`): hit@1 
 
 Each expected source has an `evidence` phrase copied from the chunk text. All 55 were checked against the `chunks` table on 2026-12-06. If MARP is re-published and pages move, search the chunks for the evidence phrase to find the new page, and start a new baseline.
 
+## Held-out set
+
+PR #88 was designed and tuned on `questions.json`: the neighbour merge and `SCORE_THRESHOLD` 0.58 were picked from its results. Its scores on those 55 questions are therefore optimistic, so `questions.json` is now the dev set. `questions-holdout.json` checks whether a change also helps on questions nobody tuned on:
+
+```bash
+python eval/run_eval.py run --label holdout-before --questions eval/questions-holdout.json --threshold 0.58
+```
+
+`--questions` works with `run` and `regrade`. The file is saved in the result, so `regrade` and `compare` use the right one.
+
+- `HO1`–`HO16` are near-miss out-of-scope questions. They use regulation words (appeal, late, extension, penalty) but ask about things MARP does not cover. The threshold holds if they all score below `SCORE_THRESHOLD` with a clear margin. Before the first run, search the `chunks` table for each topic to confirm MARP really does not cover it.
+- In-scope `H` questions (25–30) go in the same format as `questions.json`, with `expected` and an `evidence` phrase.
+
+- Freeze the file before its first run. Never pick a value or a design from its results: that turns it into a second dev set.
+
+Judge a change by which questions flip, not by the headline percentage. With about 50 questions, a real gain needs roughly 6–0 or 8–1 net flips. One `--chat` run moves by ±1–2 questions on its own (P3 flipped in both directions with no change that touches it), so repeat answer runs before believing a small gain.
+
 ## Answer accuracy (`--chat`)
 
 `--chat` also sends each question to `POST /chat` and grades the answer:

@@ -1,0 +1,102 @@
+{
+  "corpus": "MARP 2026-27, 18 documents as indexed on 2026-12-06",
+  "note": "Held-out set. Never tune a change on it: use questions.json for that. HO questions are near-miss out-of-scope questions that use regulation words (appeal, late, extension, penalty). In-scope H questions are written by someone who has not seen the tuning, in the same format as questions.json. Freeze the file before its first run.",
+  "questions": [
+    {
+      "id": "HO1",
+      "category": "out_of_scope",
+      "question": "Can I appeal a parking fine I got on campus?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO2",
+      "category": "out_of_scope",
+      "question": "What happens if I return my library books late?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO3",
+      "category": "out_of_scope",
+      "question": "How do I get an extension on my accommodation contract?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO4",
+      "category": "out_of_scope",
+      "question": "How do I apply for a room in university halls?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO5",
+      "category": "out_of_scope",
+      "question": "How do I reset my university IT account password?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO6",
+      "category": "out_of_scope",
+      "question": "How many guest tickets can I get for my graduation ceremony?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO7",
+      "category": "out_of_scope",
+      "question": "How do I book an appointment with the university counselling service?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO8",
+      "category": "out_of_scope",
+      "question": "How do I join a student society?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO9",
+      "category": "out_of_scope",
+      "question": "What are the opening hours of the sports centre?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO10",
+      "category": "out_of_scope",
+      "question": "Can I keep a pet in my student accommodation?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO11",
+      "category": "out_of_scope",
+      "question": "How do I register with a doctor near campus?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO12",
+      "category": "out_of_scope",
+      "question": "Which bus goes from the city centre to campus?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO13",
+      "category": "out_of_scope",
+      "question": "How do I get a council tax exemption letter as a student?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO14",
+      "category": "out_of_scope",
+      "question": "What is the penalty for smoking on campus?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO15",
+      "category": "out_of_scope",
+      "question": "How much does it cost to print a page in the library?",
+      "expect": "fallback"
+    },
+    {
+      "id": "HO16",
+      "category": "out_of_scope",
+      "question": "Can I get a refund for my gym membership if I leave the university?",
+      "expect": "fallback"
+    }
+  ]
+}

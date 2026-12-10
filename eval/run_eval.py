@@ -30,7 +30,11 @@ QUESTIONS = HERE / "questions.json"
 RESULTS = HERE / "results"
 
 FALLBACK = "not certain / no source found"  # services/chat/prompt.py FALLBACK_ANSWER
-CHAT_K = 8  # chat asks retrieval for k=8, so a source ranked below 8 never reaches the LLM
+# chat gives the LLM only its top TOP_K results, so a source ranked lower never reaches it
+TOP_K = 12  # chat's TOP_K default
+THRESHOLD = 0.58  # chat's SCORE_THRESHOLD default
+ENV_FILE = HERE.parent / ".env"  # docker compose gives chat this file (env_file: .env)
+OLD_TOP_K = 8  # chat's fixed k before TOP_K was a setting
 SWEEP = [0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80]
 
 # a "partial" answer must say the regulations do not give the detail asked for
@@ -247,11 +251,11 @@ def grade_chat(q, out, expect_uncached):
     return out
 
 
-def diagnose(rec, threshold):
+def diagnose(rec, threshold, top_k):
     """Name the stage that most likely made an answer fail, from the evidence the run collected.
 
     The rank comes from the eval's own /search call, which returns the same order chat saw
-    (same question, same index; chat takes the top 8 of it).
+    (same question, same index; chat takes the top TOP_K of it).
     """
     c = rec.get("chat")
     if not c:
@@ -279,16 +283,16 @@ def diagnose(rec, threshold):
         else:
             stage, why = (
                 "config",
-                f"the LLM answered although the top score {top} is below --threshold {threshold}: check that --threshold matches chat's SCORE_THRESHOLD",
+                f"the LLM answered although the top score {top} is below the run's threshold {threshold}: check that .env (or --threshold) matches chat's SCORE_THRESHOLD",
             )
     elif fallback and top is not None and top < threshold:
         stage, why = (
             "threshold",
             f"top score {top} is below SCORE_THRESHOLD {threshold}, so the LLM was never asked (the expected page was {where})",
         )
-    elif rank is None or rank > CHAT_K:
+    elif rank is None or rank > top_k:
         stage = "retrieval"
-        why = f"the expected page was {where}, and chat only gives the LLM the top {CHAT_K}"
+        why = f"the expected page was {where}, and chat only gives the LLM the top {top_k}"
         if c["answer_verdict"] == "correct":
             why += "; the answer is still right, so if a cited page holds the same rule, add it to expected in questions.json"
     elif fallback:
@@ -306,7 +310,7 @@ def diagnose(rec, threshold):
     c["cause"] = {"stage": stage, "detail": why}
 
 
-def summarise(records, threshold):
+def summarise(records, threshold, top_k):
     scored = [r for r in records if r.get("expected")]
     in_scope = [r for r in records if r.get("expected") and r["top_score"] is not None]
     out_scope = [r for r in records if r["expect"] == "fallback" and r["top_score"] is not None]
@@ -320,7 +324,8 @@ def summarise(records, threshold):
             return round(sum(1 for r in rows if r["rank"] and r["rank"] <= k) / n, 3)
 
         mrr = round(sum(1 / r["rank"] for r in rows if r["rank"]) / n, 3)
-        return {"n": n, "hit@1": hit(1), "hit@3": hit(3), f"hit@{CHAT_K}": hit(CHAT_K), "mrr": mrr}
+        # hit@8 stays in every run so runs made with different TOP_K values can still be compared
+        return {"n": n, **{f"hit@{k}": hit(k) for k in sorted({1, 3, OLD_TOP_K, top_k})}, "mrr": mrr}
 
     categories = sorted({r["category"] for r in scored})
     summary = {
@@ -330,6 +335,7 @@ def summarise(records, threshold):
             r["id"] for r in records if r.get("stale_rank") and (r["rank"] is None or r["stale_rank"] < r["rank"])
         ],
         "threshold": threshold,
+        "top_k": top_k,
         "sweep": [
             {
                 "threshold": t,
@@ -389,7 +395,7 @@ def print_run(records, summary):
             if c.get("cached"):
                 chat += " (cached)"
         print(f"{r['id']:<4} {r['category']:<13} {rank:>4}  {top}  {chat}")
-        if r.get("expected") and (r["rank"] is None or r["rank"] > CHAT_K):
+        if r.get("expected") and (r["rank"] is None or r["rank"] > summary["top_k"]):
             want = ", ".join(f"{s['doc'][:34]} p{s['page']}" for s in r["expected"])
             print(f"       want: {want}")
             print(f"       got:  {'; '.join(short(x) for x in r['retrieved'][:3])}")
@@ -402,16 +408,12 @@ def print_run(records, summary):
             cause = r["chat"]["cause"]
             print(f"       likely cause: {cause['stage']}: {cause['detail']}")
 
-    m = summary["retrieval"]
+    m, hk = summary["retrieval"], f"hit@{summary['top_k']}"
     if m:
-        print(
-            f"\nretrieval ({m['n']} questions): hit@1 {m['hit@1']}  hit@3 {m['hit@3']}  "
-            f"hit@{CHAT_K} {m[f'hit@{CHAT_K}']}  MRR {m['mrr']}"
-        )
+        hits = "  ".join(f"{key} {value}" for key, value in m.items() if key.startswith("hit@"))
+        print(f"\nretrieval ({m['n']} questions, chat TOP_K {summary['top_k']}): {hits}  MRR {m['mrr']}")
         for c, cm in summary["by_category"].items():
-            print(
-                f"  {c:<13} n={cm['n']:<3} hit@1 {cm['hit@1']:<5}  hit@{CHAT_K} {cm[f'hit@{CHAT_K}']:<5}  MRR {cm['mrr']}"
-            )
+            print(f"  {c:<13} n={cm['n']:<3} hit@1 {cm['hit@1']:<5}  {hk} {cm[hk]:<5}  MRR {cm['mrr']}")
     if summary["stale_ranked_above_current"]:
         print(f"stale 2025-26 page ranked above the current one: {', '.join(summary['stale_ranked_above_current'])}")
 
@@ -449,8 +451,11 @@ def write_review(path, records, meta):
     lines = [
         f"# Answer review: {meta['label']}",
         "",
-        f"{meta['time']}, commit {meta['git']}. Automatic verdicts come from the patterns in "
-        "`eval/questions.json`; a pattern can miss a correct answer that is worded differently, "
+        f"{meta['time']}, commit {meta['git']}. Chat settings: `SCORE_THRESHOLD` {meta['config']['threshold']}, "
+        f"`TOP_K` {meta['config'].get('top_k', OLD_TOP_K)}.",
+        "",
+        f"Automatic verdicts come from the patterns in `{meta['config'].get('questions', repo_path(QUESTIONS))}`; "
+        "a pattern can miss a correct answer that is worded differently, "
         "so check every answer that is not `correct` and write your verdict under it.",
         "",
     ]
@@ -509,9 +514,67 @@ def score_retrieval(q, rec):
     return rec
 
 
-def save(path, run_data, threshold):
+def read_env_file(path, keys):
+    """The values of `keys` in a docker compose env file, or {} without the file.
+
+    Only the keys asked for are kept: the file also holds secrets such as OPENROUTER_API_KEY.
+    """
+    found = {}
+    if not path.is_file():
+        return found
+    for line in path.read_text().splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.removeprefix("export ").strip()
+        if key not in keys:
+            continue
+        value = value.strip()
+        if len(value) > 1 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        else:
+            value = value.split(" #", 1)[0].strip()
+        found[key] = value  # a later line wins, as in docker compose
+    return found
+
+
+def chat_settings(args):
+    """SCORE_THRESHOLD and TOP_K as chat uses them: the flag if given, else .env, else chat's default.
+
+    Chat reads both from .env with the same defaults, so the run is graded against what chat did.
+    Chat only sees a change to .env after `docker compose up -d` recreates it.
+    """
+    env = read_env_file(ENV_FILE, {"SCORE_THRESHOLD", "TOP_K"})
+
+    def pick(flag, flag_name, key, default, convert):
+        if flag is not None:
+            return flag, flag_name
+        if env.get(key):  # chat treats an empty value as unset
+            try:
+                return convert(env[key]), ".env"
+            except ValueError:
+                sys.exit(f"{key} in .env is not a valid number: {env[key]!r}")
+        return default, "chat's default"
+
+    threshold, threshold_from = pick(args.threshold, "--threshold", "SCORE_THRESHOLD", THRESHOLD, float)
+    top_k, top_k_from = pick(args.top_k, "--top-k", "TOP_K", TOP_K, int)
+    if not 0 < threshold < 1:
+        sys.exit(f"SCORE_THRESHOLD must be between 0 and 1, got {threshold} from {threshold_from}")
+    if not 1 <= top_k <= 20:  # chat refuses to start with any other value
+        sys.exit(f"TOP_K must be between 1 and 20, got {top_k} from {top_k_from}")
+    if top_k > args.k:
+        sys.exit(f"TOP_K {top_k} is more than --k {args.k}, so the run cannot see what chat sent the LLM")
+    print(
+        f"chat settings: SCORE_THRESHOLD {threshold} (from {threshold_from}), TOP_K {top_k} (from {top_k_from})",
+        file=sys.stderr,
+    )
+    return threshold, top_k
+
+
+def save(path, run_data, threshold, top_k):
     """Write the result file, plus the review sheet when the run asked chat."""
-    run_data["summary"] = summarise(run_data["records"], threshold)
+    run_data["summary"] = summarise(run_data["records"], threshold, top_k)
     path.write_text(json.dumps(run_data, indent=2))
     print(f"\nsaved {repo_path(path)}")
     if any("chat" in r for r in run_data["records"]):
@@ -521,6 +584,7 @@ def save(path, run_data, threshold):
 
 
 def run(args):
+    args.threshold, args.top_k = chat_settings(args)
     questions, fingerprints = load_questions(args)
     if not questions:
         sys.exit("no questions match the filters")
@@ -555,7 +619,7 @@ def run(args):
                 sys.exit(f"chat failed at {args.chat_url}: {e}")
             except RuntimeError as e:
                 sys.exit(f"login failed at {args.auth_url}: {e}")
-            diagnose(rec, args.threshold)
+            diagnose(rec, args.threshold, args.top_k)
             print(f"  {q['id']}: {rec['chat']['verdict']}", file=sys.stderr)
         records.append(rec)
 
@@ -568,6 +632,7 @@ def run(args):
             "search_url": args.search_url,
             "k": args.k,
             "threshold": args.threshold,
+            "top_k": args.top_k,
             "chat": args.chat,
             "expect_uncached": args.expect_uncached,
             "questions": repo_path(args.questions),
@@ -575,10 +640,10 @@ def run(args):
         },
         "records": records,
     }
-    print_run(records, summarise(records, args.threshold))
+    print_run(records, summarise(records, args.threshold, args.top_k))
     RESULTS.mkdir(exist_ok=True)
     label = re.sub(r"[^A-Za-z0-9_.-]+", "-", args.label)
-    save(RESULTS / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{label}.json", run_data, args.threshold)
+    save(RESULTS / f"{datetime.now().strftime('%Y%m%d-%H%M%S')}-{label}.json", run_data, args.threshold, args.top_k)
 
 
 def regrade(args):
@@ -589,12 +654,14 @@ def regrade(args):
     source = args.questions or HERE.parent / run_data["config"].get("questions", repo_path(QUESTIONS))
     questions = {q["id"]: q for q in json.loads(Path(source).read_text())["questions"]}
     records = [r for r in run_data["records"] if r["id"] in questions]
+    config = run_data["config"]
+    config["top_k"] = args.top_k or config.get("top_k", OLD_TOP_K)
     for rec in records:
         q = questions[rec["id"]]
         score_retrieval(q, rec)
         if "chat" in rec:
             grade_chat(q, rec["chat"], run_data["config"].get("expect_uncached", False))
-            diagnose(rec, run_data["config"]["threshold"])
+            diagnose(rec, config["threshold"], config["top_k"])
     run_data["records"] = records
     run_data["fingerprints"] = {
         "questions": fingerprint(
@@ -602,8 +669,8 @@ def regrade(args):
         ),
         "answer_checks": fingerprint([questions[r["id"]] for r in records], ["id", "points", "forbid"]),
     }
-    print_run(records, summarise(records, run_data["config"]["threshold"]))
-    save(path, run_data, run_data["config"]["threshold"])
+    print_run(records, summarise(records, config["threshold"], config["top_k"]))
+    save(path, run_data, config["threshold"], config["top_k"])
 
 
 def compare(args):
@@ -617,10 +684,13 @@ def compare(args):
     if not same_questions:
         print("WARNING: the runs used different questions, so the numbers are not directly comparable")
 
+    ok, nk = (run["config"].get("top_k", OLD_TOP_K) for run in (old, new))
+    print(f"chat TOP_K: {ok}" if ok == nk else f"chat TOP_K: {ok} -> {nk}")
+
     om, nm = old["summary"]["retrieval"], new["summary"]["retrieval"]
     if om and nm:  # None when a run has only out-of-scope questions
         print(f"\n{'retrieval':<18} {'old':>6} {'new':>6} {'change':>7}")
-        for key in ("hit@1", "hit@3", f"hit@{CHAT_K}", "mrr"):
+        for key in [k for k in om if k.startswith("hit@") and k in nm] + ["mrr"]:
             print(f"{key:<18} {om[key]:>6} {nm[key]:>6} {nm[key] - om[key]:>+7.3f}")
 
     oc, nc = old["summary"].get("chat"), new["summary"].get("chat")
@@ -680,7 +750,10 @@ def main():
     r.add_argument("--chat-url", default="http://localhost:8004")
     r.add_argument("--auth-url", default="http://localhost:8006", help="where --chat registers and logs in its user")
     r.add_argument("--k", type=int, default=20, help="results to fetch per question (max 20)")
-    r.add_argument("--threshold", type=float, default=0.6, help="SCORE_THRESHOLD the chat service uses")
+    r.add_argument(
+        "--threshold", type=float, help=f"chat's SCORE_THRESHOLD (default: the one in .env, else {THRESHOLD})"
+    )
+    r.add_argument("--top-k", type=int, help=f"chat's TOP_K (default: the one in .env, else {TOP_K})")
     r.add_argument("--chat", action="store_true", help="also ask /chat (uses the OpenRouter quota)")
     r.add_argument("--delay", type=float, default=4.0, help="seconds between /chat calls")
     r.add_argument("--expect-uncached", action="store_true", help="fail any answer that comes back cached: true")
@@ -693,6 +766,7 @@ def main():
     g = sub.add_parser("regrade", help="re-check a saved run against the current question file")
     g.add_argument("result")
     g.add_argument("--questions", type=Path, help="question file (default: the one the run used)")
+    g.add_argument("--top-k", type=int, help=f"chat's TOP_K for the run (default: the one saved, or {OLD_TOP_K})")
     g.set_defaults(func=regrade)
 
     c = sub.add_parser("compare", help="show what changed between two result files")

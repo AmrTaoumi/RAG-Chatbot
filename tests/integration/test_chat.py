@@ -45,7 +45,7 @@ def test_chat_answers_with_a_citation_and_publishes_events(index_pages, user, li
         check_event(event)
 
     assert retrieved["payload"]["query"] == QUESTION
-    assert retrieved["payload"]["k"] == 8
+    assert retrieved["payload"]["k"] == 6  # TOP_K in docker-compose.test.yml
     assert retrieved["payload"]["results"][0]["doc_id"] == doc["doc_id"]
     assert answered["payload"]["question"] == QUESTION
     assert answered["payload"]["answer"] == body["answer"]

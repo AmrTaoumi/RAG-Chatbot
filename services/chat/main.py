@@ -33,7 +33,17 @@ logging.getLogger("pika").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 RETRIEVAL_URL = os.environ.get("RETRIEVAL_URL") or "http://retrieval:8000"
-TOP_K = 8
+
+
+def read_top_k(value: str | None) -> int:
+    # retrieval's /search accepts k from 1 to 20
+    top_k = int(value or "12")
+    if not 1 <= top_k <= 20:
+        raise RuntimeError(f"TOP_K must be between 1 and 20, got {top_k}")
+    return top_k
+
+
+TOP_K = read_top_k(os.environ.get("TOP_K"))
 EXCHANGE = "rag.topic"
 ROUTING_KEY = "answer.generated"
 

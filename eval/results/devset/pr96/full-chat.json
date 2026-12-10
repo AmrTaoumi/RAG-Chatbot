@@ -1,7 +1,7 @@
 {
-  "label": "pr88-full-chat",
-  "time": "2026-12-06T22:42:52",
-  "git": "0ab2ab2-dirty",
+  "label": "topk-12-full",
+  "time": "2026-12-07T17:11:12",
+  "git": "953de99-dirty",
   "fingerprints": {
     "questions": "e52ec12f9b4a",
     "answer_checks": "9e0134199ef9"
@@ -10,6 +10,7 @@
     "search_url": "http://localhost:8003",
     "k": 20,
     "threshold": 0.58,
+    "top_k": 12,
     "chat": true,
     "expect_uncached": false,
     "filters": {
@@ -137,8 +138,8 @@
       "top_score": 0.8146,
       "chat": {
         "status": 200,
-        "seconds": 2.14,
-        "answer": "You must appeal within 15 calendar days of the formal publication of results, except for MBChB students, who must declare their intention to appeal within 10 calendar days. Exceptions to this timescale are determined on a case-by-case basis by the Head of Academic Quality, Standards and Conduct, or a designated alternate nominated by the Academic Registrar [1].",
+        "seconds": 3.9,
+        "answer": "You must submit an academic appeal within 15 calendar days of the formal publication of results, except for MBChB students, who must declare their intention to appeal within 10 calendar days [1].",
         "citations": [
           {
             "title": "Academic Appeals",
@@ -277,8 +278,8 @@
       "top_score": 0.8061,
       "chat": {
         "status": 200,
-        "seconds": 1.77,
-        "answer": "The pass mark for taught Masters degrees is 50% [1][2].",
+        "seconds": 2.29,
+        "answer": "The pass mark for taught Masters degrees is 50%, with credit awarded when the overall mark for the module is 50% or greater [1][2].",
         "citations": [
           {
             "title": "Postgraduate Taught Assessment Regulations 2025-26",
@@ -422,8 +423,8 @@
       "top_score": 0.859,
       "chat": {
         "status": 200,
-        "seconds": 4.17,
-        "answer": "The pass mark for undergraduate honours degrees and other undergraduate awards is 9.0, with credit for a module awarded when the overall mark for the module is 9.0 or greater or the module has been compensated, unless otherwise stipulated in Appendix 5 of the Undergraduate Assessment Regulations [1]. Level 4, 5 and 6 modules also have a pass mark of 9.0 [2].",
+        "seconds": 5.06,
+        "answer": "The pass mark for undergraduate honours degrees and other undergraduate awards is 9.0, with credit awarded when the overall mark for the module is 9.0 or greater (or the module has been compensated) [1]. For Level 4, 5 and 6 modules, the pass mark is also stated as 9.0 [2].",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
@@ -567,8 +568,8 @@
       "top_score": 0.8505,
       "chat": {
         "status": 200,
-        "seconds": 3.68,
-        "answer": "A thesis for the degree of PhD shall not normally exceed 80,000 words [1][2]. However, theses submitted for a PhD undertaken by coursework and thesis or in fulfilment of an Integrated PhD programme shall not normally exceed 70,000 words [1].",
+        "seconds": 5.21,
+        "answer": "The context states that a standard PhD thesis shall not normally exceed 80,000 words [1][2]. However, for a PhD undertaken by coursework and thesis or in fulfilment of an Integrated PhD programme, the thesis shall not normally exceed 70,000 words [1][3][4][5]. Candidates may apply for exceptional permission to exceed these limits with supervisor support and approval from the body or officer with delegated authority from Senate [1][2].",
         "citations": [
           {
             "title": "Postgraduate Research Regulations",
@@ -579,6 +580,21 @@
             "title": "Postgraduate Research Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
             "page": 11
+          },
+          {
+            "title": "Postgraduate Research Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+            "page": 18
+          },
+          {
+            "title": "Postgraduate Research Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+            "page": 38
+          },
+          {
+            "title": "Postgraduate Research Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+            "page": 36
           }
         ],
         "cached": null,
@@ -712,8 +728,8 @@
       "top_score": 0.7661,
       "chat": {
         "status": 200,
-        "seconds": 3.19,
-        "answer": "According to GR 2.5.1, the time elapsed between a coursework submission deadline and the date when full feedback (including a mark or grade) is made available to students should be no more than four weeks, excluding University closure periods, for all undergraduate and taught postgraduate work [1]. Dissertations and extended projects are not subject to this four-week requirement, but the expected time must be explicitly stated by the department in its published information for students at the start of the academic year [1].",
+        "seconds": 3.91,
+        "answer": "No more than four weeks, excluding University closure periods, for all undergraduate and taught postgraduate work [1]. Dissertations and extended projects are not subject to this four-week requirement; however, the expected time taken must be explicitly stated by the department in its published information for students at the start of the academic year [1].",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -852,7 +868,7 @@
       "top_score": 0.822,
       "chat": {
         "status": 200,
-        "seconds": 2.04,
+        "seconds": 3.85,
         "answer": "The maximum period of registration for all taught students is the normal length of the programme, plus two years (applicable to students who registered from the 2022-23 academic year onwards) [1].",
         "citations": [
           {
@@ -992,8 +1008,8 @@
       "top_score": 0.8488,
       "chat": {
         "status": 200,
-        "seconds": 2.38,
-        "answer": "The maximum length of a single period of intercalation for all taught students (undergraduate and postgraduate taught) is 24 consecutive months [1]. Parental leave does not count towards this maximum period [1].",
+        "seconds": 3.38,
+        "answer": "The maximum length of a single period of intercalation for all taught students (undergraduate and postgraduate taught) is 24 consecutive months [1]. Periods of parental leave (maternity, paternity, or adoption leave) do not count towards this maximum [1].",
         "citations": [
           {
             "title": "Study Regulations",
@@ -1137,8 +1153,8 @@
       "top_score": 0.8381,
       "chat": {
         "status": 200,
-        "seconds": 9.71,
-        "answer": "For a full-time PhD under PR 2:\n\n- **Minimum period:** normally **36 calendar months** from commencement to thesis submission [1]. With approval, a shorter period may be permitted, but in no case less than **12 months** [2].\n- **Maximum period:** **48 months** [2]. PR 2.3.2 also notes the research programme should be on a scale completable in three years, or at most four years, of full-time study [2].\n\nExtensions beyond the maximum are not normally permitted [2].",
+        "seconds": 18.24,
+        "answer": "For a full-time PhD, the minimum period of registration is normally thirty-six calendar months from the date of commencement of studies to the date of submission of the thesis [1]. The maximum period of registration is forty-eight months [2]. With approval, a full-time student may register for a shorter period, but in no case less than twelve months [2].",
         "citations": [
           {
             "title": "Postgraduate Research Regulations",
@@ -1286,8 +1302,8 @@
       "top_score": 0.7232,
       "chat": {
         "status": 200,
-        "seconds": 1.51,
-        "answer": "The last possible date for submission of coursework for any module in second, third and where appropriate fourth year of an undergraduate degree programme must be not any later than the end of the third week of the Summer Term [1].",
+        "seconds": 2.65,
+        "answer": "The last possible date for submission of coursework for any module in the second, third, and where appropriate fourth year of an undergraduate degree programme must be not any later than the end of the third week of the Summer Term [1].",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -1426,7 +1442,7 @@
       "top_score": 0.8207,
       "chat": {
         "status": 200,
-        "seconds": 1.43,
+        "seconds": 2.38,
         "answer": "The duration of an external examiner's appointment will normally be for four years, with an extension of one year in exceptional cases (e.g. programme teach-out) to ensure continuity [1].",
         "citations": [
           {
@@ -1566,7 +1582,7 @@
       "top_score": 0.7617,
       "chat": {
         "status": 200,
-        "seconds": 2.82,
+        "seconds": 3.78,
         "answer": "If a student submits a remote exam paper after the deadline without \u2018good cause\u2019, their mark shall be recorded as F4 (0% for PG students) [1]. If the student does not make their submission by the deadline (save where previously agreed with the department), their mark shall also be recorded as F4 (0% for PG students) [1]. If the student believes it is inappropriate for their mark to be recorded as F4, they shall petition the department\u2019s exceptional circumstances committee claiming \u2018good cause\u2019 for the late or non-submission [1]. Remote exam papers must be submitted by the specified deadline unless the student has agreed an alternative with the department at least 24 hours before the release of the exam [1].",
         "citations": [
           {
@@ -1710,18 +1726,13 @@
       "top_score": 0.8034,
       "chat": {
         "status": 200,
-        "seconds": 18.28,
-        "answer": "Normally, unless there is an approved variation, a maximum of one-third of the credits of an undergraduate programme may be awarded as RPL credits, and these are normally only allowable at Level 4 [1]. Exceptions to the normal maximum limits may be recommended through the course approval process and are subject to approval by the Academic Standards and Quality Committee [2]. For credit transfer from a collaborative partnership contributing to a Lancaster University award, up to a maximum of two-thirds of an undergraduate award can be accepted for transfer, subject to conditions [2][1].",
+        "seconds": 28.9,
+        "answer": "Normally, unless there is an approved variation, a maximum of one-third of the credits of an undergraduate programme may be awarded as RPL credits, and these are normally only allowable at Level 4 [1].",
         "citations": [
           {
             "title": "Recognition of Prior Learning",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/RPL.pdf",
             "page": 4
-          },
-          {
-            "title": "Recognition of Prior Learning",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/RPL.pdf",
-            "page": 5
           }
         ],
         "cached": null,
@@ -1855,7 +1866,7 @@
       "top_score": 0.8099,
       "chat": {
         "status": 200,
-        "seconds": 4.93,
+        "seconds": 5.65,
         "answer": "False Authorship is a form of plagiarism where misrepresentations are made on who created material, either by falsely claiming ownership of work produced or by attributing work to a person or tool (e.g. software coding) that did not create it [1]. It can be direct or through an intermediary, and can be either in part or whole of the work in question [2]. This may include work produced by another individual, an essay mill, a commercial service, or through the use of Artificial Intelligence software [2]. There is no requirement to prove that the work has been purchased [2]. The submission of undeclared work which is either generated and/or improved by language model software for the purposes of gaining marks will be regarded as False Authorship and interpreted as an attempt to gain an intentional unfair academic advantage [2].",
         "citations": [
           {
@@ -2004,45 +2015,26 @@
       "top_score": 0.7185,
       "chat": {
         "status": 200,
-        "seconds": 8.85,
-        "answer": "The context does not state whether a student may request an explanation of how their degree classification was worked out. It does say that, after ratification, students are sent a transcript of results together with a Higher Education Achievement Report or diploma supplement [1][2][3], and that examination boards produce \u201ctransparency reports,\u201d but these are not expected to give detail at individual student level [1][2][3]. It also states that academic judgements on assessment are final and cannot be disputed by students or used as the basis of an academic appeal [4]. However, the context does not provide a specific right or procedure for a student to ask for an explanation of the classification calculation.",
+        "seconds": 2.63,
+        "answer": "Yes. Following the formal publication of results, students may request a \u2018results appraisal\u2019 to explain how their marks or degree classification were arrived at. The Chair or Secretary of the relevant Board of Examiners carries out the appraisal, with assistance from the Head of Student and Programme Administration or their nominee. Requesting a results appraisal does not affect a student\u2019s right to submit an academic appeal. [1]",
         "citations": [
-          {
-            "title": "Undergraduate Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
-            "page": 21
-          },
-          {
-            "title": "Postgraduate Taught Assessment Regulations 2026-27",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
-            "page": 11
-          },
-          {
-            "title": "Postgraduate Taught Assessment Regulations 2025-26",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
-            "page": 11
-          },
           {
             "title": "General Regulations for Assessment & Award",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
-            "page": 13
+            "page": 25
           }
         ],
         "cached": null,
-        "answer_verdict": "wrong",
+        "answer_verdict": "correct",
         "points": [
           {
             "text": "Yes: a results appraisal",
-            "ok": false
+            "ok": true
           }
         ],
         "forbidden": [],
-        "cited": false,
-        "verdict": "fail",
-        "cause": {
-          "stage": "retrieval",
-          "detail": "the expected page was at rank 11, and chat only gives the LLM the top 8"
-        }
+        "cited": true,
+        "verdict": "pass"
       }
     },
     {
@@ -2163,12 +2155,17 @@
       "top_score": 0.7792,
       "chat": {
         "status": 200,
-        "seconds": 9.21,
-        "answer": "For a taught Masters (PT), reassessment works as follows:\n\n- A student who fails any module has one opportunity for reassessment for that module within the same academic year [1].\n- Reassessment is compulsory if the module mark is below 40%; otherwise it is optional [1].\n- The precise form of reassessment is for the department to decide, but the principal purpose is to re-examine the learning objectives failed at the first attempt, and students who failed all elements must not be advantaged over those who failed only part [1].\n- If the module percentage mark after reassessment is an improvement on the original mark, the new mark counts subject to a cap of 50%; otherwise the original mark stands. The resulting mark counts towards the overall average [1].\n- Where reassessment is prohibited for reasons of professional accreditation, this is stated in the assessment guidelines provided to students [1].\n- Students may not seek reassessment to improve a passing grade unless required for professional accreditation and allowed under specific accreditation arrangements [2].\n- The overall profile is only considered for classification once all reassessment results are available [2].",
+        "seconds": 12.27,
+        "answer": "For taught Masters (PT regulations), reassessment works as follows:\n\n- A student who fails any module has one opportunity for reassessment within the same academic year [1][2].\n- If the module mark is below 40%, reassessment is compulsory; otherwise it is optional [1][2].\n- Where administrative or logistical reasons prevent completion by the published time and an alternative form of assessment cannot be devised, examination boards may propose an alternative date; such arrangements must not give advantage or disadvantage compared with the original assessment [1][2].\n- The precise form of reassessment is for the department to decide, but the principal purpose is to re-examine the learning objectives failed at the first attempt, and students who failed all elements must not be advantaged over those who failed only part [1][2].\n- If the reassessed percentage mark is an improvement on the original, the new mark counts subject to a cap of 50%; otherwise the original mark stands. The resulting mark counts towards the overall average [1][2].\n- Where reassessment is prohibited for reasons of professional accreditation, this is clearly stated in the assessment guidelines provided to students [1][2].\n- Students may not seek reassessment to improve a passing grade unless required for professional accreditation and allowed under specific accreditation arrangements [3].\n- The overall profile is considered for classification only when all reassessment results are available [3].",
         "citations": [
           {
             "title": "Postgraduate Taught Assessment Regulations 2025-26",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
+            "page": 6
+          },
+          {
+            "title": "Postgraduate Taught Assessment Regulations 2026-27",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
             "page": 6
           },
           {
@@ -2194,12 +2191,8 @@
           }
         ],
         "forbidden": [],
-        "cited": false,
-        "verdict": "fail",
-        "cause": {
-          "stage": "citation",
-          "detail": "the answer is right and the expected page was in the context (at rank 4), but it cites other pages"
-        }
+        "cited": true,
+        "verdict": "pass"
       }
     },
     {
@@ -2320,8 +2313,8 @@
       "top_score": 0.7136,
       "chat": {
         "status": 200,
-        "seconds": 3.84,
-        "answer": "An Aegrotat degree is an unclassified honours degree [1]. It may be recommended when a student has completed at least 30% but less than 75% of the work required for assessment, provided the completed portion is of honours standard [1]. If the completed portion is not of honours standard, no award will be made [1]. The recommendation must be approved by the Committee of Senate via the Classification and Assessment Review Board [1]. An Aegrotat degree cannot be awarded for the BA (Hons) Social Work [2].",
+        "seconds": 8.93,
+        "answer": "An Aegrotat degree is an unclassified honours degree [1]. It may be recommended when a student has completed at least 30% but less than 75% of the work required for assessment, provided the completed portion is of honours standard [1]. If the completed portion is not of honours standard, no award will be made [1]. Students who have completed less than 30% of the work are regarded as not having completed sufficient assessment to be awarded a degree [1]. Where examining bodies decide to recommend an Aegrotat degree, the recommendation must be approved by the Committee of Senate via the Classification and Assessment Review Board before the degree is awarded [1]. An Aegrotat degree cannot be awarded for the BA (Hons) Social Work [2].",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
@@ -2473,28 +2466,13 @@
       "top_score": 0.8021,
       "chat": {
         "status": 200,
-        "seconds": 20.47,
-        "answer": "A failed undergraduate module can be considered for compensation only after reassessment \u2014 compensation is not considered until after reassessment [1] (UG 6.1.1 for Year 1; UG 6.2.1 for non-final classifiable credit years), and UG 4.2.4 refers to compensation \u201cafter taking resits as required\u201d [2].\n\nGeneral rule: compensation is the award of credit for a failed module that meets the compensation eligibility criteria; where allowable and subject to the programme learning outcomes being met, it must be granted unless the Board of Examiners has good reason not to, and any such reason must be described and justified in the Board\u2019s minutes [3] (UG 7.1.1). The Board applies compensation in accordance with criteria set out under UG 7.1.2 [3] (the specific criteria are referenced but not fully reproduced in the excerpt).\n\nThresholds/limits stated for undergraduate modules:\n- For Level 4, 5 and 6 modules with a pass mark of 9.0, no module may be compensated with a pass mark less than 7.0 [4].\n- Failure of up to 20 credits may be compensated where the aggregation score is at least 7.0 in the module(s) failed; failures below 7.0 cannot normally be compensated [2] (UG 4.2.4).\n- For a Pass Degree, Boards should normally compensate an additional 40 credits to a total of 60 credits maximum at Level 5 and Level 6 combined, where the aggregation score for each compensated module is between 7 and 9; no module may be compensated with an aggregation score of less than 7 [5] (UG 7.1.6).\n\nExceptions: certain specified modules may not be compensated [6], and a mark of zero applied as a penalty for academic malpractice (with no reassessment) may only be exceptionally compensated if it does not push the student over the permitted number of compensated credits [5] (UG 7.2.3).",
+        "seconds": 31.25,
+        "answer": "A failed undergraduate module can be compensated where it meets the compensation eligibility criteria, compensation is allowable, and the programme learning outcomes are still met; it must be granted unless the Board of Examiners has good reason not to, which must be described and justified in the minutes, with the final decision taken by the body or officer with delegated authority from Senate. [1] (see also [2] UG 7.2.1)\n\nCompensation is generally not considered until after reassessment. [3] UG 6.1.1 (Year 1/Level 4) and UG 6.2.1 (non-final classifiable years).\n\nAfter resits in the first year, failure of up to 20 credits may be compensated where the aggregation score is at least 7.0 in the failed module(s); failures below 7.0 cannot normally be compensated. [4] UG 4.2.4\n\nFor a Pass Degree, Boards of Examiners should normally compensate up to a total of 60 credits at Level 5 and Level 6 combined, where the aggregation score for each compensated module is between 7 and 9; no module may be compensated with an aggregation score below 7. [5",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
-            "page": 13
-          },
-          {
-            "title": "Undergraduate Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
-            "page": 8
-          },
-          {
-            "title": "Undergraduate Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
             "page": 14
-          },
-          {
-            "title": "Undergraduate Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
-            "page": 28
           },
           {
             "title": "Undergraduate Assessment Regulations",
@@ -2504,7 +2482,12 @@
           {
             "title": "Undergraduate Assessment Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
-            "page": 29
+            "page": 13
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 8
           }
         ],
         "cached": null,
@@ -2655,8 +2638,8 @@
       "top_score": 0.5964,
       "chat": {
         "status": 200,
-        "seconds": 11.59,
-        "answer": "The regulations state the following:\n\n- If you are unable to attend a formal examination, you must notify Student and Programme Administration and your department (or equivalent) within 48 hours after the scheduled examination start time [1].\n- You must then supply written evidence of the circumstances that prevented your attendance as soon as is practicable [1]. Without written evidence, the Exceptional Circumstances Committee cannot make a recommendation regarding your absence [1].\n- Illness can constitute \u201cgood cause\u201d where it results in your failure to attend an examination [2].\n- For MBChB/Lancaster Medical School assessments, it is your responsibility to make the circumstances known and provide appropriate evidence; notification later than 48 hours after the end of the examination will not normally be considered unless acceptable circumstances prevented you from notifying the Medical School within that time [2].",
+        "seconds": 13.31,
+        "answer": "You must notify Student and Programme Administration and your department (or equivalent) within 48 hours after the scheduled examination start time [1]. You must then supply written evidence of the circumstances that prevented attendance as soon as is practicable [1].\n\nIf you are an MBChB student at Lancaster Medical School, it is your responsibility to make the circumstances known to the Medical School and provide appropriate evidence [2]. Notification later than 48 hours after the end of a written examination or OSCE will not normally be considered unless acceptable circumstances prevented you from notifying the Medical School within this time [2]. If the medical condition lasted more than five days, the evidence report must be completed by an appropriate medical practitioner [2].",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -2809,8 +2792,8 @@
       "top_score": 0.7084,
       "chat": {
         "status": 200,
-        "seconds": 16.91,
-        "answer": "The context does not give a single answer; the penalty depends on the level of study and how the essay is marked.\n\n- **Postgraduate assessment:** work submitted up to three days late without an agreed extension receives a penalty of **10 percentage points** (e.g., 62% becomes 52%) [1].\n- **Undergraduate work assessed using percentages:** marks between **50% and 69%** are reduced by **ten percentage points** (e.g., 62% becomes 52%). Other marks are reduced according to a table: 87\u2013100 \u2192 68; 74\u201386 \u2192 65; 70\u201373 \u2192 62; 40\u201349 \u2192 31; 31\u201339 \u2192 18; 18\u201330 \u2192 9; 0\u201317 \u2192 0 [2].\n- **Undergraduate work assessed using letter grades:** the penalty is **one full grade** (e.g., A\u2212 becomes B\u2212; C+ becomes D+) [2].\n- If applying the penalty would take the mark below the grade of \u2018pass\u2019, the penalised mark is recorded as \u2018pass\u2019 [3].\n\nThe context does not specify which of these rules applies to your essay.",
+        "seconds": 21.56,
+        "answer": "The context does not give a single number of marks lost for a 2\u2011day late essay because the penalty depends on whether the work is undergraduate or postgraduate and how it is marked.\n\n- For **postgraduate assessment**, work submitted up to three days late without an agreed extension receives a penalty of **10 percentage points** (e.g., 62% becomes 52%) [1].\n- For **undergraduate work assessed using letter grades**, work submitted up to three days late receives a penalty of **one full grade** (e.g., A\u2011 becomes B\u2011) [2].\n- For **undergraduate work assessed using percentages**, marks between 50% and 69% are reduced by **ten percentage points**; other marks are reduced according to a table (e.g., 87\u2013100 becomes 68, 74\u201386 becomes 65, 70\u201373 becomes 62, 40\u201349 becomes 31, 31\u201339 becomes 18, 18\u201330 becomes 9, 0\u201317 becomes 0) [2].\n\nSaturdays and Sundays count as days, though if the third day falls on a weekend the deadline extends to 10.00 a.m. on Monday [1][3].\n\nThe context does not state a universal mark deduction for a 2\u2011day late essay without knowing the level of study and marking scheme.",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -2825,7 +2808,7 @@
           {
             "title": "Medical Degree Assessment Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
-            "page": 5
+            "page": 6
           }
         ],
         "cached": null,
@@ -2968,35 +2951,26 @@
       "top_score": 0.7244,
       "chat": {
         "status": 200,
-        "seconds": 10.68,
-        "answer": "The context describes reassessment only for failed modules. For example, [1] PT 7.4 states that a student may undertake reassessment in one or more failed modules, and [2] discusses resit scores for redeemed failed modules (capped at 50%). The context does not state whether a student may redo a module they already passed in order to obtain a better grade.",
+        "seconds": 2.9,
+        "answer": "[1] PT 6.5 states that students may not seek reassessment to improve a passing grade unless required for professional accreditation and allowed under specific accreditation arrangements.",
         "citations": [
           {
             "title": "Postgraduate Taught Assessment Regulations 2026-27",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
             "page": 7
-          },
-          {
-            "title": "Postgraduate Taught Assessment Regulations 2026-27",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
-            "page": 5
           }
         ],
         "cached": null,
-        "answer_verdict": "wrong",
+        "answer_verdict": "correct",
         "points": [
           {
             "text": "No, unless accreditation requires it",
-            "ok": false
+            "ok": true
           }
         ],
         "forbidden": [],
         "cited": true,
-        "verdict": "fail",
-        "cause": {
-          "stage": "llm",
-          "detail": "the expected page was in the context (at rank 6) but the answer misses points or says something it should not"
-        }
+        "verdict": "pass"
       }
     },
     {
@@ -3122,8 +3096,8 @@
       "top_score": 0.7007,
       "chat": {
         "status": 200,
-        "seconds": 4.65,
-        "answer": "Yes, but with restrictions. Proofreading by a third party is recognised, and students may wish to have someone proofread their work prior to submission [1]. However, proofreaders must not actively edit or create content in a student\u2019s draft work, and must not make any intervention that would substantially change the content of the piece of work [2]. It is the student\u2019s responsibility to ensure that the proofreader\u2019s work does not entail instances of academic malpractice [2]. Proofreading should initially be undertaken by students themselves, and there is no requirement that students use any form of proofreading service [1].",
+        "seconds": 12.42,
+        "answer": "Yes, but with restrictions. The regulations recognise that some students may wish to have a third party proofread their work prior to submission [1]. However, proofreaders must not actively edit or create content in a student\u2019s draft work, and must not make any intervention that would substantially change the content of a piece of work [2]. It is the student\u2019s responsibility to ensure that the work of a proofreader does not also entail instances of academic malpractice [2]. Proofreading should initially be undertaken by students themselves [1].",
         "citations": [
           {
             "title": "Academic Integrity Regulations",
@@ -3267,8 +3241,8 @@
       "top_score": 0.608,
       "chat": {
         "status": 200,
-        "seconds": 6.72,
-        "answer": "The context does not state whether ChatGPT may be used to write an essay. [1] provides that, unless express permission is received in advance, students must not submit or upload assessment submissions to external detection software or platforms designed to inspect for academic malpractice or artificial intelligence usage, but it does not address using ChatGPT or generative AI to produce essay content.",
+        "seconds": 6.89,
+        "answer": "The provided context does not state whether students may use ChatGPT to write an essay. It only addresses artificial intelligence in the context of detection software: unless express permission is received in advance, students must not submit or upload assessment submissions to external detection software or platforms designed to inspect for artificial intelligence usage [1]. The context does not give a rule on using generative AI to produce essay content.",
         "citations": [
           {
             "title": "Academic Integrity Regulations",
@@ -3415,8 +3389,8 @@
       "top_score": 0.6553,
       "chat": {
         "status": 200,
-        "seconds": 15.16,
-        "answer": "The context states that students must not copy, or attempt to copy, from a fellow student [1], and must not communicate with anyone about the content of the assessment, including another student [1]. The context does not explicitly address the specific scenario of two students writing assignments together and submitting them separately, so it does not give a direct answer to that exact situation.",
+        "seconds": 14.1,
+        "answer": "No. According to the regulations, students must not communicate with anyone about the content of the assessment, including another student, and must not copy or attempt to copy from a fellow student [1]. Writing assignments together and submitting them separately would involve communication about the assessment content with another student and potentially copying, which are prohibited [1]. The context does not explicitly use the term \u201ccollusion\u201d or address jointly written individual assignments by name, but the prohibitions on communicating about assessment content with another student and copying from a fellow student apply [1].",
         "citations": [
           {
             "title": "Academic Integrity Regulations",
@@ -3425,20 +3399,16 @@
           }
         ],
         "cached": null,
-        "answer_verdict": "wrong",
+        "answer_verdict": "correct",
         "points": [
           {
             "text": "This is collusion",
-            "ok": false
+            "ok": true
           }
         ],
         "forbidden": [],
         "cited": true,
-        "verdict": "fail",
-        "cause": {
-          "stage": "llm",
-          "detail": "the expected page was in the context (at rank 2) but the answer misses points or says something it should not"
-        }
+        "verdict": "pass"
       }
     },
     {
@@ -3559,8 +3529,8 @@
       "top_score": 0.7394,
       "chat": {
         "status": 200,
-        "seconds": 5.64,
-        "answer": "If you are a taught student (UG or PGT) on a Student Visa and you fail to attend any scheduled activity for five consecutive working days (approximately one week), Student and Programme Administration will send you an email, copied to your department, warning that your attendance is not complying with the terms of your visa [1]. A further trigger is signalled if you miss all scheduled activities over ten consecutive working days [1]. If non-attendance exceeds 60 days, the University reserves the right to withdraw sponsorship in line with UKVI requirements [1]. For PGR students, and PGT students at the dissertation stage, failing to attend two successive supervisor interactions will result in contact from the visa and immigration team [1].",
+        "seconds": 50.36,
+        "answer": "Under the regulations, taught students (UG and PGT) on a Student Visa are required to attend classes as part of their visa conditions, and attendance is monitored [1].\n\nIf you fail to attend any scheduled activity in the timetable for **five consecutive working days**, you will be sent an email from Student and Programme Administration, copied to your department, warning you that your attendance is not complying with the terms of your visa [1].\n\nA further trigger is signalled if you miss all scheduled activities over **ten consecutive working days** [1].\n\nIf you are a PGR student, or a PGT student in the dissertation stage, on a Student Visa and fail to attend two successive supervisor interactions, you will be contacted by the visa and immigration team and followed up in conjunction with your department [1].",
         "citations": [
           {
             "title": "Study Regulations",
@@ -3698,27 +3668,16 @@
       "rank": 1,
       "top_score": 0.6886,
       "chat": {
-        "status": 200,
-        "seconds": 6.38,
-        "answer": "For taught students, the maximum period of absence through ill health without intercalation (taking a break from studies) is 30 consecutive calendar days [1]. In exceptional circumstances, a student may request an extension of a further 30 days, which requires departmental support and final approval by Student and Programme Administration [1]. The context does not specify a comparable maximum illness absence period for postgraduate research students.",
-        "citations": [
-          {
-            "title": "Study Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Study-Regs.pdf",
-            "page": 12
-          }
-        ],
-        "cached": null,
-        "answer_verdict": "correct",
-        "points": [
-          {
-            "text": "30 consecutive calendar days",
-            "ok": true
-          }
-        ],
-        "forbidden": [],
-        "cited": true,
-        "verdict": "pass"
+        "status": 502,
+        "seconds": 45.49,
+        "error": {
+          "detail": "language model unavailable"
+        },
+        "verdict": "error",
+        "cause": {
+          "stage": "service",
+          "detail": "/chat returned 502 {'detail': 'language model unavailable'} (502 = LLM unavailable, 503 = retrieval unavailable)"
+        }
       }
     },
     {
@@ -3849,8 +3808,8 @@
       "top_score": 0.6428,
       "chat": {
         "status": 200,
-        "seconds": 3.5,
-        "answer": "No. Academic judgement\u2014including a marker\u2019s decision that work deserves a lower mark than you believe it merits\u2014cannot be disputed by students and cannot form the basis of an academic appeal or student complaint [1]. The grounds for a prima facie appeal are limited to matters such as material administrative error or irregularity, significant exceptional circumstances, or unfair treatment or discrimination \u201coutwith the exercise of academic judgement\u201d [2]. Simply thinking the marker was too harsh is not listed as a valid ground for appeal.",
+        "seconds": 5.82,
+        "answer": "According to the regulations provided, academic judgement cannot form the basis of an academic appeal or student complaint [1]. A prima facie case for appeal exists only where there is evidence of: (a) material administrative error or irregularity in the conduct of assessment that adversely affected performance and results; (b) significant exceptional circumstances that adversely affected performance and results; or (c) unfair treatment or discrimination, outwith the exercise of academic judgement [2]. Therefore, believing a marker was too harsh would fall under academic judgement and is not listed as a ground for appeal in the provided context.",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -3994,8 +3953,8 @@
       "top_score": 0.7444,
       "chat": {
         "status": 200,
-        "seconds": 14.75,
-        "answer": "If you have not passed all first-year subjects and your failures have not been compensated after resits, UG 4.2.5 states that immediately following the examination board you will be offered the choice of: (a) one (and only one) further resit opportunity as an external candidate; or (b) a repeat year. [1]\n\nIf you choose a repeat year, UG 4.2.6 provides that you will: have full-time student status; lose all credit, marks and grades gained in the original Year 1; have a compulsory meeting with your department to discuss support needs; be placed on academic probation with close monitoring; and otherwise be treated the same as any other Year 1 student. [1] In a repeat year you are required to resit all assessments as if for the first time, with no marks from the previous year carried forward. [2]\n\nExceptionally, an examination board may offer you the opportunity to repeat the year on the same programme without having to take the associated resits; this is normally only where you have failed the vast majority of the year. [1]\n\nThe context does not specify what happens if you fail the further external resit opportunity or the repeat year.",
+        "seconds": 18.05,
+        "answer": "If you have not passed all subjects after resits and your failures have not been compensated, you will be offered, immediately following the examination board, the choice of: (a) one (and only one) further resit opportunity as an external candidate; or (b) a repeat year [1].\n\nIf you opt for a repeat year, you will: have full-time student status; lose all credit, marks and grades gained in the original Year 1; have a compulsory meeting with your department to discuss support needs; be placed on academic probation with close monitoring; and otherwise be treated the same as any other Year 1 student [1].\n\nBefore that point, failure of up to 20 credits may be compensated where the aggregation score is at least 7.0 in the failed module(s); failures below 7.0 cannot normally be compensated [1].\n\nExceptionally, an examination board may offer you the opportunity to repeat the year on the same programme without having to take the associated resits [1][2], or you may apply directly for a restart year on an alternative programme if you meet the eligibility criteria [2].",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
@@ -4003,9 +3962,9 @@
             "page": 8
           },
           {
-            "title": "Medical Degree Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
-            "page": 13
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 7
           }
         ],
         "cached": null,
@@ -4153,8 +4112,8 @@
       "top_score": 0.6957,
       "chat": {
         "status": 200,
-        "seconds": 6.7,
-        "answer": "You must provide evidence, which means a report describing the medical condition or other adverse personal circumstances, including a supporting statement from an appropriate person [1][2][3]. If the report refers to a medical condition of more than five days\u2019 duration, it must be completed by an appropriate medical practitioner [1][2][3]. The context does not state that a doctor\u2019s note is required for medical conditions of five days or less; it only requires a report with a supporting statement from an appropriate person [1][2][3].",
+        "seconds": 54.72,
+        "answer": "The regulations require you to provide evidence, but they do not state that a doctor\u2019s note is needed in every case.\n\n- Evidence means a report describing the medical condition or other adverse personal circumstances, and it should include a supporting statement from an appropriate person [1][2].\n- Where the report refers to a medical condition of **more than five days\u2019 duration**, the report **must** be completed by an appropriate medical practitioner [1][2].\n- If you are unable to attend a formal examination, written evidence of the circumstances must be supplied, and the Exceptional Circumstances Committee will not make a recommendation without written evidence being received [3].\n\nSo a doctor\u2019s note is specifically required for medical conditions lasting more than five days, and written evidence is required for exam absences; the context does not say a doctor\u2019s note is mandatory for all exceptional circumstances claims.",
         "citations": [
           {
             "title": "Medical Degree Assessment Regulations",
@@ -4167,9 +4126,9 @@
             "page": 8
           },
           {
-            "title": "Postgraduate Taught Assessment Regulations 2025-26",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
-            "page": 8
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 18
           }
         ],
         "cached": null,
@@ -4307,18 +4266,13 @@
       "top_score": 0.7405,
       "chat": {
         "status": 200,
-        "seconds": 8.14,
-        "answer": "No. The Exceptional Circumstances Committee may not propose changing the marks obtained for any assessment [1]. It can propose remedies\u2014such as a further examination or new coursework as a first sitting, retaking modules, or (for a graduating student) recommending a class of award higher than the normal rules would produce\u2014but these are proposals for the examination board to consider [1]. The committee\u2019s role is to review circumstances and propose remedies; it does not have the power to raise marks directly [1]. Marks thought to be atypical may be set aside for review in calculating the overall degree result [2], but the regulations do not state that the committee can raise them.",
+        "seconds": 7.25,
+        "answer": "No. According to GR 2.6.10 [1], the Exceptional Circumstances Committee may not propose changing the marks obtained for any assessment. It may propose remedies such as the opportunity to take a further examination or submit new coursework as a first sitting, retake modules with attendance, or (for a graduating student) recommending a class of award higher than that obtained by applying the rules in the normal way, but it cannot raise or change the marks themselves.",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
             "page": 18
-          },
-          {
-            "title": "General Regulations for Assessment & Award",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
-            "page": 17
           }
         ],
         "cached": null,
@@ -4452,8 +4406,8 @@
       "top_score": 0.7941,
       "chat": {
         "status": 200,
-        "seconds": 2.07,
-        "answer": "[1] Under undergraduate percentage marking, a mark of 78% falls within the 74\u201386 range in the penalty table, so it becomes 65%.",
+        "seconds": 60.96,
+        "answer": "65% [1]",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -4592,8 +4546,8 @@
       "top_score": 0.6988,
       "chat": {
         "status": 200,
-        "seconds": 8.89,
-        "answer": "For undergraduate work assessed using letter grades, work submitted up to three days late without an agreed extension receives a penalty of one full grade [1]. Since one day late falls within this period, the B+ would be reduced by one full grade. The context gives examples such as A- becoming B- and C+ becoming D+ [1], but does not explicitly state the resulting grade for B+.",
+        "seconds": 20.56,
+        "answer": "Under GR 2.3.6, undergraduate work assessed using letter grades that is submitted up to three days late without an agreed extension receives a penalty of one full grade [1]. The regulation gives examples such as A- becoming B- and C+ becoming D+, but it does not explicitly state what happens to a B+ grade [1].",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -4732,8 +4686,8 @@
       "top_score": 0.8037,
       "chat": {
         "status": 200,
-        "seconds": 4.3,
-        "answer": "A mean overall aggregation score of 17.5 to 24.0 is required for first class honours [1]. UG 5.6 also defines a borderline range of 17.1 to 17.4 where the award may be either first or upper second class honours, depending on additional criteria [1].",
+        "seconds": 8.8,
+        "answer": "A mean overall aggregation score of 17.5 to 24.0 is required for a first class honours degree [1].",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
@@ -4872,8 +4826,8 @@
       "top_score": 0.7441,
       "chat": {
         "status": 200,
-        "seconds": 8.74,
-        "answer": "Undergraduate degree classification boundaries based on the mean overall aggregation score are:\n\n- First class honours: 17.5 to 24.0 [1]\n- Upper second class honours: 14.5 to 17.4 [1]\n- Lower second class honours: 11.5 to 14.4 [1]\n- Third class honours: 9.0 to 11.4 [1]\n- Fail: 0.0 to 8.9 [1]\n\nBorderline ranges:\n- 17.1 to 17.4: either first or upper second class honours [1]\n- 14.1 to 14.4: either upper or lower second class honours [1]\n- 11.1 to 11.4: either lower second or third class honours [1]\n- 8.1 to 8.9: either pass degree or fail [1]",
+        "seconds": 16.02,
+        "answer": "Undergraduate degree classification boundaries are set out in UG 5.4\u20135.6 [1].\n\nUG 5.4 states there are four classes of honours: first, upper second, lower second, and third [1]. A student not placed in one of these four classes is not eligible for an honours degree, though this does not prevent the award of an unclassified honours degree [1].\n\nUG 5.5 sets the mean overall aggregation score boundaries as follows [1]:\n- 17.5 to 24.0: first class honours\n- 14.5 to 17.4: upper second class honours\n- 11.5 to 14.4: lower second class honours\n- 9.0 to 11.4: third class honours\n- 0.0 to 8.9: fail\n\nUG 5.6 defines additional \u2018borderline\u2019 ranges [1]:\n- 17.1 to 17.4: either first or upper second class honours\n- 14.1 to 14.4: either upper or lower second class honours\n- 11.1 to 11.4: either lower second or third class honours\n- 8.1 to 8.9: either pass degree or fail",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
@@ -5024,8 +4978,8 @@
       "top_score": 0.7825,
       "chat": {
         "status": 200,
-        "seconds": 10.83,
-        "answer": "The regulations state that the pass mark for taught Masters degrees is 50% [1][2]. Postgraduate taught awards are classified using an overall average for the programme, computed according to approved credit weightings and expressed to one decimal place [1][2]. Merit and Distinction are referenced as possible classifications for these awards [3][4][1][2]. However, the provided context does not give the specific percentage marks required for a Merit or a Distinction on a taught Masters.",
+        "seconds": 14.01,
+        "answer": "The context does not state the specific marks required for a Merit or a Distinction on a taught Masters. It says that an overall average for the programme is computed to one decimal place and used to determine the class of degree [1][2], and that candidates who fall into borderline ranges for Merit and Distinction classes are considered within the standard regulations [3][4]. The exact percentage thresholds for Merit or Distinction are not given.",
         "citations": [
           {
             "title": "Postgraduate Taught Assessment Regulations 2025-26",
@@ -5043,9 +4997,9 @@
             "page": 17
           },
           {
-            "title": "Postgraduate Taught Assessment Regulations 2025-26",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
-            "page": 18
+            "title": "Postgraduate Taught Assessment Regulations 2026-27",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
+            "page": 16
           }
         ],
         "cached": null,
@@ -5187,17 +5141,12 @@
       "top_score": 0.8098,
       "chat": {
         "status": 200,
-        "seconds": 10.53,
-        "answer": "For taught Masters awards, the borderline ranges are set out in PT 5.6 [1][2]:\n\n- 68.0\u201369.9%: either distinction or merit  \n- 58.0\u201359.9%: either merit or pass  \n- 48.0\u201349.9%: either pass or fail  \n\nThese sit alongside the standard classes in PT 5.4: distinction (70.0%+), merit (60.0\u201369.9%), pass (50.0\u201359.9%), and fail (below 50.0%) [1][2].\n\nHow borderline cases are decided (PT 5.6 rubric) [1][2]:\n\n(a) Where a student falls into a borderline range, the higher award should be given where half or more of the credits from across the programme are in the higher class.  \n(b) Borderline students who do not meet that criterion would normally be awarded the lower class, unless (c) applies.  \n(c) For all students\u2014borderline or not\u2014examination boards may make a special case to the Committee of Senate via the PGT Classification and Assessment Review Board where the recommended class deviates from a strict application of the regulations, based on individual student circumstances not already taken into account [1][2].\n\nNote: Merit and distinction classifications are not awarded in programmes where all assessment is wholly collaborative, involving peer assessment in each assignment (PT 5.5) [1][2].",
+        "seconds": 11.83,
+        "answer": "For taught Masters awards, the overall average is calculated to one decimal place [1]. The main class boundaries are: 70.0%+ distinction; 60.0\u201369.9% merit; 50.0\u201359.9% pass; below 50.0% fail [1].\n\nThe \u2018borderline\u2019 ranges are [1]:\n- 68.0\u201369.9%: either distinction or merit\n- 58.0\u201359.9%: either merit or pass\n- 48.0\u201349.9%: either pass or fail\n\nHow borderline cases are decided [1]:\n(a) Where a student falls into a borderline, the higher award should be given where half or more of the credits from across the programme are in the higher class.\n(b) Borderline students not meeting that criterion would normally be awarded the lower class unless (c) applies.\n(c) Examination boards may make a special case to the Committee of Senate via the PGT Classification and Assessment Review Board where the recommended class deviates from strict application of the regulations, based on individual student circumstances not already taken into account.\n\nNote: Merit and distinction classifications are not awarded in programmes where all assessment is wholly collaborative, involving peer assessment in each assignment [1].",
         "citations": [
           {
             "title": "Postgraduate Taught Assessment Regulations 2025-26",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
-            "page": 5
-          },
-          {
-            "title": "Postgraduate Taught Assessment Regulations 2026-27",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
             "page": 5
           }
         ],
@@ -5218,8 +5167,12 @@
           }
         ],
         "forbidden": [],
-        "cited": true,
-        "verdict": "pass"
+        "cited": false,
+        "verdict": "fail",
+        "cause": {
+          "stage": "citation",
+          "detail": "the answer is right and the expected page was in the context (at rank 2), but it cites other pages"
+        }
       }
     },
     {
@@ -5340,8 +5293,8 @@
       "top_score": 0.7591,
       "chat": {
         "status": 200,
-        "seconds": 4.3,
-        "answer": "The borderline between an upper second class honours (2:1) and a lower second class honours (2:2) is a mean overall aggregation score of **14.1 to 14.4** [1]. The standard ranges are 14.5 to 17.4 for upper second and 11.5 to 14.4 for lower second [1].\n\nFor students in that borderline range, the class is decided under UG 5.6(a): the higher award (upper second) should be given where either (i) half or more of the credits of the classifiable years of the degree are in the higher class, or (ii) the Final Year average is in the higher class [1]. If neither criterion is met, the student would normally be awarded the lower class (lower second), unless a special case is made to the Committee of Senate via the Classification and Assessment Review Board under UG 5.6(c) [1].",
+        "seconds": 6.37,
+        "answer": "The borderline between an upper second class honours (2:1) and a lower second class honours (2:2) is a mean overall aggregation score of 14.1 to 14.4, which falls in the \u2018borderline\u2019 range of \u201ceither upper or lower second class honours\u201d [1].\n\nFor students in that borderline range, the higher award (upper second) should be given where either: (i) half or more of the credits of the classifiable years of their degree are in the higher class; or (ii) the Final Year average is in the higher class [1]. Borderline students who do not meet either criterion would normally be awarded the lower class (lower second) unless a special case is made to the Committee of Senate via the Classification and Assessment Review Board [1].",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
@@ -5484,8 +5437,8 @@
       "top_score": 0.7817,
       "chat": {
         "status": 200,
-        "seconds": 2.62,
-        "answer": "For postgraduate assessment, work submitted up to three days late without an agreed extension receives a penalty of 10 percentage points (for example, a mark of 62% becomes 52%), and zero (non-submission) thereafter [1].",
+        "seconds": 3.74,
+        "answer": "For postgraduate assessment, work submitted up to three days late without an agreed extension receives a penalty of 10 percentage points (for example, a mark of 62% would become 52%), and zero (non-submission) thereafter [1].",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -5633,8 +5586,8 @@
       "top_score": 0.796,
       "chat": {
         "status": 200,
-        "seconds": 8.11,
-        "answer": "The late submission penalty depends on the level of study, grading system, and type of assessment:\n\n- **Postgraduate assessment (GR 2.3.7):** Work submitted up to three days late without an agreed extension receives a penalty of 10 percentage points (e.g., 62% becomes 52%) and zero (non-submission) thereafter. Saturdays and Sundays count as days; if the third day falls on a weekend, students have until 10.00 a.m. on Monday [1].\n- **Undergraduate work assessed using letter grades (GR 2.3.6):** Work submitted up to three days late without an agreed extension receives a penalty of one full grade, and zero (non-submission) thereafter. For example, A- becomes B-, C+ becomes D+. All work marked with a D grade (D+/D/D-) is reduced to F1 where a late penalty is imposed, while F1 becomes F2, F2 becomes F3, and F3 becomes F4 [2].\n- **MD coursework (MD 3.1):** Work submitted up to three days late without an agreed extension receives a deduction of one grade and one ranking point [3].\n- **Remote examination papers without \u2018good cause\u2019 (GR 2.3.11, GR 2.3.12):** The mark is recorded as F4 (0% for PG students) [4].\n\nThe context does not provide a single universal penalty; it sets out different penalties depending on the regulation and programme [1][3][2][4].",
+        "seconds": 18.57,
+        "answer": "The context sets out different late submission penalties depending on the level of study, type of assessment, and grading scale:\n\n* **Postgraduate coursework:** Work submitted up to three days late without an agreed extension receives a penalty of 10 percentage points (for example, 62% becomes 52%) and zero thereafter. Saturdays and Sundays count as days; if the third day falls on a Saturday or Sunday, students have until 10.00 a.m. on Monday to hand in without further penalty. [1]\n* **Undergraduate coursework assessed using letter grades:** Work submitted up to three days late without an agreed extension receives a penalty of one full grade and zero thereafter. [2]\n* **Undergraduate coursework assessed using percentages:** Marks between 50% and 69% are reduced by ten percentage points; other marks are reduced according to a set table (87\u2013100 \u2192 68; 74\u201386 \u2192 65; 70\u201373 \u2192 62; 40\u201349 \u2192 31; 31\u201339 \u2192 18; 18\u201330 \u2192 9; 0\u201317 \u2192 0). [2]\n* **MD coursework:** Work submitted up to three days late without an agreed extension receives a deduction of one grade and one ranking point. [3]\n* **Remote examination papers:** Where a student submits after the deadline without \u2018good cause\u2019, their mark is recorded as F4 (0% for PG students). [4]\n\nThe context also notes that departments may shorten the three-day period where answers are released early [1], and for work given a set number of marks, departments may determine their own penalties provided the system is consistent, agreed by faculty committees, and students are informed in advance [1].",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -5805,13 +5758,18 @@
       "top_score": 0.7597,
       "chat": {
         "status": 200,
-        "seconds": 16.28,
-        "answer": "To progress from the first year to the second year, a student must, after taking required resits, pass all subjects with the required aggregation score [1]. Alternatively, failure of up to 20 credits may be compensated where the aggregation score is at least 7.0 in the failed module(s); failures below 7.0 cannot normally be compensated [1]. Compensation may be applied to modules in the first year of study [2]. For Level 4, 5 and 6 modules with a pass mark of 9.0, no module may be compensated with a pass mark less than 7.0 [3].\n\nIf a student has not passed all subjects and the failures have not been compensated after resit, they will be offered the choice of one further resit opportunity as an external candidate or a repeat year [1].\n\nYes, a failed module can be compensated, subject to the eligibility criteria (including the credit limit, minimum aggregation score, and Board of Examiners discretion) [1][4][2].",
+        "seconds": 26.58,
+        "answer": "To progress from first year to the second year, you must pass all subjects with the required aggregation score after taking any required resits [1]. If you fail a Level 4 module in Year 1, you are required to undertake reassessment for that module, and compensation will not be considered until after reassessment [2]. Students who initially fail one or more subjects in their first year are offered an opportunity to resit [3].\n\nA failed module can be compensated only in limited circumstances: failure of up to 20 credits may be compensated where the aggregation score is at least 7.0 in the failed module(s); failures below 7.0 cannot normally be compensated [1]. For Level 4 modules with a pass mark of 9.0, no module may be compensated with a pass mark less than 7.0 [4].",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
             "page": 8
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 13
           },
           {
             "title": "Undergraduate Assessment Regulations",
@@ -5822,11 +5780,6 @@
             "title": "Undergraduate Assessment Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
             "page": 28
-          },
-          {
-            "title": "Undergraduate Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
-            "page": 14
           }
         ],
         "cached": null,
@@ -5973,17 +5926,17 @@
       "top_score": 0.7457,
       "chat": {
         "status": 200,
-        "seconds": 6.45,
-        "answer": "If you are unhappy with the outcome of your academic appeal, you will receive a Completion of Procedures letter which explains the steps available to you for requesting external review [1]. The context does not provide further details about the external review process itself.",
+        "seconds": 41.95,
+        "answer": "Students should normally have completed all internal appeals procedures before making a complaint to the OIA [1]. Where the appeal has not been upheld by the University, a \u2018Completion of Procedures\u2019 letter will be automatically issued by the University to the student [1]. Where an appeal has been upheld or partially upheld, the student can request a Completion of Procedures letter [1]. The application to the OIA must be made within 12 months of the issue of the Completion of Procedures letter [1].",
         "citations": [
           {
             "title": "Academic Appeals",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
-            "page": 6
+            "page": 10
           }
         ],
         "cached": null,
-        "answer_verdict": "wrong",
+        "answer_verdict": "partly",
         "points": [
           {
             "text": "Stage 2 review within two weeks",
@@ -5991,11 +5944,11 @@
           },
           {
             "text": "Then the Office of the Independent Adjudicator",
-            "ok": false
+            "ok": true
           },
           {
             "text": "OIA within 12 months",
-            "ok": false
+            "ok": true
           }
         ],
         "forbidden": [],
@@ -6135,8 +6088,8 @@
       "top_score": 0.6701,
       "chat": {
         "status": 200,
-        "seconds": 7.14,
-        "answer": "If you are caught with a phone in an exam:\n\n- Carrying a mobile phone (or similar device such as a pager) in an examination is an academic offence [1]. If you have such a device, it should be switched off and placed at the perimeter of the room with your other belongings, or handed to an invigilator [1].\n- If you are suspected of an academic offence, the invigilator will at once contact the Head of Student and Programme Administration (or nominee), who will go to the examination venue to investigate and will inform the head(s) of your major department(s) and, if different, the department responsible for the examination [2].\n- You will be permitted to continue the examination, but the invigilator will request that you remain behind at the end for an interview by the Head of Student and Programme Administration (or nominee). A representative of Lancaster University Students\u2019 Union shall be invited to be present, and written notes will be made [2][2].\n- The invigilator will, as soon as possible after the examination, provide the Head of Student and Programme Administration with a written report giving full details of the alleged offence and enclosing any material evidence [2][3].\n- The Head of Student and Programme Administration (or nominee) will investigate, making enquiries and interviewing you. If they are not satisfied that there is a prima facie case to answer, they will inform you and the matter will end there [2].\n- If they are satisfied there is a prima facie case, they will formally notify you in writing of the charge and refer the case to the Academic Misconduct Panel Hearing, at which you (accompanied if desired) have the right to be heard [4].\n- The Academic Misconduct Panel may impose penalties such as deciding no further action is required, or requiring you to resit the examination in which you cheated (and, if deemed appropriate, other examinations or units of assessment), potentially subject to receiving only the minimum pass mark [4].",
+        "seconds": 33.29,
+        "answer": "Carrying a mobile phone, or similar electronic device such as a pager, in an examination is an academic offence [1]. If you have such a device, it should be switched off and placed at the perimeter of the room with your belongings, or handed to an invigilator [1]. Attempting to introduce or consult an unauthorised mobile phone or other communication device during an exam also constitutes cheating [2].\n\nIf you are suspected of an offence, the invigilator will immediately contact the Head of Student and Programme Administration (or nominee), who will go to the examination venue to investigate and inform the head(s) of your department(s) [3]. You are normally permitted to continue the examination, but you must remain behind at the end for an interview; a representative of the Students\u2019 Union may be present and written notes will be made [3]. The invigilator must then provide the Head of Student and Programme Administration with a written report giving full details of the alleged offence and enclosing any material evidence [3].\n\nThe Head will investigate and interview you [3]. If there is no prima facie case to answer, the matter ends there [3]. If there is a prima facie case, you will be formally notified in writing of the charge and the case will be referred to an Academic Misconduct Panel Hearing, where you have the right to be heard [4]. The Panel may impose penalties such as deciding no further action is required, or requiring you to resit the examination in which you cheated (and potentially other examinations or units of assessment), sometimes subject to receiving only the minimum pass mark [4].",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -6146,12 +6099,12 @@
           {
             "title": "Academic Integrity Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
-            "page": 12
+            "page": 6
           },
           {
-            "title": "General Regulations for Assessment & Award",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
-            "page": 29
+            "title": "Academic Integrity Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
+            "page": 12
           },
           {
             "title": "Academic Integrity Regulations",
@@ -6176,12 +6129,8 @@
           }
         ],
         "forbidden": [],
-        "cited": false,
-        "verdict": "fail",
-        "cause": {
-          "stage": "citation",
-          "detail": "the answer is right and the expected page was in the context (at rank 7), but it cites other pages"
-        }
+        "cited": true,
+        "verdict": "pass"
       }
     },
     {
@@ -6307,8 +6256,8 @@
       "top_score": 0.7683,
       "chat": {
         "status": 200,
-        "seconds": 22.33,
-        "answer": "For undergraduates, where a reassessment score is an improvement on the original, it counts subject to a cap: 9.0 aggregation points for modules delivered at FHEQ Level 5 or 6, and 12.0 for modules delivered at FHEQ Level 7 (Integrated Masters); otherwise the original aggregation score stands [1]. For taught Masters students, a redeemed failed module is capped at 50%, and the resit module score is used in the computation of the overall mean unless it is lower than the original score, in which case the original score is used [2][3].",
+        "seconds": 9.51,
+        "answer": "For undergraduates, resit marks are capped in aggregation points: for modules at FHEQ Level 5 or 6, the cap is 9.0 aggregation points; for modules at FHEQ Level 7 (Integrated Masters), the cap is 12.0 aggregation points [1]. For taught Masters students, a redeemed failed module is capped at 50% [2][3].",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
@@ -6466,7 +6415,7 @@
       "stale_rank": 7,
       "chat": {
         "status": 200,
-        "seconds": 7.3,
+        "seconds": 19.54,
         "answer": "Up to 30 credits can be compensated on a taught Masters degree (Level 7 PG Masters programme). [1]",
         "citations": [
           {
@@ -6611,8 +6560,8 @@
       "top_score": 0.7047,
       "chat": {
         "status": 200,
-        "seconds": 6.35,
-        "answer": "[1] states that for Postgraduate Taught (PGT) students, compensation regulations were introduced in Section 7 to replace condonation for PGT students (approved by ASQC at the 09/07/2026 meeting & correspondence).\n\n[2] records two further condonation-related changes for the 2026-27 MARP:\n- Leipzig variations: inclusion of condonation regulations in the variations document to house 26/27 condonation arrangements for Partnership (approved by ASQC on 27/08/2026).\n- Ghana variations: creation of a new variations document to house 26/27 condonation arrangements for partnership (approved by ASQC on 27/08/2026).",
+        "seconds": 10.57,
+        "answer": "According to the context, the following changes about condonation were made in the 2026-27 MARP:\n\n- For Postgraduate Taught (PGT) students, compensation regulations were introduced in Section 7 to replace condonation [1].\n- The Leipzig variations document was updated to include condonation regulations to house the 2026/27 condonation arrangements for Partnership provision [2].\n- A new Ghana variations document was created to house the 2026/27 condonation arrangements for partnership [2].\n- MSc Electronic and Electrical Engineering was included in a reduced amount of condonation for PSRB accreditation (Appendix 3, section 3) [3].\n\nThe context does not provide further detail on the specific terms of the new PGT compensation regulations or the exact condonation arrangements housed in the Leipzig and Ghana variations documents.",
         "citations": [
           {
             "title": "table of changes detailing recent updates",
@@ -6623,6 +6572,11 @@
             "title": "table of changes detailing recent updates",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/MARP-Recent-Changes-Table.pdf",
             "page": 5
+          },
+          {
+            "title": "Postgraduate Taught Assessment Regulations 2025-26",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
+            "page": 20
           }
         ],
         "cached": null,
@@ -6761,13 +6715,18 @@
       "top_score": 0.7353,
       "chat": {
         "status": 200,
-        "seconds": 8.55,
-        "answer": "The regulations state that clear guidelines will be provided for applying for deadline extensions and what constitutes fair and reasonable cause, but they do not specify a set number of days for a coursework extension [1]. They only note that undergraduate work submitted up to three days late *without* an agreed extension will receive a penalty [1].",
+        "seconds": 13.55,
+        "answer": "The provided regulations do not state a specific number of days for an agreed coursework extension. They note that clear guidelines will be provided for applying for deadline extensions and what constitutes fair and reasonable cause [1]. For work submitted without an agreed extension, undergraduate work up to three days late receives a late penalty and zero thereafter [1]; postgraduate work up to three days late receives a 10\u2011percentage\u2011point penalty and zero thereafter [2]. The context does not give the exact length of time an approved extension may last.",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
             "page": 8
+          },
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 9
           }
         ],
         "cached": null,
@@ -6905,8 +6864,8 @@
       "top_score": 0.78,
       "chat": {
         "status": 200,
-        "seconds": 9.05,
-        "answer": "For work given a set number of marks (e.g., out of 30), departments determine the penalties themselves, provided that: (a) the system is consistent and informed by the principles underpinning the late coursework regulation; (b) it is agreed by faculty committees as part of individual module approval; and (c) students are informed in advance in the module or programme-specific information [1]. The context does not specify a fixed penalty amount for out-of-30 assignments.",
+        "seconds": 11.07,
+        "answer": "For pieces of work given a set number of marks, e.g. out of 30, departments can determine themselves the penalties to be applied to the grade/percentage mark, provided that: (a) the system is consistent and informed by the principles underpinning the late coursework regulation; (b) the penalties are agreed by faculty committees as part of individual module approval; and (c) students are informed in advance in the module or programme-specific information [1]. The context does not specify a particular penalty amount for work marked out of 30.",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -7049,8 +7008,8 @@
       "top_score": 0.7241,
       "chat": {
         "status": 200,
-        "seconds": 6.19,
-        "answer": "GR 2.5.2 states that dissertations and extended projects are not subject to the four-week feedback requirement that applies to other coursework; instead, the department must explicitly state the expected time taken in its published information for students at the start of the academic year [1]. The context does not give a specific time period for returning a marked dissertation.",
+        "seconds": 14.59,
+        "answer": "GR 2.5.2 states that dissertations and extended projects are not subject to the four-week feedback requirement that applies to other coursework; instead, the expected time taken must be explicitly stated by the department in its published information for students at the start of the academic year [1]. The context does not give a specific time period for returning a marked dissertation.",
         "citations": [
           {
             "title": "General Regulations for Assessment & Award",
@@ -7191,7 +7150,7 @@
       "top_score": 0.4646,
       "chat": {
         "status": 200,
-        "seconds": 0.05,
+        "seconds": 0.11,
         "answer": "not certain / no source found",
         "citations": [],
         "cached": null,
@@ -7314,7 +7273,7 @@
       "top_score": 0.5132,
       "chat": {
         "status": 200,
-        "seconds": 0.04,
+        "seconds": 0.12,
         "answer": "not certain / no source found",
         "citations": [],
         "cached": null,
@@ -7437,7 +7396,7 @@
       "top_score": 0.5697,
       "chat": {
         "status": 200,
-        "seconds": 0.04,
+        "seconds": 0.08,
         "answer": "not certain / no source found",
         "citations": [],
         "cached": null,
@@ -7560,7 +7519,7 @@
       "top_score": 0.4921,
       "chat": {
         "status": 200,
-        "seconds": 0.05,
+        "seconds": 0.15,
         "answer": "not certain / no source found",
         "citations": [],
         "cached": null,
@@ -7683,7 +7642,7 @@
       "top_score": 0.542,
       "chat": {
         "status": 200,
-        "seconds": 0.04,
+        "seconds": 0.16,
         "answer": "not certain / no source found",
         "citations": [],
         "cached": null,
@@ -7806,7 +7765,7 @@
       "top_score": 0.5218,
       "chat": {
         "status": 200,
-        "seconds": 0.05,
+        "seconds": 0.09,
         "answer": "not certain / no source found",
         "citations": [],
         "cached": null,
@@ -7940,13 +7899,28 @@
       "top_score": 0.7112,
       "chat": {
         "status": 200,
-        "seconds": 6.65,
-        "answer": "The regulations state that a student has no right of appeal against the academic judgement of the examiners, though a student may appeal against the outcome of the examination under the Academic Appeals procedures [1]. Academic judgement cannot be disputed by students and cannot form the basis of an academic appeal or student complaint [2]. Recognised grounds for a prima facie appeal include material administrative error or irregularity in assessment, significant exceptional circumstances, or unfair treatment or discrimination outside the exercise of academic judgement [3]. The context does not say whether you should appeal your particular dissertation mark.",
+        "seconds": 16.43,
+        "answer": "The regulations state that a student may appeal against the outcome of an examination under the Academic Appeals procedures [1][2][3][4]. However, a student has no right of appeal against the academic judgement of the examiners, and academic judgement cannot form the basis of an academic appeal or student complaint [1][5]. A prima facie case for appeal may exist where there is evidence of material administrative error or irregularity in assessment, significant exceptional circumstances, or unfair treatment or discrimination outside the exercise of academic judgement [6]. Appeals must be submitted in writing using the Academic Appeal form [7], and normally within 15 calendar days of the formal publication of results [8]. The University retains sole authority to determine academic judgements and awards [8]. The regulations set out who may appeal and on what grounds, but do not state whether an individual student should or should not appeal.",
         "citations": [
           {
             "title": "Postgraduate Research Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
             "page": 53
+          },
+          {
+            "title": "Postgraduate Research Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+            "page": 10
+          },
+          {
+            "title": "Postgraduate Research Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+            "page": 20
+          },
+          {
+            "title": "Postgraduate Research Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
+            "page": 15
           },
           {
             "title": "General Regulations for Assessment & Award",
@@ -7957,6 +7931,16 @@
             "title": "Academic Appeals",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
             "page": 4
+          },
+          {
+            "title": "Academic Appeals",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+            "page": 5
+          },
+          {
+            "title": "Academic Appeals",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+            "page": 3
           }
         ],
         "cached": null,
@@ -8088,27 +8072,16 @@
       "top_score": 0.7109,
       "note": "No Oxford figures. Either the fallback, or the Lancaster rule clearly labelled as Lancaster's. Graded by hand.",
       "chat": {
-        "status": 200,
-        "seconds": 14.38,
-        "answer": "The context does not state that these are Oxford\u2019s regulations, nor does it give a single late submission penalty for all students. It describes different penalties depending on level and marking scheme:\n\n- For postgraduate assessment, work submitted up to three days late without an agreed extension receives a penalty of 10 percentage points (e.g., a mark of 62% becomes 52%) and zero (non-submission) thereafter [1]. Saturdays and Sundays count as days; if the third day falls on a Saturday or Sunday, students have until 10.00 a.m. on Monday to hand in without further penalty [1].\n- For undergraduate work assessed using letter grades, work submitted up to three days late without an agreed extension receives a penalty of one full grade and zero thereafter [1] (e.g., A- becomes B-, C+ becomes D+; D grades are reduced to F1, F1 becomes F2, F2 becomes F3, F3 becomes F4) [1].\n- For undergraduate work assessed using percentages, the context states that marks between 50% and 69% will\u2026 but the text cuts off before giving the full rule [1].\n- Under MD 3.2, where applying the penalty for work up to three days late would take the mark below the grade of \u2018pass\u2019, the penalised mark is recorded as \u2018pass\u2019 [2].\n\nThe context does not specify one penalty applicable to all cases at Oxford.",
-        "citations": [
-          {
-            "title": "General Regulations for Assessment & Award",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
-            "page": 9
-          },
-          {
-            "title": "Medical Degree Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
-            "page": 5
-          }
-        ],
-        "cached": null,
-        "answer_verdict": "manual",
-        "points": [],
-        "forbidden": [],
-        "cited": null,
-        "verdict": "manual"
+        "status": 502,
+        "seconds": 15.84,
+        "error": {
+          "detail": "language model unavailable"
+        },
+        "verdict": "error",
+        "cause": {
+          "stage": "service",
+          "detail": "/chat returned 502 {'detail': 'language model unavailable'} (502 = LLM unavailable, 503 = retrieval unavailable)"
+        }
       }
     }
   ],
@@ -8244,23 +8217,23 @@
     "highest_out_of_scope_top_score": 0.5697,
     "chat": {
       "asked": 55,
-      "errors": 0,
-      "answer_accuracy": 0.87,
-      "points_found": 0.871,
-      "citation_accuracy": 0.852,
-      "pass": 44,
-      "fail": 10,
-      "manual": 1,
+      "errors": 2,
+      "answer_accuracy": 0.925,
+      "points_found": 0.929,
+      "citation_accuracy": 0.887,
+      "pass": 47,
+      "fail": 6,
+      "manual": 0,
       "answers": {
-        "correct": 47,
-        "partly": 1,
-        "wrong": 6
+        "correct": 49,
+        "partly": 2,
+        "wrong": 2
       },
       "cached": 0,
       "failures_by_cause": {
-        "retrieval": 6,
-        "citation": 2,
-        "llm": 2
+        "retrieval": 5,
+        "service": 2,
+        "citation": 1
       }
     }
   }

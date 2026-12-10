@@ -11,7 +11,7 @@ Files:
 
 - `questions.json`: the question set. Do not edit it between a "before" and an "after" run; `compare` warns if the questions or answer patterns changed.
 - `run_eval.py`: runs the set, re-grades saved runs and compares runs. Python 3.10+, standard library only.
-- `results/`: one JSON file per run, plus a Markdown review sheet for runs that asked chat.
+- `results/`: one JSON file per run, plus a Markdown review sheet for runs that asked chat, filed by question set and code version (see Result files).
 
 ## Workflow
 
@@ -54,12 +54,12 @@ Each question is sent to retrieval `GET /search` with `k=20`. A result matches w
 | Measure | Meaning |
 |---------|---------|
 | rank | Position of the expected source in the 20 results, or `miss`. For `multi` questions every listed source is needed, so rank is the worst of them. |
-| hit@1, hit@3, hit@8 | Share of questions whose rank is at most 1, 3 or 8. **hit@8 is the one that matters for answers**: chat sends only the top 8 chunks to the LLM. |
+| hit@1, hit@3, hit@8, hit@12 | Share of questions whose rank is at most 1, 3, 8 or 12. **hit@`TOP_K` is the one that matters for answers**: chat sends only the top `TOP_K` chunks to the LLM (12 by default, 8 before `TOP_K` became a setting). Every run keeps hit@8, so runs made with different `TOP_K` values can still be compared. |
 | MRR | Mean of 1/rank (0 for a miss). Moves even when a source goes from rank 6 to 2, so small improvements show. |
 | stale ranked above current | `version` questions where the 2025-26 page outranked the 2026-27 one. |
 | threshold sweep | For each threshold: how many in-scope questions have a top score high enough to reach the LLM, and how many out-of-scope questions fall back. Use it to choose `SCORE_THRESHOLD`: the right value lets all in-scope questions through and stops all out-of-scope ones. |
 
-The first baseline (`results/baseline-retrieval.json`, commit `f9c5ded`): hit@1 0.396, hit@3 0.583, hit@8 0.729, MRR 0.522. At `SCORE_THRESHOLD` 0.6, P1 ("I was sick on the day of my exam, what should I do?") scores 0.595 and falls back even though rank 1 is the right page.
+The first baseline (`results/devset/develop/retrieval.json`, commit `f9c5ded`): hit@1 0.396, hit@3 0.583, hit@8 0.729, MRR 0.522. At `SCORE_THRESHOLD` 0.6, P1 ("I was sick on the day of my exam, what should I do?") scores 0.595 and falls back even though rank 1 is the right page.
 
 ## Question categories
 
@@ -81,7 +81,7 @@ Each expected source has an `evidence` phrase copied from the chunk text. All 55
 PR #88 was designed and tuned on `questions.json`: the neighbour merge and `SCORE_THRESHOLD` 0.58 were picked from its results. Its scores on those 55 questions are therefore optimistic, so `questions.json` is now the dev set. `questions-holdout.json` checks whether a change also helps on questions nobody tuned on:
 
 ```bash
-python eval/run_eval.py run --label holdout-baseline --questions eval/questions-holdout.json --threshold 0.58
+python eval/run_eval.py run --label holdout-baseline --questions eval/questions-holdout.json
 ```
 
 `--questions` works with `run` and `regrade`. The file is saved in the result, so `regrade` and `compare` use the right one.
@@ -127,14 +127,14 @@ Every failed answer gets a **likely cause**, worked out from the retrieval rank,
 
 | Cause | When | Where to fix |
 |-------|------|--------------|
-| retrieval | Expected page ranked below 8 (or not in the top 20), so the LLM never saw it | chunking, embedding, search |
+| retrieval | Expected page ranked below `TOP_K` (or not in the top 20), so the LLM never saw it | chunking, embedding, search, `TOP_K` |
 | threshold | Top score under `SCORE_THRESHOLD`, so the LLM was never asked; or an off-topic question scored above it and got an answer | `SCORE_THRESHOLD` (use the sweep) |
-| llm | Expected page was in the top 8 but the answer is the fallback, misses points or says something forbidden | prompt, model |
-| citation | Answer is right and the page was in the top 8, but it cites other pages | prompt, citation parsing |
+| llm | Expected page was in the top `TOP_K` but the answer is the fallback, misses points or says something forbidden | prompt, model |
+| citation | Answer is right and the page was in the top `TOP_K`, but it cites other pages | prompt, citation parsing |
 | cache | Served from cache after a re-index (`--expect-uncached`) | cache invalidation |
 | service | `/chat` returned an error (502 LLM, 503 retrieval) | the failing service |
 
-The rank comes from the eval's own `/search` call. It is the same search chat makes (same question, same index), so it shows what chat sent to the LLM. `--threshold` must match chat's `SCORE_THRESHOLD`, or the threshold causes will be wrong.
+The rank comes from the eval's own `/search` call. It is the same search chat makes (same question, same index), so it shows what chat sent to the LLM. The run must grade with chat's `SCORE_THRESHOLD` and `TOP_K`, or the causes will be wrong. It reads both from the repo's `.env`, the file chat gets them from, and falls back to chat's defaults (0.58 and 12) when they are not set there. It prints the values it uses and where each came from, and saves them in the result. Pass `--threshold` or `--top-k` only when the stack runs with other values, for example a second stack started from another folder. After editing `.env`, run `docker compose up -d` so chat is recreated with the new values. The runner reads only these two keys from `.env`. A result without `top_k` is treated as `TOP_K` 8, chat's fixed value before it became a setting; `regrade --top-k` overrides the saved value.
 
 The patterns cannot judge everything. Every chat run also writes a review sheet (`results/<run>.md`) with the expected points ticked or not, the answer, its citations and a "Your verdict" line. Read every answer that is not `correct`. If a correct answer was marked wrong because it was worded differently, widen the pattern in `questions.json` and re-grade the saved run, with no new LLM calls:
 
@@ -144,7 +144,7 @@ python eval/run_eval.py regrade eval/results/<run>.json
 
 Change patterns only between experiments, not between the "before" and "after" runs of one change, and re-grade both runs so they use the same patterns.
 
-First answer baseline (`results/baseline-core-chat.json`, 16 core questions): answer accuracy 0.75 (12 correct, 1 partly, 3 wrong), key points found 0.76, citation accuracy 0.75. The four failures:
+First answer baseline (`results/devset/develop/core-chat.json`, 16 core questions): answer accuracy 0.75 (12 correct, 1 partly, 3 wrong), key points found 0.76, citation accuracy 0.75. The four failures:
 
 | ID | Question | What went wrong |
 |----|----------|-----------------|
@@ -159,45 +159,75 @@ The run labels them retrieval (P5, V1, A1) and threshold (P1): none is an LLM pr
 
 ## Result files
 
-A new run is saved as `results/<date>-<time>-<label>.json`, plus a `.md` review sheet when it asked chat. When a run is worth keeping, rename both files to the names below.
+Results are filed by question set, then by the code the stack ran:
 
-The naming:
+```
+results/
+  devset/                questions.json
+    develop/             develop before PR #88
+      retrieval.json
+      retrieval-recheck.json
+      core-chat.json/.md
+      full-chat.json/.md
+    pr88/                PR #88 (0ab2ab2)
+      retrieval.json
+      retrieval-recheck.json
+      full-chat.json/.md
+    pr96/                PR #96 (TOP_K 12, built on #88)
+      full-chat.json/.md
+  holdout/               questions-holdout.json
+    develop/
+      retrieval.json
+      chat-a.json/.md
+      chat-b.json/.md
+    pr88/
+      retrieval.json
+      chat-a.json/.md
+      chat-b.json/.md
+      fallback.json/.md
+```
 
-- `baseline-*`: develop, before PR #88.
-- `pr88-*`: the PR #88 branch (`0ab2ab2`).
-- `holdout-*`: the held-out set (`questions-holdout.json`). Without that prefix, the run used `questions.json`.
-- `-retrieval`: retrieval only, no LLM calls.
-- `-core-chat`, `-full-chat`, `-chat-a`, `-chat-b`: answer runs. `-chat-a` is H1–H18 and `-chat-b` is H19–H37; the held-out answer test was split in two to fit the daily quota.
-- `-fallback`: the HO questions asked through chat.
-- `-recheck`: the same run repeated on a fresh index, to show the numbers reproduce.
+The same file name in two version folders is a before-and-after pair, so compare those two.
+
+| Name | Run |
+|------|-----|
+| `retrieval` | Retrieval only, no LLM calls. |
+| `retrieval-recheck` | The same run repeated on a fresh index on 2026-12-10, to show the numbers reproduce. They came out identical. |
+| `core-chat` | Answers to the 16 core questions. |
+| `full-chat` | Answers to every question. |
+| `chat-a`, `chat-b` | Answers to H1–H18 and H19–H37. The held-out answer test was split in two to fit the daily quota. |
+| `fallback` | HO1–HO16 asked through chat. |
+
+A new run is saved as `results/<date>-<time>-<label>.json`, plus a `.md` review sheet when it asked chat. Move a run worth keeping into its folder under one of the names above, and add a version folder for new code, for example `devset/prompt-v2/`. Keep a run's `.json` and `.md` together. The `label` field inside a file still holds the name it was run under.
+
+Every run here was made before `TOP_K` became a setting, with chat sending 8 chunks to the LLM. The exception is `devset/pr96`, which used 12. The value was added to each result's `config.top_k` afterwards, without re-grading, so the review sheets do not show it.
 
 The `git` field in a result is the commit the runner ran from, not the code of the stack it asked. The pr88 runs were made from a worktree of the PR branch, so their `git` field shows the eval branch.
 
-| File | What it is | Key numbers |
-|------|------------|-------------|
-| `baseline-retrieval.json` | `questions.json`, develop, retrieval | hit@8 0.729, MRR 0.522 |
-| `baseline-retrieval-recheck.json` | the same on a fresh index, 2026-12-10 | identical |
-| `pr88-retrieval.json` | `questions.json`, #88, retrieval | hit@8 0.875, MRR 0.556 |
-| `pr88-retrieval-recheck.json` | the same on a fresh index, 2026-12-10 | identical |
-| `baseline-core-chat.json` / `.md` | 16 core questions, develop, answers | accuracy 0.75 |
-| `baseline-full-chat.json` / `.md` | all questions, develop, answers | accuracy 0.741, citation 0.685 |
-| `pr88-full-chat.json` / `.md` | all questions, #88, answers | accuracy 0.870, citation 0.852 |
-| `holdout-baseline-retrieval.json` | held-out, develop, retrieval | hit@1 0.568, hit@8 0.946, MRR 0.692 |
-| `holdout-pr88-retrieval.json` | held-out, #88, retrieval | hit@1 0.649, hit@8 0.919, MRR 0.748 |
-| `holdout-baseline-chat-a` / `-b` | H1–H37, develop, answers | 35/37 correct, 34/37 cite the expected page |
-| `holdout-pr88-chat-a` / `-b` | H1–H37, #88, answers | 36/37 correct, 34/37 cite the expected page |
-| `holdout-pr88-fallback.json` / `.md` | HO1–HO16 through chat on #88 | 16/16 fall back |
+| File | Key numbers |
+|------|-------------|
+| `devset/develop/retrieval.json` | hit@8 0.729, MRR 0.522 |
+| `devset/pr88/retrieval.json` | hit@8 0.875, MRR 0.556 |
+| `devset/develop/core-chat.json` | accuracy 0.75 |
+| `devset/develop/full-chat.json` | accuracy 0.741, citation 0.685 |
+| `devset/pr88/full-chat.json` | accuracy 0.870, citation 0.852 |
+| `devset/pr96/full-chat.json` | accuracy 0.925, citation 0.887, 2 LLM errors (502) |
+| `holdout/develop/retrieval.json` | hit@1 0.568, hit@8 0.946, MRR 0.692 |
+| `holdout/pr88/retrieval.json` | hit@1 0.649, hit@8 0.919, MRR 0.748 |
+| `holdout/develop/chat-a` + `chat-b` | 35/37 correct, 34/37 cite the expected page |
+| `holdout/pr88/chat-a` + `chat-b` | 36/37 correct, 34/37 cite the expected page |
+| `holdout/pr88/fallback.json` | 16/16 fall back |
 
 ### Reading and comparing them
 
 Compare a before and an after run with the same questions:
 
 ```bash
-python eval/run_eval.py compare eval/results/baseline-retrieval.json eval/results/pr88-retrieval.json
-python eval/run_eval.py compare eval/results/holdout-baseline-chat-a.json eval/results/holdout-pr88-chat-a.json
+python eval/run_eval.py compare eval/results/devset/develop/retrieval.json eval/results/devset/pr88/retrieval.json
+python eval/run_eval.py compare eval/results/holdout/develop/chat-a.json eval/results/holdout/pr88/chat-a.json
 ```
 
-`compare` prints the metrics side by side, the threshold line for each run, and two lists: questions that got `better` and questions that got `worse`. Rank lines (`rank 9 -> 5`) are retrieval and answer lines (`answer wrong -> correct`) are grading. Count those lists for the sign test; the headline numbers alone hide noise. For the held-out answer test, compare `-chat-a` and `-chat-b` separately and add the counts.
+`compare` prints the metrics side by side, the threshold line for each run, and two lists: questions that got `better` and questions that got `worse`. Rank lines (`rank 9 -> 5`) are retrieval and answer lines (`answer wrong -> correct`) are grading. Count those lists for the sign test; the headline numbers alone hide noise. For the held-out answer test, compare `chat-a` and `chat-b` separately and add the counts.
 
 To see why a single answer passed or failed, open the review sheet (`.md`) next to the run. It shows the expected points, the answer, its citations and the likely cause. If you change a pattern in a question file, re-grade **both** runs of the comparison with `regrade` before comparing again.
 

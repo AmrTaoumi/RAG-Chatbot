@@ -164,7 +164,7 @@ Purpose: Record which chunks were returned for a query, for later analysis.
   "correlationId": "b2a1c3d4-8e5f-4a6b-9c7d-0e1f2a3b4c5d",
   "payload": {
     "query": "what is the late submission penalty?",
-    "k": 8,
+    "k": 12,
     "results": [
       {
         "chunk_id": "9e107d9d372bb6826bd81d3542a419d6-p3-c0",

@@ -167,7 +167,7 @@ Response `200 OK`:
 }
 ```
 
-Chat calls `GET /search` with `k=8` and the request's correlation ID in `X-Correlation-ID`. Citation markers `[n]` in `answer` are renumbered to match the order of `citations`.
+Chat calls `GET /search` with `k=TOP_K` (default 12) and the request's correlation ID in `X-Correlation-ID`. Citation markers `[n]` in `answer` are renumbered to match the order of `citations`.
 
 Fallback (no source found):
 ```json
@@ -178,7 +178,7 @@ Fallback (no source found):
 }
 ```
 
-Chat returns the fallback without calling the LLM when retrieval returns no results or the top result's `score` is below `SCORE_THRESHOLD` (default `0.6`). It also returns the fallback when the LLM answer cites no valid source.
+Chat returns the fallback without calling the LLM when retrieval returns no results or the top result's `score` is below `SCORE_THRESHOLD` (default `0.58`). It also returns the fallback when the LLM answer cites no valid source.
 
 Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too.
 
@@ -333,7 +333,8 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `OPENROUTER_API_KEY` | chat       | Secret, `.env` only                                |
 | `OPENROUTER_MODEL`   | chat       | Model slug, default `nvidia/nemotron-3.5-super-vl:free` |
 | `OPENROUTER_URL`     | chat       | Chat completions URL, default `https://openrouter.ai/api/v1/chat/completions`. The integration tests point it at a stub LLM |
-| `SCORE_THRESHOLD`    | chat       | Minimum top retrieval score before the LLM is called, default `0.6` |
+| `SCORE_THRESHOLD`    | chat       | Minimum top retrieval score before the LLM is called, default `0.58` |
+| `TOP_K`              | chat       | Chunks chat asks retrieval for and sends to the LLM, 1–20, default `12` |
 | `RETRIEVAL_URL`      | chat       | Set by compose to `http://retrieval:8000`          |
 | `MARP_URL`           | ingestion  | MARP index page to scrape. The integration tests point it at a stub MARP site |
 | `USER_AGENT`         | ingestion  | Sent on every request to the MARP site and checked against `robots.txt` |

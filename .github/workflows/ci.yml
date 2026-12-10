@@ -1,11 +1,10 @@
 name: CI
 on:
-  pull_request:
-    branches: [develop, main]
+  # every push to any branch, once; a PR shows the checks of its branch's push
   push:
     branches: ["**"]
 
-# a new push cancels the older run on the same branch or PR
+# a new push cancels the older run on the same branch
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true

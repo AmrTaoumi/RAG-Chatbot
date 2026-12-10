@@ -122,3 +122,18 @@ def test_index_serves_the_demo_page():
 def test_static_css_and_js_are_served():
     assert client.get("/static/style.css").status_code == 200
     assert client.get("/static/app.js").status_code == 200
+
+
+def test_top_k_defaults_to_12():
+    assert main.read_top_k(None) == 12
+    assert main.read_top_k("") == 12
+
+
+def test_top_k_is_read_from_the_setting():
+    assert main.read_top_k("8") == 8
+
+
+@pytest.mark.parametrize("value", ["0", "21"])
+def test_top_k_outside_what_retrieval_accepts_is_refused(value):
+    with pytest.raises(RuntimeError, match="between 1 and 20"):
+        main.read_top_k(value)

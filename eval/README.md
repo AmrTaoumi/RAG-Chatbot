@@ -119,6 +119,7 @@ Each question in `questions.json` has `points`: the facts a correct answer must 
 | answer accuracy | Share of answers that state every point and nothing forbidden. A fallback where an answer was expected counts as wrong. |
 | key points found | Share of all points found. Moves when an answer gets more complete without becoming fully correct. |
 | citation accuracy | Share of answers that cite an expected page (every page for `multi`). |
+| answers citing 2 pages | Share of answers, other than the fallback, that cite at least 2 different pages. The MVP asks for at least 2 citations. Chat lists each page once, so two chunks from one page count as one citation. The answers below 2 are listed by id. |
 | pass | Correct answer **and** expected page cited. |
 
 ### Why an answer failed
@@ -175,6 +176,8 @@ results/
       full-chat.json/.md
     pr96/                PR #96 (TOP_K 12, built on #88)
       full-chat.json/.md
+    prompt-two-sources/  develop after #96, with the prompt asking for two sources (8ad51a7)
+      full-chat.json/.md
   holdout/               questions-holdout.json
     develop/
       retrieval.json
@@ -184,6 +187,9 @@ results/
       retrieval.json
       chat-a.json/.md
       chat-b.json/.md
+      fallback.json/.md
+    prompt-two-sources/  as devset/prompt-two-sources
+      chat-a.json/.md
       fallback.json/.md
 ```
 
@@ -200,7 +206,7 @@ The same file name in two version folders is a before-and-after pair, so compare
 
 A new run is saved as `results/<date>-<time>-<label>.json`, plus a `.md` review sheet when it asked chat. Move a run worth keeping into its folder under one of the names above, and add a version folder for new code, for example `devset/prompt-v2/`. Keep a run's `.json` and `.md` together. The `label` field inside a file still holds the name it was run under.
 
-Every run here was made before `TOP_K` became a setting, with chat sending 8 chunks to the LLM. The exception is `devset/pr96`, which used 12. The value was added to each result's `config.top_k` afterwards, without re-grading, so the review sheets do not show it.
+Runs made before `TOP_K` became a setting used 8 chunks, except `devset/pr96`, which used 12. Their value was added to `config.top_k` afterwards. The `prompt-two-sources` runs used 12 and recorded it themselves. They ran with chat's `MAX_TOKENS` at 4000, before it was raised to 8000.
 
 The `git` field in a result is the commit the runner ran from, not the code of the stack it asked. The pr88 runs were made from a worktree of the PR branch, so their `git` field shows the eval branch.
 
@@ -208,15 +214,18 @@ The `git` field in a result is the commit the runner ran from, not the code of t
 |------|-------------|
 | `devset/develop/retrieval.json` | hit@8 0.729, MRR 0.522 |
 | `devset/pr88/retrieval.json` | hit@8 0.875, MRR 0.556 |
-| `devset/develop/core-chat.json` | accuracy 0.75 |
-| `devset/develop/full-chat.json` | accuracy 0.741, citation 0.685 |
-| `devset/pr88/full-chat.json` | accuracy 0.870, citation 0.852 |
-| `devset/pr96/full-chat.json` | accuracy 0.925, citation 0.887, 2 LLM errors (502) |
+| `devset/develop/core-chat.json` | accuracy 0.75, 2 pages 0.5 |
+| `devset/develop/full-chat.json` | accuracy 0.741, citation 0.685, 2 pages 0.478 |
+| `devset/pr88/full-chat.json` | accuracy 0.870, citation 0.852, 2 pages 0.551 |
+| `devset/pr96/full-chat.json` | accuracy 0.925, citation 0.887, 2 pages 0.468, 2 LLM errors (502) |
+| `devset/prompt-two-sources/full-chat.json` | accuracy 0.882, citation 0.902, 2 pages 0.867, 3 LLM errors (502) |
 | `holdout/develop/retrieval.json` | hit@1 0.568, hit@8 0.946, MRR 0.692 |
 | `holdout/pr88/retrieval.json` | hit@1 0.649, hit@8 0.919, MRR 0.748 |
 | `holdout/develop/chat-a` + `chat-b` | 35/37 correct, 34/37 cite the expected page |
 | `holdout/pr88/chat-a` + `chat-b` | 36/37 correct, 34/37 cite the expected page |
 | `holdout/pr88/fallback.json` | 16/16 fall back |
+| `holdout/prompt-two-sources/chat-a.json` | 16/17 correct and 1 LLM error, citation 0.882, 2 pages 0.765 (`holdout/pr88/chat-a`: 0.444) |
+| `holdout/prompt-two-sources/fallback.json` | 15/16 fall back |
 
 ### Reading and comparing them
 
@@ -225,7 +234,10 @@ Compare a before and an after run with the same questions:
 ```bash
 python eval/run_eval.py compare eval/results/devset/develop/retrieval.json eval/results/devset/pr88/retrieval.json
 python eval/run_eval.py compare eval/results/holdout/develop/chat-a.json eval/results/holdout/pr88/chat-a.json
+python eval/run_eval.py compare eval/results/devset/pr96/full-chat.json eval/results/devset/prompt-two-sources/full-chat.json
 ```
+
+`holdout/prompt-two-sources/chat-a` compares with `holdout/pr88/chat-a`, but `TOP_K` also changed between them (8 to 12), so that comparison mixes two changes.
 
 `compare` prints the metrics side by side, the threshold line for each run, and two lists: questions that got `better` and questions that got `worse`. Rank lines (`rank 9 -> 5`) are retrieval and answer lines (`answer wrong -> correct`) are grading. Count those lists for the sign test; the headline numbers alone hide noise. For the held-out answer test, compare `chat-a` and `chat-b` separately and add the counts.
 
@@ -240,6 +252,19 @@ Measured against the pass and fail rules above, which were written before the ru
 - **`SCORE_THRESHOLD` 0.58 (test B): fails as a filter.** 14 of 16 HO questions score 0.58 or more (highest 0.677). But all 16 came back as `not certain / no source found` through chat, so the prompt and the no-citation fallback catch what the threshold lets through.
 - **Citations:** 20 (develop) and 21 (#88) of the 37 held-out answers have fewer than 2 citations, below the MVP's "at least 2".
 - **Why the held-out numbers are higher than `questions.json`:** each H question asks for one fact on one page, while `questions.json` holds the hard cases (multi-page, tables, versions, partial, advice). The held-out set shows how typical lookups go. `questions.json` is the stress test and the demo catalogue.
+
+### What the prompt change found (2026-12-10)
+
+Commit `8ad51a7` labels each chunk in the prompt with its document and page, and asks the LLM for at least two sources from different pages and for the most recent year when two versions disagree. The before runs are `pr96` (catalogue) and `pr88` (held-out). The pass rules were set before the runs:
+
+- **At least 2 cited pages: much higher, not every answer.** 0.468 to 0.867 on the catalogue, 0.444 to 0.765 on H1–H18. Most answers still citing one page state a single fact from one page.
+- **Citation accuracy of at least 0.90: met, by one question.** 0.887 to 0.902 on the catalogue, 0.833 to 0.882 on H1–H18.
+- **At most 2 fewer correct answers: just over.** 49 to 45 correct on the catalogue. P6 now says MARP does not say, M2 leaves out the 9.0 rule, N2 no longer says MARP gives no exact penalty, and one more question errored. One run moves by ±1–2, so repeat the run before reading much into it. No answer got worse on H1–H18.
+- **Fallback: 15 of 16.** HO7 (booking counselling) answered that MARP lists counselling among the central services but gives no booking details, instead of the exact fallback. Nothing was made up.
+- **No padding: mostly met.** In a sample of 10 answers, 9 second citations add a real fact. F15 and M5 also cite the 2025-26 copy of the same page, and N2 cites the page a section begins on.
+- **Errors:** every LLM error was `finish_reason: length`, the model spending all 4000 `MAX_TOKENS` on thinking. After raising it to 8000, the four questions that had errored (F12, F17, T2, H1) all answered, using 3,369–6,184 tokens and taking 35–85 seconds.
+
+V2's answer pattern was widened on 2026-12-10 to also accept "condonation … replaced by compensation". All catalogue answer runs were re-graded with it; no earlier number changed.
 
 ## Cache check (Tier 2)
 

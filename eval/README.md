@@ -81,18 +81,19 @@ Each expected source has an `evidence` phrase copied from the chunk text. All 55
 PR #88 was designed and tuned on `questions.json`: the neighbour merge and `SCORE_THRESHOLD` 0.58 were picked from its results. Its scores on those 55 questions are therefore optimistic, so `questions.json` is now the dev set. `questions-holdout.json` checks whether a change also helps on questions nobody tuned on:
 
 ```bash
-python eval/run_eval.py run --label holdout-before --questions eval/questions-holdout.json --threshold 0.58
+python eval/run_eval.py run --label holdout-baseline --questions eval/questions-holdout.json --threshold 0.58
 ```
 
 `--questions` works with `run` and `regrade`. The file is saved in the result, so `regrade` and `compare` use the right one.
 
-- `H1`–`H37` are in-scope questions, one per page, on MARP pages that `questions.json` does not use. Nobody chose the pages: they were taken in a fixed random order (`md5` of title and page; the 2025-26 PGT regulations and the table of changes left out), skipping only cover pages and one garbled formula page. Odd ids use the regulations' wording, even ids everyday wording. Each question lists every page that answers it, and every `evidence` phrase was checked against the `chunks` table on 2026-12-10. They were written from the chunk text only, without running search. They have no answer patterns yet, so they measure retrieval only.
+- `H1`–`H37` are in-scope questions, one per page, on MARP pages that `questions.json` does not use. Nobody chose the pages: they were taken in a fixed random order (`md5` of title and page; the 2025-26 PGT regulations and the table of changes left out), skipping only cover pages and one garbled formula page. Odd ids use the regulations' wording, even ids everyday wording. Each question lists every page that answers it, and every `evidence` phrase was checked against the `chunks` table on 2026-12-10. They were written from the chunk text only, without running search. Their answer patterns (`points`) were added on 2026-12-10, after the first retrieval runs and before any `--chat` run. They do not change the retrieval fingerprint, so those runs stay comparable.
 - `HO1`–`HO16` are near-miss out-of-scope questions. They use regulation words (appeal, late, extension, penalty) but ask about things MARP does not cover. The threshold holds if they all score below `SCORE_THRESHOLD` with a clear margin. A text search of the `chunks` table on 2026-12-10 found none of these topics. HO6 (graduation tickets) and HO7 (counselling) are the closest: MARP mentions ceremonies and counselling, but not tickets or booking.
 - Freeze the file before its first run. Never pick a value or a design from its results: that turns it into a second dev set.
 
 Pass and fail rules, written down before the first run:
 
 - **PR #88 retrieval (test A).** Run the H questions on develop and on #88 (re-index between them), then `compare`. Count the questions whose rank got better and the ones whose rank got worse. #88's gain is real if better beats worse with a two-sided sign test p < 0.05 (for example 9–1, 10–2 or 12–3; 9–2 is not enough) and hit@8 does not drop. If better and worse come out about even, the gain on `questions.json` was overfit. Counting every rank change, not only moves across rank 8, gives the test more power.
+- **PR #88 answers.** Run `--chat` on the H questions on both stacks and `compare`. #88 improves answers if the answers that got better beat the ones that got worse with a two-sided sign test p < 0.05. One run moves ±1–2 answers on noise alone.
 - **`SCORE_THRESHOLD` 0.58 (test B).** It holds if every HO question's top score is below 0.58 with a margin of at least 0.02 (so below 0.56). If any HO question scores 0.58 or more, the threshold is overfit and the fallback depends only on the prompt. A score between 0.56 and 0.58 is too close to call a pass.
 
 Judge a change by which questions flip, not by the headline percentage. With about 50 questions, a real gain needs roughly 6–0 or 8–1 net flips. One `--chat` run moves by ±1–2 questions on its own (P3 flipped in both directions with no change that touches it), so repeat answer runs before believing a small gain.
@@ -155,6 +156,60 @@ First answer baseline (`results/baseline-core-chat.json`, 16 core questions): an
 The run labels them retrieval (P5, V1, A1) and threshold (P1): none is an LLM problem.
 
 **Quota.** The free OpenRouter model allows 20 requests a minute and 50 a day, counting chat's retries. `--core` (16 questions, about 14 LLM calls because out-of-scope questions stop before the LLM) fits several runs a day; the full set (about 49 calls) uses a whole day. `--delay` (default 4 s) spaces the calls. `--ids F1,P2` and `--categories table,paraphrase` pick other subsets.
+
+## Result files
+
+A new run is saved as `results/<date>-<time>-<label>.json`, plus a `.md` review sheet when it asked chat. When a run is worth keeping, rename both files to the names below.
+
+The naming:
+
+- `baseline-*`: develop, before PR #88.
+- `pr88-*`: the PR #88 branch (`0ab2ab2`).
+- `holdout-*`: the held-out set (`questions-holdout.json`). Without that prefix, the run used `questions.json`.
+- `-retrieval`: retrieval only, no LLM calls.
+- `-core-chat`, `-full-chat`, `-chat-a`, `-chat-b`: answer runs. `-chat-a` is H1–H18 and `-chat-b` is H19–H37; the held-out answer test was split in two to fit the daily quota.
+- `-fallback`: the HO questions asked through chat.
+- `-recheck`: the same run repeated on a fresh index, to show the numbers reproduce.
+
+The `git` field in a result is the commit the runner ran from, not the code of the stack it asked. The pr88 runs were made from a worktree of the PR branch, so their `git` field shows the eval branch.
+
+| File | What it is | Key numbers |
+|------|------------|-------------|
+| `baseline-retrieval.json` | `questions.json`, develop, retrieval | hit@8 0.729, MRR 0.522 |
+| `baseline-retrieval-recheck.json` | the same on a fresh index, 2026-12-10 | identical |
+| `pr88-retrieval.json` | `questions.json`, #88, retrieval | hit@8 0.875, MRR 0.556 |
+| `pr88-retrieval-recheck.json` | the same on a fresh index, 2026-12-10 | identical |
+| `baseline-core-chat.json` / `.md` | 16 core questions, develop, answers | accuracy 0.75 |
+| `baseline-full-chat.json` / `.md` | all questions, develop, answers | accuracy 0.741, citation 0.685 |
+| `pr88-full-chat.json` / `.md` | all questions, #88, answers | accuracy 0.870, citation 0.852 |
+| `holdout-baseline-retrieval.json` | held-out, develop, retrieval | hit@1 0.568, hit@8 0.946, MRR 0.692 |
+| `holdout-pr88-retrieval.json` | held-out, #88, retrieval | hit@1 0.649, hit@8 0.919, MRR 0.748 |
+| `holdout-baseline-chat-a` / `-b` | H1–H37, develop, answers | 35/37 correct, 34/37 cite the expected page |
+| `holdout-pr88-chat-a` / `-b` | H1–H37, #88, answers | 36/37 correct, 34/37 cite the expected page |
+| `holdout-pr88-fallback.json` / `.md` | HO1–HO16 through chat on #88 | 16/16 fall back |
+
+### Reading and comparing them
+
+Compare a before and an after run with the same questions:
+
+```bash
+python eval/run_eval.py compare eval/results/baseline-retrieval.json eval/results/pr88-retrieval.json
+python eval/run_eval.py compare eval/results/holdout-baseline-chat-a.json eval/results/holdout-pr88-chat-a.json
+```
+
+`compare` prints the metrics side by side, the threshold line for each run, and two lists: questions that got `better` and questions that got `worse`. Rank lines (`rank 9 -> 5`) are retrieval and answer lines (`answer wrong -> correct`) are grading. Count those lists for the sign test; the headline numbers alone hide noise. For the held-out answer test, compare `-chat-a` and `-chat-b` separately and add the counts.
+
+To see why a single answer passed or failed, open the review sheet (`.md`) next to the run. It shows the expected points, the answer, its citations and the likely cause. If you change a pattern in a question file, re-grade **both** runs of the comparison with `regrade` before comparing again.
+
+### What the held-out tests found (2026-12-10)
+
+Measured against the pass and fail rules above, which were written before the runs:
+
+- **PR #88 retrieval (test A): not confirmed.** 8 questions ranked better and 4 worse (sign test p = 0.39), and hit@8 fell from 0.946 to 0.919. hit@1 and MRR rose. The gain on `questions.json` does not carry over to new questions.
+- **PR #88 answers: no measurable change.** 35 vs 36 of 37 correct. The one flip (H25) is a page that #88 moved from rank 9 to 5. #88 does not make typical questions worse.
+- **`SCORE_THRESHOLD` 0.58 (test B): fails as a filter.** 14 of 16 HO questions score 0.58 or more (highest 0.677). But all 16 came back as `not certain / no source found` through chat, so the prompt and the no-citation fallback catch what the threshold lets through.
+- **Citations:** 20 (develop) and 21 (#88) of the 37 held-out answers have fewer than 2 citations, below the MVP's "at least 2".
+- **Why the held-out numbers are higher than `questions.json`:** each H question asks for one fact on one page, while `questions.json` holds the hard cases (multi-page, tables, versions, partial, advice). The held-out set shows how typical lookups go. `questions.json` is the stress test and the demo catalogue.
 
 ## Cache check (Tier 2)
 

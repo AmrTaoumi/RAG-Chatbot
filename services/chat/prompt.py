@@ -1,5 +1,5 @@
-import re
 import logging
+import re
 
 logger = logging.getLogger(__name__)
 
@@ -18,10 +18,9 @@ SYSTEM_PROMPT = (
 
 def build_messages(question, snippets):
 
-    
     lines = []
 
-    for number, snippet in enumerate(snippets , start=1):
+    for number, snippet in enumerate(snippets, start=1):
         lines.append(f"[{number}] {snippet['text']}")
 
     context = "\n".join(lines)
@@ -39,29 +38,31 @@ CITATION_PATTERN = r"\[(\d+)\]"
 
 def extract_citations(answer, snippets):
     citations = []
-    seen = set()  
+    seen = set()
 
     for number_text in re.findall(CITATION_PATTERN, answer):
-        n = int(number_text)                    
+        n = int(number_text)
 
         if not 1 <= n <= len(snippets):
             logger.warning("Ignored invented citation number=%d snippets=%d", n, len(snippets))
             continue
-        snippet = snippets[n - 1]       
+        snippet = snippets[n - 1]
 
         key = (snippet["title"], snippet["url"], snippet["page"])
 
         if key in seen:
             continue
- 
+
         seen.add(key)
 
-        citations.append({
-            "title": snippet["title"],
-            "url": snippet["url"],
-            "page": snippet["page"],
-        })
-    
+        citations.append(
+            {
+                "title": snippet["title"],
+                "url": snippet["url"],
+                "page": snippet["page"],
+            }
+        )
+
     return citations
 
 
@@ -71,12 +72,11 @@ def renumber_markers(answer, snippets, citations):
         key = (citation["title"], citation["url"], citation["page"])
         position[key] = number
 
-    
     def replace(match):
         n = int(match.group(1))
 
         if not 1 <= n <= len(snippets):
-            return ""                          
+            return ""
 
         snippet = snippets[n - 1]
         key = (snippet["title"], snippet["url"], snippet["page"])
@@ -84,12 +84,13 @@ def renumber_markers(answer, snippets, citations):
 
     return re.sub(CITATION_PATTERN, replace, answer)
 
+
 def build_response(answer, snippets):
     """Turn the raw LLM reply into the /chat response shape from docs/architecture/contracts.md."""
     citations = extract_citations(answer, snippets)
 
     if not citations:
-        return {"answer": FALLBACK_ANSWER, "citations":[]}
+        return {"answer": FALLBACK_ANSWER, "citations": []}
 
     cleaned = renumber_markers(answer, snippets, citations)
     return {"answer": cleaned, "citations": citations}
@@ -97,6 +98,7 @@ def build_response(answer, snippets):
 
 if __name__ == "__main__":
     import sys
+
     from client import ask
     from tests.fake_snippets import FAKE_SNIPPETS
 

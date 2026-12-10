@@ -39,9 +39,7 @@ def test_publish(monkeypatch):
 
     discovery.publish([{"url": "https://x.example/a.pdf", "title": "A"}], "amqp://guest:guest@localhost/")
 
-    channel.exchange_declare.assert_called_once_with(
-        exchange="rag.topic", exchange_type="topic", durable=True
-    )
+    channel.exchange_declare.assert_called_once_with(exchange="rag.topic", exchange_type="topic", durable=True)
     channel.queue_declare.assert_called_once_with(queue="ingestion.fetch", durable=True)
     channel.queue_bind.assert_called_once_with(
         queue="ingestion.fetch", exchange="rag.topic", routing_key="document.discovered"
@@ -89,7 +87,27 @@ def test_publish_reports_each_event_as_it_is_confirmed(monkeypatch):
     assert sent == [docs[0]]
 
 
-connect_kwargs = {}
+def test_ensure_table_adds_the_date_columns_to_an_older_table():
+    conn = MagicMock()
+    discovery.ensure_table(conn)
+    create, alter = [c.args[0] for c in conn.execute.call_args_list]
+    assert "CREATE TABLE IF NOT EXISTS discovered_documents (url TEXT PRIMARY KEY)" in create
+    assert "ADD COLUMN IF NOT EXISTS last_modified TIMESTAMPTZ" in alter
+    assert "ADD COLUMN IF NOT EXISTS fetched_at TIMESTAMPTZ" in alter
+
+
+def test_filter_new_makes_sure_the_table_exists(monkeypatch):
+    conn = MagicMock()
+    conn.execute.return_value.fetchall.return_value = [("https://x.example/a.pdf",)]
+    tables = []
+    monkeypatch.setattr(discovery, "ensure_table", tables.append)
+    docs = [{"url": f"https://x.example/{n}.pdf", "title": n} for n in "ab"]
+
+    assert discovery.filter_new(docs, conn) == [docs[1]]
+    assert tables == [conn]
+
+
+connect_kwargs: dict[str, object] = {}
 
 
 def _setup(monkeypatch, robots=(200, "User-agent: *\nAllow: /"), seen=(), lock=True):
@@ -119,9 +137,7 @@ def _setup(monkeypatch, robots=(200, "User-agent: *\nAllow: /"), seen=(), lock=T
     connect_kwargs.clear()
     monkeypatch.setattr(psycopg, "connect", lambda *a, **kw: connect_kwargs.update(kw) or conn)
     monkeypatch.setattr(discovery, "publish", fake_publish)
-    monkeypatch.setattr(
-        discovery, "filter_new", lambda docs, conn: [d for d in docs if d["url"] not in seen]
-    )
+    monkeypatch.setattr(discovery, "filter_new", lambda docs, conn: [d for d in docs if d["url"] not in seen])
     monkeypatch.setattr(discovery, "mark_discovered", lambda doc, conn: marked.append(doc))
     monkeypatch.setattr(discovery, "last_request", None)
     monkeypatch.setattr(discovery.time, "sleep", lambda s: None)

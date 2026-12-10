@@ -5,19 +5,21 @@ import sys
 import uuid
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
-
 from pathlib import Path
-from fastapi.responses import FileResponse
-from fastapi.staticfiles import StaticFiles
+
 import httpx
 import pika
 import psycopg
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from fastapi import FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
 import store
+from auth import get_user_id
 from client import ask
 from prompt import FALLBACK_ANSWER, build_messages, build_response
 
@@ -37,9 +39,10 @@ ROUTING_KEY = "answer.generated"
 
 STATIC_DIR = Path(__file__).parent / "static"
 
-SCORE_THRESHOLD = float( os.environ.get("SCORE_THRESHOLD") or "0.58" )
+SCORE_THRESHOLD = float(os.environ.get("SCORE_THRESHOLD") or "0.58")
 
 MIN_KEY_BITS = 2048
+
 
 def load_public_key(path: str | None) -> rsa.RSAPublicKey:
     if not path:
@@ -68,12 +71,19 @@ async def lifespan(app):
     yield
 
 
+def get_conn():
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+        yield conn
+
+
 app = FastAPI(lifespan=lifespan)
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
+
 class ChatRequest(BaseModel):
-    question: str = Field(min_length=1)   # empty question FastAPI returns 422 
+    question: str = Field(min_length=1)  # empty question FastAPI returns 422
+    conversation_id: str | None = None
 
 
 def search(question, correlation_id):
@@ -83,11 +93,11 @@ def search(question, correlation_id):
         headers={"X-Correlation-ID": correlation_id},
         timeout=30,
     )
-    response.raise_for_status()          # turns 4xx/5xx into an httpx.HTTPStatusError
+    response.raise_for_status()  # turns 4xx/5xx into an httpx.HTTPStatusError
     return response.json()["results"]
 
 
-def publish_answer_generated(question, result, correlation_id):
+def publish_answer_generated(question, result, correlation_id, user_id, conversation_id):
     event = {
         "eventType": "AnswerGenerated",
         "eventId": str(uuid.uuid4()),
@@ -97,6 +107,8 @@ def publish_answer_generated(question, result, correlation_id):
             "question": question,
             "answer": result["answer"],
             "citations": result["citations"],
+            "user_id": user_id,
+            "conversation_id": conversation_id,
         },
     }
     # the answer matters more than the event so a broker problem is logged, not raised
@@ -121,15 +133,23 @@ def publish_answer_generated(question, result, correlation_id):
 def health():
     return {"status": "ok"}
 
+
 @app.get("/")
 def index():
     return FileResponse(STATIC_DIR / "index.html")
 
-@app.post("/chat")
-def chat(request: ChatRequest):
-    correlation_id = str(uuid.uuid4())
-    logger.info("chat request correlationId=%s", correlation_id)
 
+@app.post("/chat")
+def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
+    correlation_id = str(uuid.uuid4())
+    logger.info("chat request correlationId=%s user_id=%s", correlation_id, user_id)
+
+    # 1 a follow-up must be in one of the user's own conversations
+    conversation_id = request.conversation_id
+    if conversation_id is not None and not store.conversation_belongs_to(conn, conversation_id, user_id):
+        raise HTTPException(status_code=404, detail="conversation not found")
+
+    # 2 find the sources and ask the LLM (unchanged)
     try:
         snippets = search(request.question, correlation_id)
     except httpx.HTTPError as e:
@@ -140,9 +160,11 @@ def chat(request: ChatRequest):
         top_score = snippets[0]["score"] if snippets else None
         logger.info(
             "skipping LLM correlationId=%s top_score=%s threshold=%s",
-            correlation_id, top_score, SCORE_THRESHOLD,
+            correlation_id,
+            top_score,
+            SCORE_THRESHOLD,
         )
-        result = {"answer": FALLBACK_ANSWER, "citations": []}        
+        result = {"answer": FALLBACK_ANSWER, "citations": []}
     else:
         messages = build_messages(request.question, snippets)
         try:
@@ -152,6 +174,43 @@ def chat(request: ChatRequest):
             raise HTTPException(status_code=502, detail="language model unavailable")
         result = build_response(answer, snippets)
 
-    publish_answer_generated(request.question, result, correlation_id)
-    logger.info("chat answered correlationId=%s citations=%d", correlation_id, len(result["citations"]))
-    return result
+    # 3 save the question and the answer
+    if conversation_id is None:
+        conversation_id = store.create_conversation(conn, user_id, request.question)
+    store.add_message(conn, conversation_id, "user", request.question)
+    store.add_message(conn, conversation_id, "assistant", result["answer"], result["citations"])
+    conn.commit()
+
+    # 4 tell the rest of the system, then answer
+    publish_answer_generated(request.question, result, correlation_id, user_id, conversation_id)
+    logger.info(
+        "chat answered correlationId=%s conversation_id=%s citations=%d",
+        correlation_id,
+        conversation_id,
+        len(result["citations"]),
+    )
+    return {**result, "conversation_id": conversation_id}
+
+
+def not_found():
+    return HTTPException(status_code=404, detail="conversation not found")
+
+
+@app.get("/conversations")
+def list_my_conversations(user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
+    return {"conversations": store.list_conversations(conn, user_id)}
+
+
+@app.get("/conversations/{conversation_id}/messages")
+def get_my_messages(conversation_id: str, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
+    if not store.conversation_belongs_to(conn, conversation_id, user_id):
+        raise not_found()
+    return {"conversation_id": conversation_id, "messages": store.list_messages(conn, conversation_id)}
+
+
+@app.delete("/conversations/{conversation_id}", status_code=204)
+def delete_my_conversation(conversation_id: str, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
+    if not store.delete_conversation(conn, conversation_id, user_id):
+        raise not_found()
+    conn.commit()
+    logger.info("conversation deleted conversation_id=%s user_id=%s", conversation_id, user_id)

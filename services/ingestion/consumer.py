@@ -5,7 +5,9 @@ import time
 
 import httpx
 import pika
+import psycopg
 
+import discovery
 import fetcher
 
 logger = logging.getLogger(__name__)
@@ -28,9 +30,9 @@ def setup(channel):
     channel.basic_qos(prefetch_count=1)
 
 
-def on_message(channel, method, body, client, user_agent):
+def on_message(channel, method, body, client, user_agent, conn):
     try:
-        event = fetcher.handle_discovered(body, client, user_agent)
+        event = fetcher.handle_discovered(body, client, user_agent, conn)
     except fetcher.Unreadable as e:
         logger.error("discarding message: %s", e)
         channel.basic_ack(delivery_tag=method.delivery_tag)
@@ -45,31 +47,35 @@ def on_message(channel, method, body, client, user_agent):
     channel.basic_ack(delivery_tag=method.delivery_tag)
 
 
-def consume(rabbitmq_url, user_agent):
-    connection = pika.BlockingConnection(pika.URLParameters(rabbitmq_url))
-    try:
-        channel = connection.channel()
-        setup(channel)
-        with httpx.Client(headers={"User-Agent": user_agent}, follow_redirects=True, timeout=60) as client:
-            channel.basic_consume(
-                queue=DISCOVERED_QUEUE,
-                on_message_callback=lambda ch, method, properties, body: on_message(
-                    ch, method, body, client, user_agent
-                ),
-            )
-            logger.info("waiting for DocumentDiscovered events on %s", DISCOVERED_QUEUE)
-            channel.start_consuming()
-    finally:
-        if connection.is_open:
-            connection.close()
+def consume(rabbitmq_url, user_agent, database_url):
+    # autocommit so the dates are saved before DocumentFetched goes out
+    with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
+        discovery.ensure_table(conn)
+        connection = pika.BlockingConnection(pika.URLParameters(rabbitmq_url))
+        try:
+            channel = connection.channel()
+            setup(channel)
+            with httpx.Client(headers={"User-Agent": user_agent}, follow_redirects=True, timeout=60) as client:
+                channel.basic_consume(
+                    queue=DISCOVERED_QUEUE,
+                    on_message_callback=lambda ch, method, properties, body: on_message(
+                        ch, method, body, client, user_agent, conn
+                    ),
+                )
+                logger.info("waiting for DocumentDiscovered events on %s", DISCOVERED_QUEUE)
+                channel.start_consuming()
+        finally:
+            if connection.is_open:
+                connection.close()
 
 
 def run():
     rabbitmq_url = os.environ["RABBITMQ_URL"]
     user_agent = os.environ["USER_AGENT"]
+    database_url = os.environ["DATABASE_URL"]
     while True:
         try:
-            consume(rabbitmq_url, user_agent)
+            consume(rabbitmq_url, user_agent, database_url)
         except Exception as e:
             logger.error("fetcher stopped, retrying in %ds: %r", RETRY_DELAY, e)
             time.sleep(RETRY_DELAY)

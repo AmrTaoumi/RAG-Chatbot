@@ -32,6 +32,7 @@ def write(tmp_path):
         path = tmp_path / "key.pem"
         path.write_bytes(data)
         return str(path)
+
     return _write
 
 

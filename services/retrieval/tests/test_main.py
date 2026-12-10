@@ -38,8 +38,15 @@ def test_search_returns_contract_shape(monkeypatch, published):
     assert r.json() == {
         "query": "late",
         "results": [
-            {"chunk_id": "d-p3-c0", "doc_id": "d", "title": "Title", "url": "http://u",
-             "page": 3, "text": "text", "score": 0.9123}
+            {
+                "chunk_id": "d-p3-c0",
+                "doc_id": "d",
+                "title": "Title",
+                "url": "http://u",
+                "page": 3,
+                "text": "text",
+                "score": 0.9123,
+            }
         ],
     }
 
@@ -86,8 +93,7 @@ def test_event_envelope(monkeypatch):
     conn = MagicMock()
     conn.channel.return_value = channel
     monkeypatch.setattr(main.pika, "BlockingConnection", lambda *a, **kw: conn)
-    results = [{"chunk_id": "c", "doc_id": "d", "title": "T", "url": "u", "page": 1,
-                "text": "secret", "score": 0.5}]
+    results = [{"chunk_id": "c", "doc_id": "d", "title": "T", "url": "u", "page": 1, "text": "secret", "score": 0.5}]
 
     main.publish_retrieval_completed("q", 5, results, "cid")
 

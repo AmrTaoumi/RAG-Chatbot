@@ -19,7 +19,7 @@ class FakeModel:
         return V()
 
 
-fake.SentenceTransformer = FakeModel
+setattr(fake, "SentenceTransformer", FakeModel)
 sys.modules["sentence_transformers"] = fake
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ.setdefault("DATABASE_URL", "postgresql://x:x@localhost:5432/x")

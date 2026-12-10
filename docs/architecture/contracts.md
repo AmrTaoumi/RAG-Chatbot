@@ -8,6 +8,10 @@ Update 2: Auth register, login and `GET /auth/me`, and the access token format (
 
 Update 3: Auth refresh and logout, refresh token rotation and the reuse rule (T1-4). 1st of December, 2026.
 
+Update 4: Auth publishes `UserLoggedIn` and `UserLoggedOut` (T1-8). 3rd of December, 2026.
+
+Update 5: Ingestion stores each PDF's `Last-Modified` date and fetch time in `discovered_documents`; Compose health checks use `/health`. 6th of December, 2026.
+
 See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events/event-catalogue.md` for the events and `docs/services/` for one description per service.
 
 ---
@@ -26,7 +30,7 @@ See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events
 | rabbitmq   | 5672  | AMQP broker                                           |
 | rabbitmq   | 15672 | Management UI                                         |
 
-All backend services expose `GET /health → {"status": "ok"}`.
+All backend services expose `GET /health → {"status": "ok"}`. Compose uses it as each app container's health check, and chat waits for retrieval to be healthy before it starts.
 
 ---
 
@@ -128,15 +132,24 @@ Errors:
 ### Chat (`localhost:8004`)
 
 **GET /**  
-Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` on the same origin, so no CORS is needed.
+Serves the web UI (static HTML and JS bundled with the chat service). The page calls `POST /chat` and the `/conversations` endpoints on the same origin, so no CORS is needed. It logs in through auth (`localhost:8006`) with `credentials: "include"`, so the refresh cookie is sent, and keeps the access token in memory only (not `localStorage` or `sessionStorage`). It sends the token to chat as `Authorization: Bearer`, calls `/auth/refresh` on page load, and after a `401` refreshes once and retries before it shows the login form.
 
 Response `200 OK`: `text/html`
 
 **POST /chat**
 
-Request:
+Header: `Authorization: Bearer <access_token>` (from `POST /auth/login`)
+
+Chat checks the token with auth's public key before it calls retrieval or the LLM. It follows the access token rules in the Auth section, and also rejects a token whose `kid` header is missing or differs from the `kid` of its own public key. The user ID comes only from the token's `sub` claim, never from the request body.
+
+Request, new conversation:
 ```json
 {"question": "what is the late submission penalty?"}
+```
+
+Request, follow-up in an existing conversation:
+```json
+{"question": "is there an extension?", "conversation_id": "c456"}
 ```
 
 Response `200 OK`:
@@ -149,7 +162,8 @@ Response `200 OK`:
       "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
       "page": 3
     }
-  ]
+  ],
+  "conversation_id": "c456"
 }
 ```
 
@@ -159,16 +173,58 @@ Fallback (no source found):
 ```json
 {
   "answer": "not certain / no source found",
-  "citations": []
+  "citations": [],
+  "conversation_id": "c456"
 }
 ```
 
 Chat returns the fallback without calling the LLM when retrieval returns no results or the top result's `score` is below `SCORE_THRESHOLD` (default `0.6`). It also returns the fallback when the LLM answer cites no valid source.
 
+Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too.
+
 Errors:
+- `401` with `{"detail": "not authenticated"}` and the `WWW-Authenticate: Bearer` header — no `Authorization` header, or a scheme other than `Bearer`.
+- `401` with `{"detail": "invalid or expired token"}` and the `WWW-Authenticate: Bearer` header — the token fails the checks above.
+- `404` with `{"detail": "conversation not found"}` — `conversation_id` does not exist or belongs to another user. Nothing is saved and the LLM is not called.
 - `422` — `question` missing or empty.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.
+
+**GET /conversations**
+
+Needs `Authorization: Bearer <access token>`. Returns the user's own conversations, newest first.
+
+Response `200 OK`:
+```json
+{
+  "conversations": [
+    {"id": "c456", "title": "what is the late submission penalty?", "created_at": "2026-12-03T10:00:00Z"}
+  ]
+}
+```
+
+**GET /conversations/{id}/messages**
+
+Needs `Authorization: Bearer <access token>`. Returns the messages of one of the user's conversations, oldest first.
+
+Response `200 OK`:
+```json
+{
+  "conversation_id": "c456",
+  "messages": [
+    {"role": "user", "content": "what is the late submission penalty?", "citations": [], "created_at": "2026-12-03T10:00:00Z"},
+    {"role": "assistant", "content": "A 5-mark deduction per day up to a maximum of 5 days...", "citations": [{"title": "Academic Integrity Regulations", "url": "https://www.lancaster.ac.uk/.../Academic-Integrity-Regs.pdf", "page": 3}], "created_at": "2026-12-03T10:00:01Z"}
+  ]
+}
+```
+
+**DELETE /conversations/{id}**
+
+Needs `Authorization: Bearer <access token>`. Deletes one of the user's conversations and all its messages. Response `204 No Content`.
+
+Errors for all three:
+- `401` — no token, or the token is invalid or expired.
+- `404` with `{"detail": "conversation not found"}` — the conversation does not exist or belongs to another user (GET messages and DELETE).
 
 ---
 
@@ -207,6 +263,8 @@ Response `200 OK`:
 
 Also sets the refresh token cookie: `refresh_token=<random opaque token>; HttpOnly; SameSite=Strict; Path=/auth; Max-Age=604800` (7 days). No `Secure` flag while the app runs on plain `http://localhost`. Only the SHA-256 hash of the refresh token is stored in `refresh_tokens`. The UI must call login with `credentials: "include"`, otherwise the browser drops the cookie.
 
+After saving the refresh token, auth publishes `UserLoggedIn` (see `docs/events/event-catalogue.md`). A failed login publishes nothing. If RabbitMQ is down, the login still succeeds.
+
 Errors:
 - `401` with `{"detail": "invalid email or password"}` — wrong password, unknown email or an email that is not valid. All three get the same message, and an unknown email is still checked against a dummy hash, so the response takes the same time.
 - `422` — a field missing, email over 254 or password over 128 characters.
@@ -229,6 +287,8 @@ Reuse: if a revoked refresh token (rotated or logged out) is sent again, auth al
 No body. Revokes the refresh token in the cookie and clears the cookie (`refresh_token=""; Max-Age=0; Path=/auth`).
 
 Response `204 No Content`, also when the cookie is missing, unknown or already revoked. The access token stays valid until it expires (at most 15 minutes), so the UI must drop it from memory.
+
+When the logout revokes a token, auth publishes `UserLoggedOut`. A logout that revokes nothing publishes nothing.
 
 **GET /auth/me**
 
@@ -272,9 +332,10 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 |----------------------|------------|----------------------------------------------------|
 | `OPENROUTER_API_KEY` | chat       | Secret, `.env` only                                |
 | `OPENROUTER_MODEL`   | chat       | Model slug, default `nvidia/nemotron-3.5-super-vl:free` |
+| `OPENROUTER_URL`     | chat       | Chat completions URL, default `https://openrouter.ai/api/v1/chat/completions`. The integration tests point it at a stub LLM |
 | `SCORE_THRESHOLD`    | chat       | Minimum top retrieval score before the LLM is called, default `0.6` |
 | `RETRIEVAL_URL`      | chat       | Set by compose to `http://retrieval:8000`          |
-| `MARP_URL`           | ingestion  | MARP index page to scrape                          |
+| `MARP_URL`           | ingestion  | MARP index page to scrape. The integration tests point it at a stub MARP site |
 | `USER_AGENT`         | ingestion  | Sent on every request to the MARP site and checked against `robots.txt` |
 | `PDF_DIR`            | ingestion, extraction | Default `/data/pdfs` (the `pdfs` volume) |
 | `CORS_ALLOWED_ORIGINS` | auth     | Comma-separated origins allowed to call auth from the browser, `*` is not allowed. Auth won't start without it |
@@ -282,13 +343,13 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `JWT_PUBLIC_KEY_PATH`  | chat     | Set by compose to `/run/secrets/jwt_public_key`. Chat won't start without a valid RSA key (2048 bits or more) |
 | `JWT_PRIVATE_KEY_FILE`, `JWT_PUBLIC_KEY_FILE` | compose, `scripts/gen-keys.sh` | Key files on the host, default `./keys/jwt_private.pem` and `./keys/jwt_public.pem`. Never committed. The script reads them from the shell, not `.env` |
 | `DATABASE_URL`       | ingestion, extraction, indexing, retrieval, chat, auth | Built by compose from `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` |
-| `RABBITMQ_URL`       | all six services | Built by compose from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`. Auth doesn't publish anything yet |
+| `RABBITMQ_URL`       | all six services | Built by compose from `RABBITMQ_DEFAULT_USER`, `RABBITMQ_DEFAULT_PASS`. Auth only publishes (`UserLoggedIn`, `UserLoggedOut`) and consumes nothing |
 
 ---
 
 ## Database Schema
 
-Each table has one owning service. Other services must not write to it. `chunks` is created by `db/init/001_chunks.sql`, which also enables the pgvector extension. The other tables are created by their owner with `CREATE TABLE IF NOT EXISTS`: `documents` by extraction when its consumer starts (or on the first `GET /documents`), `discovered_documents` by ingestion on the first `POST /discover`, `users` and `refresh_tokens` by auth on startup, `conversations` and `messages` by chat on startup.
+Each table has one owning service. Other services must not write to it. `chunks` is created by `db/init/001_chunks.sql`, which also enables the pgvector extension. The other tables are created by their owner with `CREATE TABLE IF NOT EXISTS`: `documents` by extraction when its consumer starts (or on the first `GET /documents`), `discovered_documents` by ingestion when its fetcher starts (or on the first `POST /discover`), `users` and `refresh_tokens` by auth on startup, `conversations` and `messages` by chat on startup.
 
 ### `chunks` (owner: indexing; created by `db/init/001_chunks.sql`)
 
@@ -309,9 +370,13 @@ Retrieval reads this table, read-only.
 
 ### `discovered_documents` (owner: ingestion)
 
-| Column | Type      | Notes                                   |
-|--------|-----------|-----------------------------------------|
-| `url`  | `TEXT` PK | One row per PDF URL, written once the `DocumentDiscovered` event is confirmed |
+| Column          | Type          | Notes                                   |
+|-----------------|---------------|-----------------------------------------|
+| `url`           | `TEXT` PK     | One row per PDF URL. Discovery writes it once the `DocumentDiscovered` event is confirmed, but the fetcher can create it first when it saves the dates. Both use `ON CONFLICT`, so whichever comes second does not fail |
+| `last_modified` | `TIMESTAMPTZ` | The PDF's `Last-Modified` response header, saved when the fetcher downloads it. Null if the site sends none or it can't be parsed |
+| `fetched_at`    | `TIMESTAMPTZ` | When the fetcher downloaded the PDF. Null until then |
+
+The fetcher saves both dates before it writes the PDF file. A PDF already on the `pdfs` volume is not downloaded again, so it gets no dates; PDFs fetched before these columns existed stay null until they are fetched again. Ingestion adds the columns with `ADD COLUMN IF NOT EXISTS`, so an older table is upgraded in place.
 
 ### `documents` (owner: extraction)
 

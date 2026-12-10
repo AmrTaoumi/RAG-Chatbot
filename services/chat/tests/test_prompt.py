@@ -17,6 +17,7 @@ FALLBACK_RESPONSE = {"answer": FALLBACK_ANSWER, "citations": []}
 
 # --- build_messages ------------------------------------------------------
 
+
 def test_build_messages_returns_system_then_user():
     messages = build_messages("What happens if I miss an exam?", FAKE_SNIPPETS)
 
@@ -40,6 +41,7 @@ def test_system_prompt_restricts_citations_and_has_fallback():
 
 
 # --- extract_citations ---------------------------------------------------
+
 
 def test_extract_citations_maps_number_to_right_metadata():
     assert extract_citations("Report it in time [3].", FAKE_SNIPPETS) == [GENERAL_PAGE_5]
@@ -65,6 +67,7 @@ def test_extract_citations_logs_invented_numbers(caplog):
 
 # --- build_response ------------------------------------------------------
 
+
 def test_build_response_removes_invalid_markers_and_keeps_valid():
     response = build_response("Zero marks [1][7].", FAKE_SNIPPETS)
 
@@ -81,6 +84,7 @@ def test_build_response_falls_back_when_answer_has_no_citations():
 
 def test_build_response_falls_back_on_fallback_reply():
     assert build_response(FALLBACK_ANSWER, FAKE_SNIPPETS) == FALLBACK_RESPONSE
+
 
 def test_build_response_renumbers_markers_to_match_sources():
     response = build_response("Report it [3]. Zero marks [1].", FAKE_SNIPPETS)

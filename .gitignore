@@ -7,3 +7,7 @@ __pycache__/
 .vscode/
 keys/
 *.pem
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml

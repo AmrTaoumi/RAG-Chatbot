@@ -1,10 +1,8 @@
-
-'''
+"""
 This script seeds the PostgreSQL database with some document chunks
 It reads chunks from a seed_chunk JSON file, generates an embedding for each chunk,
-and inserts the chunks and their embeddings into the database. existing chunks 
-are not inserted again because of ON CONFLICT DO NOTHING.'''
-
+and inserts the chunks and their embeddings into the database. existing chunks
+are not inserted again because of ON CONFLICT DO NOTHING."""
 
 import json
 import os

@@ -26,7 +26,7 @@ def handle_extracted(body, conn):
 
     chunks = chunk_pages(payload["pages"], payload["doc_id"], payload["title"], payload["url"])
     # embed the title with the text, so a chunk matches questions about its document even when the chunk never names it
-    vectors = embed([f'{chunk["title"]}: {chunk["text"]}' for chunk in chunks])
+    vectors = embed([f"{chunk['title']}: {chunk['text']}" for chunk in chunks])
     for chunk, vector in zip(chunks, vectors):
         # pgvector accepts a vector written as text
         chunk["embedding"] = "[" + ",".join(str(x) for x in vector) + "]"

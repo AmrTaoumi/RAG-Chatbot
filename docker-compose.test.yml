@@ -1,0 +1,49 @@
+# Test stack for the integration tests (tests/integration/) and CI. Use it on top of docker-compose.yml:
+#
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --build --wait
+#
+# - It runs as its own Compose project, so its database and PDFs are separate from the dev stack's.
+#   It uses the same ports, so stop the dev stack first.
+# - Chat talks to a stub LLM instead of OpenRouter, and ingestion reads a stub MARP site instead of
+#   lancaster.ac.uk, so no API key or internet is needed.
+name: rag-chatbot-test
+
+services:
+  stub-llm:
+    image: python:3.12-slim
+    command: ["python", "-u", "/stub/stub_llm.py"]
+    volumes:
+      - ./tests/integration/stub_llm:/stub:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  stub-marp:
+    image: python:3.12-slim
+    command: ["python", "-u", "/stub/stub_marp.py"]
+    volumes:
+      - ./tests/integration/stub_marp:/stub:ro
+      - ./services/extraction/tests/fixtures/sample.pdf:/fixtures/sample.pdf:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ingestion:
+    environment:
+      MARP_URL: http://stub-marp:8000/marp/
+    depends_on:
+      stub-marp:
+        condition: service_healthy
+
+  chat:
+    environment:
+      OPENROUTER_URL: http://stub-llm:8000/api/v1/chat/completions
+      # not a secret: the stub only checks that a key is sent
+      OPENROUTER_API_KEY: stub-key
+    depends_on:
+      stub-llm:
+        condition: service_healthy

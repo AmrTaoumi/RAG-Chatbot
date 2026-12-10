@@ -89,7 +89,7 @@ flowchart LR
 2. **A2** Chat calls retrieval `GET /search` with the question and an `X-Correlation-ID` header.
 3. **A3** Retrieval embeds the question with the same model as indexing and returns the top-k nearest chunks by cosine similarity (chat asks for `k=TOP_K`, default 12), each with title, page and URL.
 4. **A4** Retrieval publishes `RetrievalCompleted`.
-5. **A5** If the best chunk scores below `SCORE_THRESHOLD` (default `0.58`), chat skips the LLM and returns the fallback `not certain / no source found` with no citations. Otherwise it builds a numbered prompt from the question and the chunks and sends it to the OpenRouter LLM. An answer that cites no valid source also becomes the fallback.
+5. **A5** If the best chunk scores below `SCORE_THRESHOLD` (default `0.58`), chat skips the LLM and returns the fallback `not certain / no source found` with no citations. Otherwise it builds a numbered prompt from the question and the chunks, each labelled with its document and page, and sends it to the OpenRouter LLM. The prompt asks for at least two sources from different pages, and for the most recent year when two versions of the regulations disagree. An answer that cites no valid source also becomes the fallback.
 6. **A6** Chat publishes `AnswerGenerated`, then returns the answer and citations (title, page, link) to the browser over the A1 connection.
 
 ### Services

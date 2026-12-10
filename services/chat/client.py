@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 5  # 4 waits of 1+2+4+8 = 15s max, so a user never waits much longer than 15s plus request time
 BASE_DELAY = 1  # seconds; doubles each retry (exponential backoff) to give rate limits time to reset
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}  # temporary errors
-MAX_TOKENS = 4000  # reasoning models used all 400 tokens on thinking and returned no answer. 4000 tokens is the max alloted by OPENROUTER
+MAX_TOKENS = 8000  # thinking used up 4000 on some questions, leaving no answer, so i increased it
 TIMEOUT_SECONDS = 30
 
 

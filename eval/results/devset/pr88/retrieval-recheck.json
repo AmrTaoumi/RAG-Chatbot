@@ -10,6 +10,7 @@
     "search_url": "http://localhost:8003",
     "k": 20,
     "threshold": 0.58,
+    "top_k": 8,
     "chat": false,
     "expect_uncached": false,
     "questions": "eval/questions.json",

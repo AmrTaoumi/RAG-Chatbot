@@ -1,6 +1,6 @@
 {
-  "label": "holdout-before-chat-b",
-  "time": "2026-12-10T05:49:47",
+  "label": "holdout-pr88-chat-b",
+  "time": "2026-12-10T05:54:45",
   "git": "29c595c-dirty",
   "fingerprints": {
     "questions": "526b44570334",
@@ -9,7 +9,8 @@
   "config": {
     "search_url": "http://localhost:8003",
     "k": 20,
-    "threshold": 0.6,
+    "threshold": 0.58,
+    "top_k": 8,
     "chat": true,
     "expect_uncached": false,
     "questions": "eval/questions-holdout.json",
@@ -29,102 +30,102 @@
         {
           "title": "Postgraduate Research Regulations",
           "page": 10,
-          "score": 0.7996
+          "score": 0.7955
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 17,
-          "score": 0.7923
+          "score": 0.7771
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 37,
-          "score": 0.7687
+          "score": 0.7618
         },
         {
           "title": "Postgraduate Research Regulations",
-          "page": 25,
-          "score": 0.7573
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 18,
+          "page": 11,
           "score": 0.7421
         },
         {
           "title": "Postgraduate Research Regulations",
-          "page": 36,
-          "score": 0.7419
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 54,
-          "score": 0.7409
+          "page": 25,
+          "score": 0.738
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 34,
-          "score": 0.7406
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 11,
-          "score": 0.7395
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 18,
-          "score": 0.7347
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 11,
-          "score": 0.7256
+          "score": 0.7372
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 36,
-          "score": 0.7239
+          "score": 0.734
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 15,
+          "score": 0.7263
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 27,
-          "score": 0.7238
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 37,
-          "score": 0.7231
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 15,
-          "score": 0.7224
+          "score": 0.7228
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 50,
-          "score": 0.7204
+          "score": 0.7183
         },
         {
-          "title": "Academic Integrity Regulations",
-          "page": 15,
-          "score": 0.72
+          "title": "Postgraduate Research Regulations",
+          "page": 18,
+          "score": 0.7165
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 38,
-          "score": 0.7189
+          "score": 0.7161
         },
         {
           "title": "Postgraduate Research Regulations",
-          "page": 25,
-          "score": 0.7186
+          "page": 21,
+          "score": 0.7095
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 20,
+          "score": 0.7084
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 19,
-          "score": 0.716
+          "score": 0.7076
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 15,
+          "score": 0.7076
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 9,
+          "score": 0.7063
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 48,
+          "score": 0.7037
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 53,
+          "score": 0.7023
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 13,
+          "score": 0.7008
         }
       ],
       "expected": [
@@ -140,10 +141,10 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.7996,
+      "top_score": 0.7955,
       "chat": {
         "status": 200,
-        "seconds": 5.5,
+        "seconds": 4.6,
         "answer": "The decision to submit a thesis for examination is taken by the student, although the opinion of the supervisor should be considered/taken into account. [1][2]",
         "citations": [
           {
@@ -179,102 +180,102 @@
         {
           "title": "Postgraduate Taught Assessment Regulations 2026-27",
           "page": 11,
-          "score": 0.7518
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 21,
-          "score": 0.7316
+          "score": 0.7576
         },
         {
           "title": "Postgraduate Taught Assessment Regulations 2025-26",
           "page": 11,
-          "score": 0.7259
+          "score": 0.7407
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 21,
+          "score": 0.7381
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 17,
-          "score": 0.6946
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 4,
-          "score": 0.6927
-        },
-        {
-          "title": "Portfolio of Awards",
-          "page": 8,
-          "score": 0.6884
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 12,
-          "score": 0.6871
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 10,
-          "score": 0.6826
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 10,
-          "score": 0.674
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 8,
-          "score": 0.6728
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 15,
-          "score": 0.6709
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 36,
-          "score": 0.6701
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 16,
-          "score": 0.6694
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 5,
-          "score": 0.6605
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 37,
-          "score": 0.6597
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 44,
-          "score": 0.6592
-        },
-        {
-          "title": "Portfolio of Awards",
-          "page": 8,
-          "score": 0.6591
+          "score": 0.7028
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 19,
-          "score": 0.657
+          "score": 0.6794
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 10,
+          "score": 0.6786
         },
         {
           "title": "General Regulations for Assessment & Award",
           "page": 16,
-          "score": 0.6566
+          "score": 0.6769
         },
         {
-          "title": "Study Regulations",
-          "page": 9,
-          "score": 0.656
+          "title": "Postgraduate Research Regulations",
+          "page": 12,
+          "score": 0.6754
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 10,
+          "score": 0.674
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 8,
+          "score": 0.6739
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 4,
+          "score": 0.6729
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 36,
+          "score": 0.668
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 10,
+          "score": 0.6666
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 20,
+          "score": 0.6631
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 6,
+          "score": 0.6611
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 8,
+          "score": 0.6603
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 19,
+          "score": 0.66
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 8,
+          "score": 0.6594
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 34,
+          "score": 0.6584
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.6582
         }
       ],
       "expected": [
@@ -295,12 +296,12 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.7518,
-      "stale_rank": 3,
+      "top_score": 0.7576,
+      "stale_rank": 2,
       "chat": {
         "status": 200,
-        "seconds": 5.47,
-        "answer": "Within forty days of the ratification of degree results, students will receive (or be sent) a transcript of their results [1][2][3][4].",
+        "seconds": 10.34,
+        "answer": "Within forty days of the ratification of degree results [1][2][3][4].",
         "citations": [
           {
             "title": "Postgraduate Taught Assessment Regulations 2026-27",
@@ -308,14 +309,14 @@
             "page": 11
           },
           {
-            "title": "Undergraduate Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
-            "page": 21
-          },
-          {
             "title": "Postgraduate Taught Assessment Regulations 2025-26",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs-previous-year.pdf",
             "page": 11
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 21
           },
           {
             "title": "Medical Degree Assessment Regulations",
@@ -345,102 +346,102 @@
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 19,
-          "score": 0.8111
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 18,
-          "score": 0.7981
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 18,
-          "score": 0.7793
+          "score": 0.8303
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 5,
-          "score": 0.7749
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 5,
-          "score": 0.7722
+          "score": 0.7888
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 18,
-          "score": 0.7666
+          "score": 0.7819
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 18,
-          "score": 0.7476
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 18,
-          "score": 0.7467
+          "score": 0.7761
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 24,
-          "score": 0.7257
+          "score": 0.7453
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 6,
-          "score": 0.674
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 6,
-          "score": 0.6621
+          "score": 0.6921
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 13,
-          "score": 0.6527
+          "score": 0.6603
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 26,
-          "score": 0.6391
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 13,
-          "score": 0.6346
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 8,
-          "score": 0.6336
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 24,
-          "score": 0.6299
+          "score": 0.6484
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 21,
-          "score": 0.6276
+          "score": 0.6332
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 20,
+          "score": 0.6304
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 25,
+          "score": 0.6278
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 8,
+          "score": 0.6199
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 4,
+          "score": 0.6158
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 10,
+          "score": 0.6141
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 9,
+          "score": 0.6138
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 7,
-          "score": 0.6264
+          "score": 0.6138
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.6063
         },
         {
           "title": "Medical Degree Assessment Regulations",
-          "page": 13,
-          "score": 0.6223
+          "page": 7,
+          "score": 0.6057
         },
         {
           "title": "Medical Degree Assessment Regulations",
-          "page": 6,
-          "score": 0.6221
+          "page": 22,
+          "score": 0.6035
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 4,
+          "score": 0.6
         }
       ],
       "expected": [
@@ -455,17 +456,27 @@
           "evidence": "minimum station-pass requirement will normally be ten stations"
         }
       ],
-      "rank": 4,
-      "top_score": 0.8111,
+      "rank": 2,
+      "top_score": 0.8303,
       "chat": {
         "status": 200,
-        "seconds": 11.57,
-        "answer": "For a standard 14-station OSCE, the minimum station-pass requirement is normally ten stations [1][1].",
+        "seconds": 13.83,
+        "answer": "For a standard 14-station OSCE, the minimum station-pass requirement is normally ten stations (71%). [1][2][3]",
         "citations": [
           {
             "title": "Medical Degree Assessment Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
             "page": 5
+          },
+          {
+            "title": "Medical Degree Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
+            "page": 18
+          },
+          {
+            "title": "Medical Degree Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
+            "page": 24
           }
         ],
         "cached": null,
@@ -490,102 +501,102 @@
         {
           "title": "Introduction to MARP",
           "page": 7,
-          "score": 0.7319
+          "score": 0.7165
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 9,
+          "score": 0.7076
         },
         {
           "title": "Introduction to MARP",
           "page": 6,
-          "score": 0.7315
-        },
-        {
-          "title": "Introduction to MARP",
-          "page": 9,
-          "score": 0.7215
-        },
-        {
-          "title": "Introduction to MARP",
-          "page": 7,
-          "score": 0.7143
-        },
-        {
-          "title": "Introduction to MARP",
-          "page": 9,
-          "score": 0.7094
-        },
-        {
-          "title": "Admissions",
-          "page": 4,
-          "score": 0.6943
+          "score": 0.6973
         },
         {
           "title": "Study Regulations",
           "page": 12,
-          "score": 0.6937
+          "score": 0.6968
         },
         {
-          "title": "Postgraduate Research Regulations",
-          "page": 23,
-          "score": 0.69
-        },
-        {
-          "title": "Study Regulations",
-          "page": 9,
-          "score": 0.6898
-        },
-        {
-          "title": "Admissions",
-          "page": 3,
-          "score": 0.6874
-        },
-        {
-          "title": "Admissions",
-          "page": 3,
-          "score": 0.6856
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 18,
-          "score": 0.6845
-        },
-        {
-          "title": "Course Design, Development and Approval",
-          "page": 10,
-          "score": 0.6841
+          "title": "Academic Appeals",
+          "page": 7,
+          "score": 0.6928
         },
         {
           "title": "Study Regulations",
           "page": 13,
-          "score": 0.6823
+          "score": 0.6913
         },
         {
-          "title": "Admissions",
-          "page": 4,
-          "score": 0.6791
+          "title": "Postgraduate Research Regulations",
+          "page": 23,
+          "score": 0.6895
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 9,
+          "score": 0.6886
         },
         {
           "title": "Study Regulations",
-          "page": 18,
-          "score": 0.6791
+          "page": 9,
+          "score": 0.6876
         },
         {
-          "title": "Introduction to MARP",
-          "page": 5,
-          "score": 0.6791
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.6827
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 7,
-          "score": 0.6765
-        },
-        {
-          "title": "Course Design, Development and Approval",
-          "page": 6,
-          "score": 0.6761
+          "score": 0.6812
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 5,
-          "score": 0.6749
+          "score": 0.6811
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.6807
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 10,
+          "score": 0.6804
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 18,
+          "score": 0.6803
+        },
+        {
+          "title": "Study Regulations",
+          "page": 18,
+          "score": 0.6792
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 6,
+          "score": 0.6766
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 9,
+          "score": 0.6765
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 27,
+          "score": 0.6733
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.6698
         }
       ],
       "expected": [
@@ -595,22 +606,17 @@
           "evidence": "The University may change the regulations without any impact on its relationship with the applicant"
         }
       ],
-      "rank": 3,
-      "top_score": 0.7319,
+      "rank": 2,
+      "top_score": 0.7165,
       "chat": {
         "status": 200,
-        "seconds": 11.87,
-        "answer": "Yes. At the pre-offer stage (any time before a formal offer is made), the University may change the regulations without any impact on its relationship with the applicant and without informing applicants, because there is no formal contract at that stage [1]. The University formally enters into a contract with an applicant only when the applicant accepts an offer [2].",
+        "seconds": 4.93,
+        "answer": "Yes. According to the regulations, at the pre-offer stage (any time prior to a formal offer being made), the University may change the regulations without any impact on its relationship with the applicant and without informing applicants at that stage. There is no formal contract with the applicant at this point, and MARP is treated as pre-contract information. However, the University may wish to inform applicants of any substantive changes that could influence their choice of programme or institution. [1]",
         "citations": [
           {
             "title": "Introduction to MARP",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Intro-to-MARP.pdf",
             "page": 9
-          },
-          {
-            "title": "Introduction to MARP",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Intro-to-MARP.pdf",
-            "page": 6
           }
         ],
         "cached": null,
@@ -633,104 +639,104 @@
       "question": "What does the grade code RC mean?",
       "retrieved": [
         {
-          "title": "Postgraduate Taught Assessment Regulations 2025-26",
-          "page": 13,
-          "score": 0.6729
-        },
-        {
           "title": "Postgraduate Taught Assessment Regulations 2026-27",
           "page": 13,
-          "score": 0.6729
+          "score": 0.6707
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 13,
+          "score": 0.6691
         },
         {
           "title": "General Regulations for Assessment & Award",
           "page": 9,
-          "score": 0.6577
-        },
-        {
-          "title": "Postgraduate Taught Assessment Regulations 2025-26",
-          "page": 5,
-          "score": 0.6533
+          "score": 0.6598
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 22,
-          "score": 0.6492
+          "score": 0.659
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 5,
+          "score": 0.6423
         },
         {
           "title": "Postgraduate Taught Assessment Regulations 2026-27",
           "page": 5,
-          "score": 0.6441
+          "score": 0.6421
         },
         {
-          "title": "Portfolio of Awards",
-          "page": 6,
-          "score": 0.6358
+          "title": "Academic Integrity Regulations",
+          "page": 11,
+          "score": 0.6385
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 14,
+          "score": 0.6377
         },
         {
           "title": "Postgraduate Taught Assessment Regulations 2025-26",
-          "page": 7,
-          "score": 0.6306
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 13,
-          "score": 0.63
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 10,
-          "score": 0.6288
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 5,
-          "score": 0.6287
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 46,
-          "score": 0.6279
+          "page": 14,
+          "score": 0.6367
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 28,
-          "score": 0.6267
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 26,
-          "score": 0.6251
-        },
-        {
-          "title": "Recognition of Prior Learning",
-          "page": 6,
-          "score": 0.6244
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 6,
-          "score": 0.6235
-        },
-        {
-          "title": "Recognition of Prior Learning",
-          "page": 6,
-          "score": 0.6229
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 26,
-          "score": 0.6228
+          "score": 0.636
         },
         {
           "title": "Academic Integrity Regulations",
           "page": 6,
-          "score": 0.6226
+          "score": 0.6357
         },
         {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 4,
-          "score": 0.6202
+          "title": "Undergraduate Assessment Regulations",
+          "page": 11,
+          "score": 0.6356
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 26,
+          "score": 0.6354
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 6,
+          "score": 0.6351
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 10,
+          "score": 0.635
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 6,
+          "score": 0.6322
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 25,
+          "score": 0.6289
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 7,
+          "score": 0.6284
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 26,
+          "score": 0.6282
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 13,
+          "score": 0.6268
         }
       ],
       "expected": [
@@ -740,11 +746,11 @@
           "evidence": "RC | Resit Compensated"
         }
       ],
-      "rank": 5,
-      "top_score": 0.6729,
+      "rank": 4,
+      "top_score": 0.6707,
       "chat": {
         "status": 200,
-        "seconds": 20.69,
+        "seconds": 1.99,
         "answer": "RC means Resit Compensated: the resit mark falls within the compensable range and has met the criteria for compensation [1].",
         "citations": [
           {
@@ -775,102 +781,102 @@
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 5,
-          "score": 0.8172
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 5,
-          "score": 0.8071
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 5,
-          "score": 0.8025
+          "score": 0.8013
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 8,
-          "score": 0.7389
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 10,
-          "score": 0.7306
+          "score": 0.7335
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 9,
-          "score": 0.7297
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 9,
-          "score": 0.7265
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 11,
-          "score": 0.7197
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 11,
-          "score": 0.7116
+          "score": 0.7292
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 10,
-          "score": 0.7098
+          "score": 0.7221
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 11,
+          "score": 0.7111
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 11,
+          "score": 0.7056
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 6,
-          "score": 0.7084
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 8,
-          "score": 0.6997
+          "score": 0.7035
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 4,
-          "score": 0.6978
+          "score": 0.6845
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 34,
-          "score": 0.6903
+          "score": 0.6792
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 15,
+          "score": 0.6712
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 7,
+          "score": 0.6681
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 4,
+          "score": 0.6678
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 29,
+          "score": 0.6669
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 4,
-          "score": 0.6875
+          "score": 0.6644
         },
         {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 9,
-          "score": 0.6826
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 15,
-          "score": 0.6779
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 15,
-          "score": 0.6739
+          "title": "Medical Degree Assessment Regulations",
+          "page": 10,
+          "score": 0.6622
         },
         {
           "title": "Postgraduate Taught Assessment Regulations 2025-26",
           "page": 3,
-          "score": 0.6737
+          "score": 0.6619
         },
         {
           "title": "Postgraduate Taught Assessment Regulations 2026-27",
           "page": 3,
-          "score": 0.6737
+          "score": 0.6614
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 6,
+          "score": 0.6613
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 13,
+          "score": 0.6599
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 33,
+          "score": 0.6596
         }
       ],
       "expected": [
@@ -881,11 +887,11 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.8172,
+      "top_score": 0.8013,
       "chat": {
         "status": 200,
-        "seconds": 18.93,
-        "answer": "For students on the previous four-year Integrated Masters with Study Abroad variant who began in 2025/26 or before, you must bring back all 120 credits [1]. For students entering from the 2023-24 academic year onwards (including Integrated Masters with Study Abroad commencing from 2026-27), the number of credits brought back will be either 30, 45, or 60 credits, depending on the programme [1][1]. The exact number for each programme is set out in programme-specific published material [1].",
+        "seconds": 15.75,
+        "answer": "For students on the previous four-year Integrated Masters with Study Abroad variant who began their studies in 2025/26 or before, all 120 credits from the study abroad period must be brought back [1].\n\nFor students entering from the 2023-24 academic year onwards (and for Integrated Masters with Study Abroad programmes commencing from 2026-27 onwards), the number of credits brought back will be either 30, 45, or 60 credits, with the exact number set out in programme-specific published material [1].",
         "citations": [
           {
             "title": "Undergraduate Assessment Regulations",
@@ -915,102 +921,102 @@
         {
           "title": "Study Regulations",
           "page": 16,
-          "score": 0.816
+          "score": 0.8259
         },
         {
           "title": "Study Regulations",
           "page": 14,
-          "score": 0.8112
+          "score": 0.8125
         },
         {
           "title": "Study Regulations",
           "page": 15,
-          "score": 0.7982
+          "score": 0.7984
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 7,
-          "score": 0.7916
+          "score": 0.7879
         },
         {
           "title": "Study Regulations",
-          "page": 14,
-          "score": 0.7897
+          "page": 18,
+          "score": 0.7767
         },
         {
           "title": "Academic Integrity Regulations",
           "page": 8,
-          "score": 0.7794
+          "score": 0.7705
         },
         {
           "title": "Study Regulations",
-          "page": 16,
-          "score": 0.7777
+          "page": 18,
+          "score": 0.7555
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 8,
-          "score": 0.7711
-        },
-        {
-          "title": "Study Regulations",
-          "page": 18,
-          "score": 0.7662
-        },
-        {
-          "title": "Study Regulations",
-          "page": 15,
-          "score": 0.7635
-        },
-        {
-          "title": "Study Regulations",
-          "page": 18,
-          "score": 0.7592
-        },
-        {
-          "title": "Study Regulations",
-          "page": 16,
-          "score": 0.744
-        },
-        {
-          "title": "Study Regulations",
-          "page": 18,
-          "score": 0.7424
-        },
-        {
-          "title": "Study Regulations",
-          "page": 18,
-          "score": 0.7382
-        },
-        {
-          "title": "table of changes detailing recent updates",
-          "page": 2,
-          "score": 0.7369
-        },
-        {
-          "title": "Study Regulations",
-          "page": 13,
-          "score": 0.7317
+          "score": 0.7517
         },
         {
           "title": "Study Regulations",
           "page": 17,
-          "score": 0.7313
+          "score": 0.7391
+        },
+        {
+          "title": "table of changes detailing recent updates",
+          "page": 2,
+          "score": 0.738
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 19,
+          "score": 0.7342
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 22,
-          "score": 0.729
+          "score": 0.7337
         },
         {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 31,
-          "score": 0.7281
+          "title": "Study Regulations",
+          "page": 13,
+          "score": 0.7324
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 10,
-          "score": 0.728
+          "score": 0.7301
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 17,
+          "score": 0.7202
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 9,
+          "score": 0.7188
+        },
+        {
+          "title": "Study Regulations",
+          "page": 17,
+          "score": 0.7186
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 9,
+          "score": 0.7167
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 9,
+          "score": 0.7147
+        },
+        {
+          "title": "table of changes detailing recent updates",
+          "page": 1,
+          "score": 0.714
         }
       ],
       "expected": [
@@ -1020,39 +1026,30 @@
           "evidence": "Requests for review are ordinarily expected to be lodged within 15 calendar days"
         }
       ],
-      "rank": 9,
-      "top_score": 0.816,
+      "rank": 5,
+      "top_score": 0.8259,
       "chat": {
         "status": 200,
-        "seconds": 11.67,
-        "answer": "The context states that students excluded by the Academic Progress Concerns Panel may appeal against the exclusion under the Academic Appeals procedures [1][2]. However, the context does not specify within what period a request for review of an Academic Progress Concerns Panel decision must be lodged.",
+        "seconds": 21.15,
+        "answer": "Requests for review of an Academic Progress Concerns Panel decision are ordinarily expected to be lodged within 15 calendar days. [1]",
         "citations": [
           {
-            "title": "Postgraduate Research Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
-            "page": 7
-          },
-          {
-            "title": "Postgraduate Research Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
-            "page": 8
+            "title": "Study Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Study-Regs.pdf",
+            "page": 18
           }
         ],
         "cached": null,
-        "answer_verdict": "wrong",
+        "answer_verdict": "correct",
         "points": [
           {
             "text": "Within 15 calendar days",
-            "ok": false
+            "ok": true
           }
         ],
         "forbidden": [],
-        "cited": false,
-        "verdict": "fail",
-        "cause": {
-          "stage": "retrieval",
-          "detail": "the expected page was at rank 9, and chat only gives the LLM the top 8"
-        }
+        "cited": true,
+        "verdict": "pass"
       }
     },
     {
@@ -1062,104 +1059,104 @@
       "question": "If my appeal as a final-year undergrad succeeds, could I be allowed to retake the whole year?",
       "retrieved": [
         {
+          "title": "Academic Appeals",
+          "page": 7,
+          "score": 0.7762
+        },
+        {
           "title": "Undergraduate Assessment Regulations",
           "page": 10,
-          "score": 0.7628
+          "score": 0.7742
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 8,
+          "score": 0.7672
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 14,
+          "score": 0.7562
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 13,
-          "score": 0.7591
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 14,
-          "score": 0.7567
+          "score": 0.7528
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 7,
-          "score": 0.7444
-        },
-        {
-          "title": "Academic Appeals",
-          "page": 8,
-          "score": 0.7442
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 14,
-          "score": 0.7416
-        },
-        {
-          "title": "Academic Appeals",
-          "page": 7,
-          "score": 0.7365
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 8,
-          "score": 0.7336
-        },
-        {
-          "title": "Academic Appeals",
-          "page": 8,
-          "score": 0.7297
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 12,
-          "score": 0.7277
+          "score": 0.7473
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 14,
-          "score": 0.7268
+          "page": 13,
+          "score": 0.7419
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.737
         },
         {
           "title": "Academic Appeals",
           "page": 9,
-          "score": 0.7268
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 13,
-          "score": 0.7246
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 8,
-          "score": 0.7223
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 14,
-          "score": 0.7201
+          "score": 0.7361
         },
         {
           "title": "Academic Appeals",
           "page": 4,
-          "score": 0.7183
+          "score": 0.7348
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 14,
+          "score": 0.7303
+        },
+        {
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.7261
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 10,
+          "score": 0.7252
         },
         {
           "title": "Academic Appeals",
           "page": 3,
-          "score": 0.7172
+          "score": 0.724
         },
         {
-          "title": "Undergraduate Assessment Regulations",
+          "title": "Medical Degree Assessment Regulations",
+          "page": 8,
+          "score": 0.7229
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
           "page": 13,
-          "score": 0.7165
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 14,
-          "score": 0.7158
+          "score": 0.7224
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 10,
-          "score": 0.7131
+          "score": 0.7215
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 14,
+          "score": 0.719
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 12,
+          "score": 0.7189
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 19,
+          "score": 0.716
         }
       ],
       "expected": [
@@ -1169,27 +1166,27 @@
           "evidence": "Agreement to allow the student to retake the entire year"
         }
       ],
-      "rank": 7,
-      "top_score": 0.7628,
+      "rank": 1,
+      "top_score": 0.7762,
       "chat": {
         "status": 200,
-        "seconds": 32.96,
-        "answer": "UG 4.3.2 states that an examination board may exceptionally offer a student the opportunity to repeat any non-Final Year on the same programme of study; this provision does not cover the Final Year [1]. MD 7.13 provides that, for MBChB registered students, if an appeal is successful the only option is to repeat the whole year of study (with Year 4 having an automatic right to repeat) [2]. Undergraduate Level 5, 6 & 7 outcomes include \u201cAgreement to allow the student to retake the entire year\u201d [3]. However, the context does not explicitly state that a successful appeal by a final-year undergraduate permits retaking the whole year.",
+        "seconds": 29.57,
+        "answer": "For Undergraduate Level 5, 6 & 7, the regulations list \u201cAgreement to allow the student to retake the entire year\u201d among possible outcomes [1]. However, UG 4.3.2 states that an examination board may exceptionally offer a repeat year only for a non-Final Year, and only where the student has not previously attempted a repeat year [2]. The context does not explicitly state that a successful appeal by a final-year undergraduate results in being allowed to retake the whole year; it only notes that students may challenge the process under the Academic Appeals procedures [3].",
         "citations": [
+          {
+            "title": "Academic Appeals",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+            "page": 7
+          },
           {
             "title": "Undergraduate Assessment Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
             "page": 10
           },
           {
-            "title": "Medical Degree Assessment Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
             "page": 13
-          },
-          {
-            "title": "Academic Appeals",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
-            "page": 7
           }
         ],
         "cached": null,
@@ -1214,102 +1211,102 @@
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 23,
-          "score": 0.7572
+          "score": 0.7749
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 22,
-          "score": 0.733
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 17,
-          "score": 0.7107
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 5,
-          "score": 0.6998
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 17,
-          "score": 0.6911
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 29,
-          "score": 0.6865
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 20,
-          "score": 0.6851
+          "score": 0.7556
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 10,
-          "score": 0.685
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 10,
-          "score": 0.6792
+          "score": 0.708
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 11,
-          "score": 0.6764
+          "score": 0.7035
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 5,
+          "score": 0.7035
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 29,
+          "score": 0.6998
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 20,
+          "score": 0.6985
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 17,
+          "score": 0.6978
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 6,
-          "score": 0.6732
+          "score": 0.6922
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 19,
-          "score": 0.6718
-        },
-        {
-          "title": "Management of Standards and Quality",
-          "page": 6,
-          "score": 0.6717
+          "score": 0.6858
         },
         {
           "title": "Collaborative Teaching Partnerships",
-          "page": 6,
-          "score": 0.6711
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 56,
-          "score": 0.6672
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 22,
-          "score": 0.6663
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 6,
-          "score": 0.6659
+          "page": 15,
+          "score": 0.6857
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 9,
-          "score": 0.6658
+          "score": 0.6772
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 12,
+          "score": 0.6772
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 14,
+          "score": 0.6764
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 15,
+          "score": 0.6748
+        },
+        {
+          "title": "Management of Standards and Quality",
+          "page": 6,
+          "score": 0.6728
         },
         {
           "title": "Recognition of Prior Learning",
           "page": 4,
-          "score": 0.6656
+          "score": 0.6698
         },
         {
           "title": "Collaborative Teaching Partnerships",
-          "page": 23,
-          "score": 0.6646
+          "page": 8,
+          "score": 0.6678
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 21,
+          "score": 0.6677
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 17,
+          "score": 0.6671
         }
       ],
       "expected": [
@@ -1320,11 +1317,11 @@
         }
       ],
       "rank": 2,
-      "top_score": 0.7572,
+      "top_score": 0.7749,
       "chat": {
         "status": 200,
-        "seconds": 13.82,
-        "answer": "Access and articulation partnerships must be monitored as follows:\n\n- Annual monitoring by department(s) must be undertaken regarding the performance on a Lancaster University degree programme of students admitted from the access and articulation programme(s) concerned [1].\n- Performance monitoring must be benchmarked against all students in a degree programme cohort and also against appropriate peer groups [1].\n- Such annual monitoring should be reported as part of the regular Annual Programme Review (APR) process [1].\n- Access and articulation programmes should be included within the relevant departmental Periodic Quality Review process [2].\n\nAdditionally, [3] states that Access, Articulation, Study Abroad/Exchange partnerships are normally considered low risk and are managed and monitored at departmental and faculty level with support and review provided by the International Office.",
+        "seconds": 11.69,
+        "answer": "Access and articulation partnerships must be monitored as follows:\n\n- Annual monitoring by department(s) must be undertaken regarding the performance on a Lancaster University degree programme of students admitted from the access and articulation programme(s) concerned [1].\n- Performance monitoring must be benchmarked against all students in a degree programme cohort and also against appropriate peer groups [1].\n- Such annual monitoring should be reported as part of the regular Annual Programme Review (APR) process [1].\n- Faculty Teaching Committee(s) and Policy and Resources Committee(s) should maintain a watching brief as part of the APR process [1].\n- Access and articulation programmes should be included within the relevant departmental Periodic Quality Review process [2].\n- Access, Articulation, Study Abroad/Exchange partnerships are managed and monitored at departmental and faculty level, with support and review provided by the International Office [3].",
         "citations": [
           {
             "title": "Collaborative Teaching Partnerships",
@@ -1363,13 +1360,18 @@
       "retrieved": [
         {
           "title": "Undergraduate Assessment Regulations",
+          "page": 12,
+          "score": 0.706
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
           "page": 10,
           "score": 0.7041
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 12,
-          "score": 0.7029
+          "page": 10,
+          "score": 0.7012
         },
         {
           "title": "Undergraduate Assessment Regulations",
@@ -1378,28 +1380,23 @@
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 10,
-          "score": 0.6909
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
           "page": 22,
-          "score": 0.6866
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 13,
-          "score": 0.6825
+          "score": 0.6906
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 10,
-          "score": 0.6812
+          "page": 25,
+          "score": 0.6866
         },
         {
           "title": "Recognition of Prior Learning",
           "page": 9,
-          "score": 0.681
+          "score": 0.686
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 9,
+          "score": 0.6802
         },
         {
           "title": "Undergraduate Assessment Regulations",
@@ -1407,59 +1404,59 @@
           "score": 0.6794
         },
         {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 4,
-          "score": 0.6774
-        },
-        {
-          "title": "Postgraduate Taught Assessment Regulations 2025-26",
-          "page": 6,
-          "score": 0.6761
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 22,
-          "score": 0.6752
+          "title": "General Regulations for Assessment & Award",
+          "page": 13,
+          "score": 0.6768
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 9,
-          "score": 0.6743
+          "page": 27,
+          "score": 0.6736
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 14,
+          "score": 0.6718
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 11,
-          "score": 0.6741
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 12,
-          "score": 0.6699
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 22,
-          "score": 0.6687
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 25,
-          "score": 0.6685
+          "score": 0.6717
         },
         {
           "title": "General Regulations for Assessment & Award",
           "page": 21,
-          "score": 0.6683
+          "score": 0.6713
         },
         {
-          "title": "General Regulations for Assessment & Award",
-          "page": 13,
-          "score": 0.668
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 14,
+          "score": 0.6709
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 5,
+          "score": 0.6699
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 8,
-          "score": 0.6646
+          "score": 0.6687
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 4,
+          "score": 0.6672
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 4,
+          "score": 0.6667
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 4,
+          "score": 0.6665
         }
       ],
       "expected": [
@@ -1469,12 +1466,12 @@
           "evidence": "are not normally carried into the Lancaster programme"
         }
       ],
-      "rank": 8,
-      "top_score": 0.7041,
+      "rank": 7,
+      "top_score": 0.706,
       "chat": {
         "status": 200,
-        "seconds": 4.72,
-        "answer": "No. According to the regulations, marks for credits achieved elsewhere are not normally carried into the programme and are not normally used in the calculations to determine the class of degree awarded [1]. There may be exceptions at the discretion of the exam board where consideration for grades to be transferred is permitted [1], but the general rule is that they do not count towards your degree class here.",
+        "seconds": 5.06,
+        "answer": "No \u2014 marks for credits achieved elsewhere are not normally used in the calculations to determine the class of degree awarded [1]. They are also not normally carried into the programme or used to help determine progression [1]. The regulations note that, where appropriate and possible, consideration for grades to be transferred may be permitted at the discretion of the exam board [1], but this is not the normal position.",
         "citations": [
           {
             "title": "Recognition of Prior Learning",
@@ -1504,102 +1501,102 @@
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 12,
-          "score": 0.7995
+          "score": 0.8212
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 7,
-          "score": 0.7687
+          "score": 0.7685
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
-          "page": 7,
-          "score": 0.7478
+          "page": 6,
+          "score": 0.7395
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
-          "page": 7,
-          "score": 0.7398
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 19,
-          "score": 0.737
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 23,
-          "score": 0.7332
+          "page": 14,
+          "score": 0.7392
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 11,
-          "score": 0.7325
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 22,
-          "score": 0.7293
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 10,
-          "score": 0.7202
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 6,
-          "score": 0.7171
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 15,
-          "score": 0.7145
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 10,
-          "score": 0.7118
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 13,
-          "score": 0.7111
+          "score": 0.7376
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 13,
-          "score": 0.7098
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 26,
-          "score": 0.708
+          "score": 0.7354
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
-          "page": 15,
-          "score": 0.7078
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 20,
-          "score": 0.7066
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 6,
-          "score": 0.7058
+          "page": 10,
+          "score": 0.7349
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 8,
-          "score": 0.7057
+          "score": 0.7318
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
-          "page": 12,
-          "score": 0.7052
+          "page": 6,
+          "score": 0.7317
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 15,
+          "score": 0.7267
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 15,
+          "score": 0.7264
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 22,
+          "score": 0.7243
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 3,
+          "score": 0.7232
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 23,
+          "score": 0.721
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 19,
+          "score": 0.7189
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 4,
+          "score": 0.7184
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 5,
+          "score": 0.7153
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 13,
+          "score": 0.7136
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 17,
+          "score": 0.712
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 3,
+          "score": 0.7112
         }
       ],
       "expected": [
@@ -1610,10 +1607,10 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.7995,
+      "top_score": 0.8212,
       "chat": {
         "status": 200,
-        "seconds": 6.46,
+        "seconds": 5.77,
         "answer": "Where there are several external examiners for a programme and the department decides that more than one cohort should be sampled, each individual external examiner should be asked to look at a different cohort. [1]",
         "citations": [
           {
@@ -1644,102 +1641,102 @@
         {
           "title": "Postgraduate Research Regulations",
           "page": 41,
-          "score": 0.7623
+          "score": 0.7745
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 42,
-          "score": 0.6804
+          "score": 0.673
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 29,
-          "score": 0.6348
+          "score": 0.626
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 30,
-          "score": 0.5933
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 29,
-          "score": 0.5908
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 41,
-          "score": 0.5547
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 42,
-          "score": 0.5537
+          "score": 0.5921
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 4,
-          "score": 0.5499
+          "score": 0.5476
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 3,
-          "score": 0.5435
-        },
-        {
-          "title": "Introduction to MARP",
-          "page": 3,
-          "score": 0.5393
-        },
-        {
-          "title": "Portfolio of Awards",
-          "page": 4,
-          "score": 0.5375
+          "score": 0.5467
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 47,
-          "score": 0.5321
+          "score": 0.5386
         },
         {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 4,
-          "score": 0.5318
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 5,
-          "score": 0.5308
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
+          "title": "Introduction to MARP",
           "page": 3,
-          "score": 0.5303
+          "score": 0.5363
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 40,
-          "score": 0.5303
+          "score": 0.5353
         },
         {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 8,
-          "score": 0.5288
+          "title": "Postgraduate Research Regulations",
+          "page": 5,
+          "score": 0.5336
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 4,
+          "score": 0.5267
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 4,
+          "score": 0.5247
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 4,
+          "score": 0.5239
         },
         {
           "title": "Academic Integrity Regulations",
           "page": 14,
-          "score": 0.5287
+          "score": 0.5237
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 31,
+          "score": 0.523
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 11,
+          "score": 0.5216
         },
         {
           "title": "Admissions",
           "page": 6,
-          "score": 0.5263
+          "score": 0.5209
         },
         {
-          "title": "Postgraduate Research Regulations",
-          "page": 30,
-          "score": 0.5248
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 5,
+          "score": 0.5206
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 17,
+          "score": 0.5189
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.5181
         }
       ],
       "expected": [
@@ -1750,11 +1747,11 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.7623,
+      "top_score": 0.7745,
       "chat": {
         "status": 200,
-        "seconds": 13.6,
-        "answer": "The European Doctorate is a qualification created by the Confederation of EU Rectors\u2019 Conference (now the European University Association). It provides the opportunity to study for a qualification that meets criteria commonly understood to be met in a doctorate, using examination procedures widely recognised across Europe, involving an ability to work in more than one language, and entailing periods of time spent working in institutions across more than one EU member state [1]. It is also defined as a doctoral programme involving an element of study in another European Union country and study in another European language [2].\n\nIts characteristics are those of the traditional Lancaster PhD with the following amendments [1]:\n- The thesis should be reviewed by at least two academics from different higher education institutions in different EU countries, excluding the UK; at least one member of the exam board should come from an EU country other than the UK [1].\n- Part of the defence must take place in one of the official languages of the EU other than English [1].\n- The thesis must have been prepared partly as a result of a research period of at least one term spent at an institution in an EU country other than the UK [1].\n\nThe European Doctorate is available in any of the areas in which the PhD is currently available at Lancaster, and is offered under the title of European Doctorate in XXXX, with postnominal letters of PhD [1][3].",
+        "seconds": 9.52,
+        "answer": "The European Doctorate is a qualification created by the Confederation of EU Rectors\u2019 Conference (now the European University Association) [1]. It provides the opportunity to study for a qualification meeting criteria commonly understood to be met in a doctorate, using examination procedures widely recognised across Europe, involving an ability to work in more than one language, and entailing periods of time spent working in institutions across more than one EU member state [1].\n\nIts characteristics are those of the traditional Lancaster PhD with the following amendments [2]:\n- The thesis should be reviewed by at least two academics from different higher education institutions in different EU countries, excluding the UK; at least one member of the exam board should come from an EU country other than the UK [2].\n- Part of the defence must take place in one of the official languages of the EU other than English [2].\n- The thesis must have been prepared partly as a result of a research period of at least one term spent at an institution in an EU country other than the UK [2].\n\nIt is available in any area in which the PhD is currently available at Lancaster, offered under the title of European Doctorate in XXXX, with postnominal letters of PhD [2]. It is also defined as a doctoral programme involving an element of study in another European Union country and study in another European language [3].",
         "citations": [
           {
             "title": "Postgraduate Research Regulations",
@@ -1764,12 +1761,12 @@
           {
             "title": "Postgraduate Research Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
-            "page": 29
+            "page": 42
           },
           {
             "title": "Postgraduate Research Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
-            "page": 42
+            "page": 29
           }
         ],
         "cached": null,
@@ -1798,102 +1795,102 @@
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 31,
-          "score": 0.8466
+          "score": 0.8509
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 32,
-          "score": 0.7896
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 31,
-          "score": 0.7553
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 32,
-          "score": 0.7455
+          "score": 0.7944
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 6,
-          "score": 0.7258
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 28,
-          "score": 0.7252
+          "score": 0.7312
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 29,
-          "score": 0.7187
+          "score": 0.7279
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 31,
-          "score": 0.7155
+          "page": 29,
+          "score": 0.7267
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 28,
-          "score": 0.7086
+          "score": 0.7208
         },
         {
           "title": "Undergraduate Assessment Regulations",
           "page": 27,
-          "score": 0.7007
+          "score": 0.7128
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 29,
-          "score": 0.7004
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 29,
-          "score": 0.6969
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 21,
-          "score": 0.6956
+          "page": 30,
+          "score": 0.7073
         },
         {
           "title": "Postgraduate Taught Assessment Regulations 2025-26",
           "page": 17,
-          "score": 0.695
-        },
-        {
-          "title": "Postgraduate Taught Assessment Regulations 2025-26",
-          "page": 4,
-          "score": 0.6921
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 21,
-          "score": 0.6903
+          "score": 0.7011
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 30,
-          "score": 0.6894
-        },
-        {
-          "title": "Postgraduate Taught Assessment Regulations 2026-27",
-          "page": 4,
-          "score": 0.6893
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 30,
-          "score": 0.6879
+          "page": 31,
+          "score": 0.6948
         },
         {
           "title": "Portfolio of Awards",
           "page": 5,
-          "score": 0.6873
+          "score": 0.6903
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 12,
+          "score": 0.6889
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 21,
+          "score": 0.6881
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.6879
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 16,
+          "score": 0.6869
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.6862
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 4,
+          "score": 0.6847
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 10,
+          "score": 0.6841
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 4,
+          "score": 0.6822
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 4,
+          "score": 0.6818
         }
       ],
       "expected": [
@@ -1904,10 +1901,10 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.8466,
+      "top_score": 0.8509,
       "chat": {
         "status": 200,
-        "seconds": 4.61,
+        "seconds": 6.39,
         "answer": "For the award of a BSc (Hons) Chemistry, students must pass all the modules CHEM4061, CHEM5061, CHEM5062, CHEM6061, and CHEM6071; these modules cannot be compensated [1].",
         "citations": [
           {
@@ -1938,102 +1935,102 @@
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 13,
-          "score": 0.7634
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 7,
-          "score": 0.7627
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 8,
-          "score": 0.7564
+          "score": 0.7756
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 14,
-          "score": 0.7546
+          "score": 0.7752
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 13,
-          "score": 0.754
+          "score": 0.7649
         },
         {
-          "title": "Undergraduate Assessment Regulations",
+          "title": "Medical Degree Assessment Regulations",
+          "page": 7,
+          "score": 0.7648
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 10,
+          "score": 0.7518
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
           "page": 8,
-          "score": 0.7446
+          "score": 0.747
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 12,
+          "score": 0.744
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
           "score": 0.7388
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 8,
-          "score": 0.7381
-        },
-        {
-          "title": "Academic Appeals",
-          "page": 8,
-          "score": 0.7338
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
           "page": 10,
-          "score": 0.7332
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 10,
-          "score": 0.7314
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 7,
-          "score": 0.7176
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 24,
-          "score": 0.7129
+          "score": 0.7306
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 26,
-          "score": 0.7087
-        },
-        {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 12,
-          "score": 0.708
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 7,
-          "score": 0.7071
+          "score": 0.7225
         },
         {
           "title": "Academic Appeals",
           "page": 8,
-          "score": 0.7068
+          "score": 0.7212
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "score": 0.7188
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 24,
+          "score": 0.7168
         },
         {
           "title": "Medical Degree Assessment Regulations",
           "page": 10,
-          "score": 0.7045
+          "score": 0.7111
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 6,
+          "score": 0.6994
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 6,
+          "score": 0.6957
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 29,
+          "score": 0.6949
         },
         {
           "title": "Medical Degree Assessment Regulations",
-          "page": 12,
-          "score": 0.6986
+          "page": 25,
+          "score": 0.6903
         },
         {
-          "title": "Medical Degree Assessment Regulations",
-          "page": 7,
-          "score": 0.6983
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 5,
+          "score": 0.688
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 13,
+          "score": 0.6856
         }
       ],
       "expected": [
@@ -2058,12 +2055,12 @@
           "evidence": "Introduces targeted reassessment for eligible Year 3 students"
         }
       ],
-      "rank": 2,
-      "top_score": 0.7634,
+      "rank": 4,
+      "top_score": 0.7756,
       "chat": {
         "status": 200,
-        "seconds": 33.1,
-        "answer": "For Year 3, the rules do not allow compensation or condonation between assessment components. Where the approved progression framework identifies only limited evidence deficits, targeted reassessment may be offered for the specific learning outcomes/components failed, but you must pass that reassessment and satisfy all other Year 3 progression requirements independently [1]. If you have not passed all assessments after the annual resit period, failed components cannot be carried into the next year; studies would be terminated with a right to appeal, and if the appeal succeeds the only option is to repeat the whole year [2].",
+        "seconds": 9.98,
+        "answer": "Under the Year 3 medicine rules, it depends on the extent of the deficiencies:\n\n- If the approved Year 3 assessment framework identifies **limited deficiencies** in your assessment evidence, you may be required to undertake **targeted reassessment** (i.e. resit the specific bits you failed), provided you also satisfy all other Year 3 progression requirements [1].\n- If your assessment profile demonstrates **more extensive deficiencies**, or if targeted reassessment is not permitted under the approved framework, you will **normally repeat Year 3** [1].\n- Where you have made a valid attempt but not shown sufficient evidence for progression, any further assessment will normally be targeted reassessment or reassessment in line with the approved Year 3 assessment framework [2].\n\nThe context does not specify exactly what counts as \u201climited\u201d versus \u201cmore extensive\u201d deficiencies, or list every component that can be targeted versus repeated.",
         "citations": [
           {
             "title": "Medical Degree Assessment Regulations",
@@ -2073,7 +2070,7 @@
           {
             "title": "Medical Degree Assessment Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
-            "page": 14
+            "page": 12
           }
         ],
         "cached": null,
@@ -2098,102 +2095,102 @@
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 13,
-          "score": 0.8132
+          "score": 0.7985
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 7,
-          "score": 0.7838
+          "score": 0.7697
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 8,
-          "score": 0.7624
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 13,
-          "score": 0.7433
+          "score": 0.7511
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 3,
-          "score": 0.7289
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 4,
-          "score": 0.7104
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 8,
-          "score": 0.7096
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 7,
-          "score": 0.7032
-        },
-        {
-          "title": "table of changes detailing recent updates",
-          "page": 2,
-          "score": 0.7019
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 6,
-          "score": 0.7014
+          "score": 0.715
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 26,
-          "score": 0.6992
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 13,
-          "score": 0.6968
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 15,
-          "score": 0.6959
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 7,
-          "score": 0.6955
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 3,
-          "score": 0.6904
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 3,
-          "score": 0.6896
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 9,
-          "score": 0.6876
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 20,
-          "score": 0.6863
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 8,
-          "score": 0.6837
+          "score": 0.695
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 4,
-          "score": 0.6837
+          "score": 0.693
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 14,
+          "score": 0.6916
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 8,
+          "score": 0.6897
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 3,
+          "score": 0.6894
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 6,
+          "score": 0.6881
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 7,
+          "score": 0.6851
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 12,
+          "score": 0.6817
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 23,
+          "score": 0.6813
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 15,
+          "score": 0.6809
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 4,
+          "score": 0.6798
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 10,
+          "score": 0.6784
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 9,
+          "score": 0.6772
+        },
+        {
+          "title": "table of changes detailing recent updates",
+          "page": 2,
+          "score": 0.6768
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 20,
+          "score": 0.6767
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 24,
+          "score": 0.6747
         }
       ],
       "expected": [
@@ -2204,11 +2201,11 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.8132,
+      "top_score": 0.7985,
       "chat": {
         "status": 200,
-        "seconds": 3.36,
-        "answer": "People and Organisational Effectiveness (POE) are responsible for managing right to work checks for each new external examiner [1]. POE-designated staff check the original documentation for authenticity and currency, complete relevant paperwork, and update HR records [1][1].",
+        "seconds": 2.29,
+        "answer": "People and Organisational Effectiveness (POE) are responsible for managing right to work checks for each new external examiner [1].",
         "citations": [
           {
             "title": "External Examiner Procedures for Taught Programmes",
@@ -2238,102 +2235,102 @@
         {
           "title": "Admissions",
           "page": 6,
-          "score": 0.7018
-        },
-        {
-          "title": "Admissions",
-          "page": 6,
-          "score": 0.6987
+          "score": 0.7007
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 36,
-          "score": 0.6926
+          "score": 0.6855
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 37,
+          "score": 0.6664
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 5,
-          "score": 0.677
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 4,
-          "score": 0.6665
+          "score": 0.6631
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 43,
-          "score": 0.6663
+          "score": 0.6626
         },
         {
           "title": "Portfolio of Awards",
           "page": 8,
-          "score": 0.6563
-        },
-        {
-          "title": "Portfolio of Awards",
-          "page": 8,
-          "score": 0.6551
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 37,
-          "score": 0.6513
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 37,
-          "score": 0.6504
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 37,
-          "score": 0.6468
+          "score": 0.652
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 35,
-          "score": 0.6459
-        },
-        {
-          "title": "Portfolio of Awards",
-          "page": 3,
-          "score": 0.6385
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 44,
-          "score": 0.6373
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 21,
-          "score": 0.6303
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 42,
-          "score": 0.6296
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 27,
-          "score": 0.6262
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 30,
-          "score": 0.6245
+          "score": 0.6479
         },
         {
           "title": "Postgraduate Research Regulations",
           "page": 4,
-          "score": 0.6232
+          "score": 0.6471
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 27,
+          "score": 0.641
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 21,
+          "score": 0.6407
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 29,
+          "score": 0.6376
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 42,
+          "score": 0.6374
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 44,
+          "score": 0.6287
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 3,
+          "score": 0.6257
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 30,
+          "score": 0.6236
         },
         {
           "title": "Admissions",
           "page": 5,
-          "score": 0.6229
+          "score": 0.6226
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 41,
+          "score": 0.62
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 10,
+          "score": 0.6193
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 38,
+          "score": 0.6169
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 39,
+          "score": 0.615
         }
       ],
       "expected": [
@@ -2344,11 +2341,11 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.7018,
+      "top_score": 0.7007,
       "chat": {
         "status": 200,
-        "seconds": 39.73,
-        "answer": "The regulations describe different routes, so the requirements depend on the type of PhD:\n\n- **Standard PhD:** Candidates must be good honours graduates of a recognised or comparable university, or hold equivalent qualifications and show evidence of exceptional ability or demonstrated ability in graduate studies [1]. Before registration, the university may also require the candidate to obtain a master\u2019s degree (LLM, MA, MBA, MMus, MSc, or MRes) and/or complete other prescribed coursework or preparatory work satisfactorily [1].\n\n- **PhD by submission of published work:** Candidates must be members or past members of staff at Lancaster University or at one of its associated institutions/teaching partnerships (University of Cumbria, Blackburn College, and Blackpool and The Fylde College), or alumni of Lancaster University or one of those institutions [1][2]. Alumni must be graduates of at least five years\u2019 standing and must already have a master\u2019s degree or show evidence of research training or equivalent experience; in exceptional circumstances, other candidates may also be considered [1].\n\n- **PhD by coursework and thesis:** Candidates register at the outset for a PhD qualification and undertake taught courses specified by the department, normally completed within twenty-four months of first registration [3]. To be eligible for confirmation, they must submit written work in the taught courses (a proportion of publishable standard) and satisfy a departmental exam board that they are academically capable of completing a thesis [3].\n\nThe context does not give a single universal entry requirement covering every PhD route, and it does not specify details such as English language requirements, references, or application procedures.",
+        "seconds": 20.82,
+        "answer": "The regulations set out different admissions criteria depending on the PhD route:\n\n**Standard PhD**\nCandidates for the degree of Doctor of Philosophy (PhD) shall be good honours graduates of a recognised University or comparable University, or persons holding equivalent qualifications who show evidence of exceptional ability, or who have demonstrated their ability in graduate studies [1]. Before a candidate is registered, the University may require: (a) that the candidate obtain the degree of LLM, MA, MBA, MMus, MSc, or MRes; and/or (b) that other prescribed coursework or preparatory work (which may be formally assessed) be undertaken and completed satisfactorily [1].\n\n**PhD by Published Work**\nCandidates for the degree of PhD by submission of published work must be either: (a) members or past members of staff at Lancaster University or at one of Lancaster University's associated institutions/teaching partnerships (University of Cumbria, Blackburn College, and Blackpool and The Fylde College); or (b) alumni of Lancaster University or of one of those associated institutions [1][2]. Alumni must be graduates of at least five years' standing and have already obtained a master\u2019s degree or show evidence of having received research training or equivalent experience [1]. In exceptional circumstances, other candidates may also be considered [1].",
         "citations": [
           {
             "title": "Admissions",
@@ -2359,11 +2356,6 @@
             "title": "Postgraduate Research Regulations",
             "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
             "page": 43
-          },
-          {
-            "title": "Postgraduate Research Regulations",
-            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGR-Regs.pdf",
-            "page": 36
           }
         ],
         "cached": null,
@@ -2388,102 +2380,102 @@
         {
           "title": "Study Regulations",
           "page": 3,
-          "score": 0.7555
-        },
-        {
-          "title": "Management of Standards and Quality",
-          "page": 11,
-          "score": 0.7082
+          "score": 0.7192
         },
         {
           "title": "Recognition of Prior Learning",
           "page": 10,
-          "score": 0.706
+          "score": 0.7047
         },
         {
           "title": "Study Regulations",
           "page": 4,
-          "score": 0.7
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 43,
-          "score": 0.6931
-        },
-        {
-          "title": "Recognition of Prior Learning",
-          "page": 5,
-          "score": 0.6854
-        },
-        {
-          "title": "Course Design, Development and Approval",
-          "page": 1,
-          "score": 0.6839
-        },
-        {
-          "title": "Admissions",
-          "page": 6,
-          "score": 0.6826
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 4,
-          "score": 0.6799
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 26,
-          "score": 0.6793
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 9,
-          "score": 0.6791
+          "score": 0.6997
         },
         {
           "title": "Management of Standards and Quality",
           "page": 11,
-          "score": 0.6788
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 36,
-          "score": 0.6776
+          "score": 0.6991
         },
         {
           "title": "Study Regulations",
           "page": 16,
-          "score": 0.6768
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 27,
-          "score": 0.6747
-        },
-        {
-          "title": "Recognition of Prior Learning",
-          "page": 4,
-          "score": 0.6729
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 27,
-          "score": 0.6692
+          "score": 0.6873
         },
         {
           "title": "Admissions",
-          "page": 3,
-          "score": 0.6688
+          "page": 6,
+          "score": 0.6866
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 1,
+          "score": 0.6773
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 5,
+          "score": 0.6753
         },
         {
           "title": "Management of Standards and Quality",
           "page": 11,
+          "score": 0.6749
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 27,
+          "score": 0.6739
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 7,
+          "score": 0.671
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 26,
+          "score": 0.6694
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 4,
+          "score": 0.669
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 9,
+          "score": 0.6685
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 4,
           "score": 0.6676
         },
         {
+          "title": "Academic Integrity Regulations",
+          "page": 12,
+          "score": 0.6674
+        },
+        {
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.6661
+        },
+        {
           "title": "Collaborative Teaching Partnerships",
-          "page": 22,
-          "score": 0.666
+          "page": 36,
+          "score": 0.6634
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 8,
+          "score": 0.6603
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 16,
+          "score": 0.6571
         }
       ],
       "expected": [
@@ -2494,11 +2486,11 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.7555,
+      "top_score": 0.7192,
       "chat": {
         "status": 200,
-        "seconds": 2.6,
-        "answer": "Students are required to regularly check their Lancaster email accounts for official communications and notifications of the status of their registration and studies. [1]",
+        "seconds": 3.77,
+        "answer": "Students are required to regularly check their Lancaster email accounts for official communications and notifications of the status of their registration and studies [1].",
         "citations": [
           {
             "title": "Study Regulations",
@@ -2528,102 +2520,102 @@
         {
           "title": "Course Design, Development and Approval",
           "page": 7,
-          "score": 0.7344
+          "score": 0.7503
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 32,
-          "score": 0.7344
-        },
-        {
-          "title": "Undergraduate Assessment Regulations",
-          "page": 5,
-          "score": 0.719
-        },
-        {
-          "title": "Study Regulations",
-          "page": 7,
-          "score": 0.7036
-        },
-        {
-          "title": "Study Regulations",
-          "page": 6,
-          "score": 0.7018
+          "score": 0.7429
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 24,
-          "score": 0.7006
+          "score": 0.7127
         },
         {
           "title": "Undergraduate Assessment Regulations",
-          "page": 10,
-          "score": 0.6936
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 8,
-          "score": 0.6884
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 23,
-          "score": 0.6884
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 16,
-          "score": 0.6869
-        },
-        {
-          "title": "Postgraduate Taught Assessment Regulations 2026-27",
-          "page": 3,
-          "score": 0.6866
-        },
-        {
-          "title": "Postgraduate Taught Assessment Regulations 2025-26",
-          "page": 3,
-          "score": 0.6866
-        },
-        {
-          "title": "Portfolio of Awards",
-          "page": 7,
-          "score": 0.6866
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 8,
-          "score": 0.6855
-        },
-        {
-          "title": "Collaborative Teaching Partnerships",
-          "page": 31,
-          "score": 0.685
-        },
-        {
-          "title": "Recognition of Prior Learning",
           "page": 5,
-          "score": 0.6824
+          "score": 0.7085
         },
         {
           "title": "Collaborative Teaching Partnerships",
-          "page": 14,
-          "score": 0.682
+          "page": 23,
+          "score": 0.7026
+        },
+        {
+          "title": "Study Regulations",
+          "page": 7,
+          "score": 0.702
+        },
+        {
+          "title": "Study Regulations",
+          "page": 6,
+          "score": 0.7001
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 32,
+          "score": 0.6998
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 34,
+          "score": 0.6979
         },
         {
           "title": "Collaborative Teaching Partnerships",
           "page": 28,
-          "score": 0.6807
+          "score": 0.6941
         },
         {
           "title": "Collaborative Teaching Partnerships",
-          "page": 23,
-          "score": 0.6802
+          "page": 33,
+          "score": 0.6924
         },
         {
-          "title": "table of changes detailing recent updates",
+          "title": "Collaborative Teaching Partnerships",
+          "page": 8,
+          "score": 0.69
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 12,
+          "score": 0.6896
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 14,
+          "score": 0.6884
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 31,
+          "score": 0.6882
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 18,
+          "score": 0.6866
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 18,
+          "score": 0.6844
+        },
+        {
+          "title": "Recognition of Prior Learning",
           "page": 5,
-          "score": 0.6796
+          "score": 0.6837
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 36,
+          "score": 0.6803
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 29,
+          "score": 0.6799
         }
       ],
       "expected": [
@@ -2634,11 +2626,11 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.7344,
+      "top_score": 0.7503,
       "chat": {
         "status": 200,
-        "seconds": 4.58,
-        "answer": "Programmes at teaching partnerships are validated for a specific number of years, usually 5\u20136 years, before they must be formally revalidated. [1]",
+        "seconds": 12.62,
+        "answer": "For Regional Teaching Partnerships, programmes are validated for a specific number of years (usually 5\u20136 years) before they must be formally revalidated [1]. The context does not give a different exact duration for other partner college courses.",
         "citations": [
           {
             "title": "Course Design, Development and Approval",
@@ -2668,102 +2660,102 @@
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 8,
-          "score": 0.7872
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 8,
-          "score": 0.7777
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 3,
-          "score": 0.7743
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 7,
-          "score": 0.7595
-        },
-        {
-          "title": "Postgraduate Research Regulations",
-          "page": 26,
-          "score": 0.7584
+          "score": 0.8038
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 13,
-          "score": 0.7562
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 19,
-          "score": 0.754
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 4,
-          "score": 0.7533
+          "score": 0.7686
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 15,
-          "score": 0.7531
+          "score": 0.7639
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 3,
-          "score": 0.7499
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 15,
-          "score": 0.7493
-        },
-        {
-          "title": "General Regulations for Assessment & Award",
-          "page": 23,
-          "score": 0.7478
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 3,
-          "score": 0.7471
-        },
-        {
-          "title": "External Examiner Procedures for Taught Programmes",
-          "page": 10,
-          "score": 0.7462
+          "score": 0.7636
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 12,
-          "score": 0.746
+          "score": 0.7588
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 10,
+          "score": 0.7587
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 3,
+          "score": 0.7579
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 4,
-          "score": 0.7439
+          "score": 0.75
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 23,
+          "score": 0.7486
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
-          "page": 15,
-          "score": 0.7414
+          "page": 7,
+          "score": 0.7476
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 13,
+          "score": 0.7465
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 26,
+          "score": 0.7455
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 19,
+          "score": 0.7454
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
           "page": 4,
-          "score": 0.741
+          "score": 0.7436
         },
         {
           "title": "External Examiner Procedures for Taught Programmes",
-          "page": 16,
-          "score": 0.7368
+          "page": 11,
+          "score": 0.7408
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 11,
+          "score": 0.7392
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 5,
+          "score": 0.739
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 22,
+          "score": 0.7369
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 6,
+          "score": 0.7341
         },
         {
           "title": "General Regulations for Assessment & Award",
           "page": 20,
-          "score": 0.7367
+          "score": 0.7263
         }
       ],
       "expected": [
@@ -2774,11 +2766,11 @@
         }
       ],
       "rank": 1,
-      "top_score": 0.7872,
+      "top_score": 0.8038,
       "chat": {
         "status": 200,
-        "seconds": 3.62,
-        "answer": "External examiners are responsible to Lancaster University through the Committee of Senate [1][1].",
+        "seconds": 4.4,
+        "answer": "External examiners are responsible to Lancaster University through the Committee of Senate. [1]",
         "citations": [
           {
             "title": "External Examiner Procedures for Taught Programmes",
@@ -2803,36 +2795,36 @@
   "summary": {
     "retrieval": {
       "n": 19,
-      "hit@1": 0.579,
-      "hit@3": 0.737,
-      "hit@8": 0.947,
-      "mrr": 0.693
+      "hit@1": 0.632,
+      "hit@3": 0.789,
+      "hit@8": 1.0,
+      "mrr": 0.755
     },
     "by_category": {
       "fact": {
         "n": 9,
         "hit@1": 0.667,
-        "hit@3": 0.778,
-        "hit@8": 0.889,
-        "mrr": 0.762
+        "hit@3": 0.889,
+        "hit@8": 1.0,
+        "mrr": 0.8
       },
       "paraphrase": {
         "n": 9,
-        "hit@1": 0.556,
+        "hit@1": 0.667,
         "hit@3": 0.778,
         "hit@8": 1.0,
-        "mrr": 0.678
+        "mrr": 0.766
       },
       "table": {
         "n": 1,
         "hit@1": 0.0,
         "hit@3": 0.0,
         "hit@8": 1.0,
-        "mrr": 0.2
+        "mrr": 0.25
       }
     },
     "stale_ranked_above_current": [],
-    "threshold": 0.6,
+    "threshold": 0.58,
     "sweep": [
       {
         "threshold": 0.45,
@@ -2850,6 +2842,13 @@
       },
       {
         "threshold": 0.55,
+        "in_scope_reach_llm": 19,
+        "in_scope_total": 19,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.58,
         "in_scope_reach_llm": 19,
         "in_scope_total": 19,
         "out_of_scope_fall_back": 0,
@@ -2885,32 +2884,30 @@
       },
       {
         "threshold": 0.8,
-        "in_scope_reach_llm": 5,
+        "in_scope_reach_llm": 6,
         "in_scope_total": 19,
         "out_of_scope_fall_back": 0,
         "out_of_scope_total": 0
       }
     ],
-    "lowest_in_scope_top_score": 0.6729,
+    "lowest_in_scope_top_score": 0.6707,
     "highest_out_of_scope_top_score": null,
     "chat": {
       "asked": 19,
       "errors": 0,
-      "answer_accuracy": 0.947,
-      "points_found": 0.95,
-      "citation_accuracy": 0.947,
-      "pass": 18,
-      "fail": 1,
+      "answer_accuracy": 1.0,
+      "points_found": 1.0,
+      "citation_accuracy": 1.0,
+      "pass": 19,
+      "fail": 0,
       "manual": 0,
       "answers": {
-        "correct": 18,
+        "correct": 19,
         "partly": 0,
-        "wrong": 1
+        "wrong": 0
       },
       "cached": 0,
-      "failures_by_cause": {
-        "retrieval": 1
-      }
+      "failures_by_cause": {}
     }
   }
 }

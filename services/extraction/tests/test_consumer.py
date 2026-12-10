@@ -22,9 +22,7 @@ def test_setup_declares_both_queues_with_their_bindings():
 
     consumer.setup(channel)
 
-    channel.exchange_declare.assert_called_once_with(
-        exchange="rag.topic", exchange_type="topic", durable=True
-    )
+    channel.exchange_declare.assert_called_once_with(exchange="rag.topic", exchange_type="topic", durable=True)
     declared = [c.kwargs for c in channel.queue_declare.call_args_list]
     assert declared == [
         {"queue": "extraction.documents", "durable": True},

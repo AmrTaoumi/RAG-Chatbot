@@ -13,7 +13,7 @@ PASSWORD = "correct horse"
 
 
 class FakeStore:
-    #Stands in for the database, so these tests run in CI without Postgres
+    # Stands in for the database, so these tests run in CI without Postgres
 
     def __init__(self):
         self.users = {}
@@ -123,6 +123,7 @@ def login(client, email=EMAIL, password=PASSWORD):
 
 # register
 
+
 def test_register_returns_201_with_user_id_and_email(client, db):
     r = register(client)
     assert r.status_code == 201
@@ -160,6 +161,7 @@ def test_register_stores_only_a_password_hash(client, db):
 
 
 # login
+
 
 def test_login_returns_access_token(client, key):
     register(client)
@@ -214,6 +216,7 @@ def test_failed_login_sets_no_cookie(client, db):
 
 # /auth/me
 
+
 def test_me_with_valid_token_returns_user(client):
     user_id = register(client).json()["user_id"]
     token = login(client).json()["access_token"]
@@ -240,12 +243,13 @@ def test_me_for_deleted_user_returns_401(client, db):
     r = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
     assert r.status_code == 401
 
+
 def test_register_rejects_email_with_display_name(client):
     assert register(client, email="Student <student@lancaster.ac.uk>").status_code == 422
 
 
 def test_login_matches_the_same_unicode_email_written_differently(client):
-    register(client, email="Á@lancaster.ac.uk")              # Á as one code point
+    register(client, email="Á@lancaster.ac.uk")  # Á as one code point
     assert login(client, email="Á@lancaster.ac.uk").status_code == 200  # A + accent
 
 
@@ -265,6 +269,7 @@ def test_login_with_broken_stored_hash_returns_401(client, db):
 
 
 # refresh
+
 
 def refresh(client, token):
     # send the token by hand, so a test can pick an old one
@@ -368,6 +373,7 @@ def test_refresh_without_cookie_returns_401(client):
 
 # logout
 
+
 def test_logout_returns_204_revokes_token_and_clears_cookie(client, db):
     token = logged_in(client)
     r = logout(client, token)
@@ -407,6 +413,7 @@ def test_logout_ends_only_that_session(client):
 
 
 # events
+
 
 def test_login_publishes_user_logged_in_after_saving(client, published):
     user_id = register(client).json()["user_id"]

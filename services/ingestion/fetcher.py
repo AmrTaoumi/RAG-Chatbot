@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 from urllib.parse import urlparse
+from urllib.robotparser import RobotFileParser
 
 import discovery
 
@@ -17,7 +18,7 @@ REQUIRED = ("url", "title")
 RETRY_STATUSES = {408, 429}  # a 4xx that may pass meaning every other 4xx is final
 
 # robots.txt per site
-robots_cache = {}
+robots_cache: dict[str, RobotFileParser] = {}
 
 
 class Unreadable(Exception):
@@ -29,7 +30,7 @@ def handle_discovered(body, client, user_agent, conn):
     # error or a 5xx from the site is not an Unreadable error, so the caller retries it
     message = parse(body)
     payload = message["payload"]
-    doc_id = hashlib.md5(payload["url"].encode()).hexdigest()
+    doc_id = hashlib.md5(payload["url"].encode(), usedforsecurity=False).hexdigest()
     context = f"doc_id={doc_id} correlationId={message['correlationId']}"
 
     path = PDF_DIR / f"{doc_id}.pdf"

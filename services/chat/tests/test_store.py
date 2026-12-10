@@ -1,3 +1,4 @@
+from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock
 
 from fastapi.testclient import TestClient
@@ -99,6 +100,7 @@ def test_add_message_without_citations_stores_empty_list():
     store.add_message(conn, "c1", "user", "question")
     assert conn.execute.call_args.args[1][4].obj == []
 
+
 def test_list_conversations_only_the_users_own_newest_first():
     conn = MagicMock()
     store.list_conversations(conn, "u123")
@@ -115,6 +117,18 @@ def test_list_messages_in_the_order_they_were_saved():
     assert "WHERE conversation_id = %s" in sql
     assert "ORDER BY created_at, role = 'assistant'" in sql
     assert values == ("c1",)
+
+
+def test_listed_created_at_is_utc_with_a_z():
+    conn = MagicMock()
+    created = datetime(2026, 12, 3, 11, 0, 0, 123456, tzinfo=timezone(timedelta(hours=1)))
+    conn.execute.return_value.fetchall.return_value = [{"id": "c1", "title": "t", "created_at": created}]
+    assert store.list_conversations(conn, "u123") == [{"id": "c1", "title": "t", "created_at": "2026-12-03T10:00:00Z"}]
+
+    conn.execute.return_value.fetchall.return_value = [
+        {"role": "user", "content": "q", "citations": [], "created_at": created}
+    ]
+    assert store.list_messages(conn, "c1")[0]["created_at"] == "2026-12-03T10:00:00Z"
 
 
 def test_delete_conversation_checks_id_and_owner_together():

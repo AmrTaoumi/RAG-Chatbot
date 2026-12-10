@@ -140,9 +140,7 @@ def test_robots_txt_is_fetched_once_per_site(conn):
 
 def test_uses_the_crawl_delay_from_robots_txt(monkeypatch, conn):
     delays = []
-    monkeypatch.setattr(
-        discovery, "polite_get", lambda client, url, delay: delays.append(delay) or client.get(url)
-    )
+    monkeypatch.setattr(discovery, "polite_get", lambda client, url, delay: delays.append(delay) or client.get(url))
     client, _ = site(robots="User-agent: *\nCrawl-delay: 9\n")
     fetcher.handle_discovered(discovered(), client, UA, conn)
     assert delays[-1] == 9

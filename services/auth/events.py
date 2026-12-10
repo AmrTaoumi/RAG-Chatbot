@@ -61,6 +61,4 @@ def publish_user_event(event_type, user_id):
             connection.close()
     except Exception as e:
         # %r because some pika errors have an empty message
-        logger.warning(
-            "could not publish %s correlationId=%s error=%r", event_type, event["correlationId"], e
-        )
+        logger.warning("could not publish %s correlationId=%s error=%r", event_type, event["correlationId"], e)

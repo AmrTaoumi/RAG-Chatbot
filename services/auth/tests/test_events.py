@@ -38,9 +38,7 @@ def sent(broker):
 def test_event_is_published_on_rag_topic_with_the_standard_envelope(broker, event_type, routing_key):
     events.publish_user_event(event_type, USER_ID)
 
-    broker.channel.exchange_declare.assert_called_once_with(
-        exchange="rag.topic", exchange_type="topic", durable=True
-    )
+    broker.channel.exchange_declare.assert_called_once_with(exchange="rag.topic", exchange_type="topic", durable=True)
     kw = sent(broker)
     assert kw["exchange"] == "rag.topic"
     assert kw["routing_key"] == routing_key

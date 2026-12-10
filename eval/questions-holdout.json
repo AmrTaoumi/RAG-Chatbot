@@ -1,7 +1,572 @@
 {
   "corpus": "MARP 2026-27, 18 documents as indexed on 2026-12-06",
-  "note": "Held-out set. Never tune a change on it: use questions.json for that. HO questions are near-miss out-of-scope questions that use regulation words (appeal, late, extension, penalty). In-scope H questions are written by someone who has not seen the tuning, in the same format as questions.json. Freeze the file before its first run.",
+  "note": "Held-out set. Never tune a change on it: use questions.json for that. H questions (37): one per page, from MARP pages that questions.json does not use, taken in a fixed random order (md5 of title and page; 2025-26 PGT and the table of changes left out); cover pages and one garbled formula page were skipped. Odd ids use the regulations' wording, even ids everyday wording. Each lists every page that answers it. Written from the chunk text only, without running search. HO questions are near-miss out-of-scope questions that use regulation words (appeal, late, extension, penalty). Freeze the file before its first run.",
   "questions": [
+    {
+      "id": "H1",
+      "category": "fact",
+      "question": "What is the maximum period of registration for a part-time MPhil?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 16,
+          "evidence": "The maximum period of registration shall be 60 months"
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "category": "paraphrase",
+      "question": "If the exceptional circumstances committee turns me down on my Masters, can the exam board overrule it?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 11,
+          "evidence": "Examination boards cannot, of themselves, reconsider or change decisions of the Exceptional Circumstances Committee"
+        }
+      ],
+      "stale": [
+        {
+          "doc": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 11,
+          "evidence": "Examination boards cannot, of themselves, reconsider or change decisions of the Exceptional Circumstances Committee"
+        }
+      ]
+    },
+    {
+      "id": "H3",
+      "category": "fact",
+      "question": "Can a research student appeal against the academic judgement of the examiners?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 53,
+          "evidence": "A student has no right of appeal against the academic judgement of the examiners"
+        },
+        {
+          "doc": "Academic Appeals",
+          "page": 3,
+          "evidence": "Academic judgement thus stands outside of these procedures"
+        }
+      ]
+    },
+    {
+      "id": "H4",
+      "category": "paraphrase",
+      "question": "Will I be able to get the recording of my PhD confirmation panel?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 9,
+          "evidence": "recordings are only available to students in case of appeal"
+        }
+      ]
+    },
+    {
+      "id": "H5",
+      "category": "fact",
+      "question": "Where can Physics students find the grouped module options for condonation?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 34,
+          "evidence": "grouped module options for the purposes of condonation can be found on the ASK Portal for Physics students"
+        }
+      ]
+    },
+    {
+      "id": "H6",
+      "category": "paraphrase",
+      "question": "I want to do my undergrad degree part-time, do I apply through UCAS?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Admissions",
+          "page": 4,
+          "evidence": "Applications for part-time undergraduate study are made direct to the Admissions Office"
+        }
+      ]
+    },
+    {
+      "id": "H7",
+      "category": "fact",
+      "question": "When can a student on an integrated PhD programme be confirmed as a PhD candidate?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 37,
+          "evidence": "normally after a minimum of twenty-four months from first registration"
+        }
+      ]
+    },
+    {
+      "id": "H8",
+      "category": "paraphrase",
+      "question": "Where are all the rules about studying and assessment actually written down?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Management of Standards and Quality",
+          "page": 6,
+          "evidence": "Detailed regulations governing study, assessment and award are set out in the"
+        },
+        {
+          "doc": "Introduction to MARP",
+          "page": 3,
+          "evidence": "contains the University’s academic regulations, policies and procedures"
+        }
+      ]
+    },
+    {
+      "id": "H9",
+      "category": "fact",
+      "question": "Within what time must external examiners submit their annual reports?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "External Examiner Procedures for Taught Programmes",
+          "page": 15,
+          "evidence": "within four weeks of the final examination board meeting"
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "category": "paraphrase",
+      "question": "Who looks at the external examiner reports for the regional partner colleges?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "External Examiner Procedures for Taught Programmes",
+          "page": 17,
+          "evidence": "a briefing on the general issues and themes arising from these reports is submitted to RPTC"
+        }
+      ]
+    },
+    {
+      "id": "H11",
+      "category": "fact",
+      "question": "At what stage must the risk of a proposed collaborative partnership be evaluated?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Collaborative Teaching Partnerships",
+          "page": 13,
+          "evidence": "An evaluation of the level of risk inherent in any proposed partnership must be made during this initial evaluation"
+        }
+      ]
+    },
+    {
+      "id": "H12",
+      "category": "paraphrase",
+      "question": "Do I actually have to turn up to teaching and placements on the medicine course?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Medical Degree Assessment Regulations",
+          "page": 3,
+          "evidence": "are mandatory requirements of the MBChB programme"
+        }
+      ]
+    },
+    {
+      "id": "H13",
+      "category": "fact",
+      "question": "What must the University establish about a proposed partner's legal powers?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Collaborative Teaching Partnerships",
+          "page": 15,
+          "evidence": "the proposed partner has the legal powers to do what it undertakes to do"
+        }
+      ]
+    },
+    {
+      "id": "H14",
+      "category": "paraphrase",
+      "question": "What makes something count as an exam rather than coursework?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 7,
+          "evidence": "A formal assessment undertaken in timed and controlled conditions"
+        }
+      ]
+    },
+    {
+      "id": "H15",
+      "category": "fact",
+      "question": "What are the criteria for progression from Year 3 to Year 4 on an Integrated Masters degree?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 10,
+          "evidence": "Progression from Year 3 to Year 4 on Integrated Masters degrees should be automatic"
+        },
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 11,
+          "evidence": "does not meet the requirement for progression from Year 3 to Year 4"
+        }
+      ]
+    },
+    {
+      "id": "H16",
+      "category": "paraphrase",
+      "question": "What happens if the two people marking my work give it really different marks?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 15,
+          "evidence": "ask a third internal marker to adjudicate"
+        },
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 11,
+          "evidence": "ask a third internal marker to adjudicate"
+        }
+      ]
+    },
+    {
+      "id": "H17",
+      "category": "fact",
+      "question": "Is a student entitled to a second oral examination when a resubmitted PhD thesis is examined?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 14,
+          "evidence": "A student is not entitled to a second oral defence"
+        },
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 53,
+          "evidence": "The examiners can require a student to attend a second viva voce"
+        }
+      ]
+    },
+    {
+      "id": "H18",
+      "category": "paraphrase",
+      "question": "Who decides whether my previous study counts towards my degree here?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Recognition of Prior Learning",
+          "page": 6,
+          "evidence": "Departments are responsible for considering and assessing all claims for RPL"
+        },
+        {
+          "doc": "Recognition of Prior Learning",
+          "page": 7,
+          "evidence": "Departments are responsible for ensuring that decisions on the award of credit through APL/APEL are ratified"
+        },
+        {
+          "doc": "Recognition of Prior Learning",
+          "page": 9,
+          "evidence": "APL/APEL credit is recommended by a department’s RPL Assessment Panel"
+        }
+      ]
+    },
+    {
+      "id": "H19",
+      "category": "fact",
+      "question": "Who takes the decision to submit a thesis for examination?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 10,
+          "evidence": "The decision to submit a thesis for examination is taken by the student"
+        },
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 17,
+          "evidence": "The decision to submit a thesis for examination is taken by the student"
+        }
+      ]
+    },
+    {
+      "id": "H20",
+      "category": "paraphrase",
+      "question": "How long after my degree results are confirmed will I get my transcript?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 21,
+          "evidence": "Within forty days of the ratification of degree results"
+        },
+        {
+          "doc": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 11,
+          "evidence": "Within forty days of the ratification of degree results"
+        },
+        {
+          "doc": "Medical Degree Assessment Regulations",
+          "page": 17,
+          "evidence": "Within forty days of the ratification of degree results"
+        }
+      ],
+      "stale": [
+        {
+          "doc": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 11,
+          "evidence": "Within forty days of the ratification of degree results"
+        }
+      ]
+    },
+    {
+      "id": "H21",
+      "category": "fact",
+      "question": "How many stations must a medical student pass in a standard 14-station OSCE?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Medical Degree Assessment Regulations",
+          "page": 24,
+          "evidence": "expresses it directly as 10/14 where a standard 14- station OSCE is used"
+        },
+        {
+          "doc": "Medical Degree Assessment Regulations",
+          "page": 5,
+          "evidence": "minimum station-pass requirement will normally be ten stations"
+        }
+      ]
+    },
+    {
+      "id": "H22",
+      "category": "paraphrase",
+      "question": "Can the uni change the rules before I've even got an offer?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Introduction to MARP",
+          "page": 9,
+          "evidence": "The University may change the regulations without any impact on its relationship with the applicant"
+        }
+      ]
+    },
+    {
+      "id": "H23",
+      "category": "table",
+      "question": "What does the grade code RC mean?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 22,
+          "evidence": "RC | Resit Compensated"
+        }
+      ]
+    },
+    {
+      "id": "H24",
+      "category": "paraphrase",
+      "question": "If I do a study abroad year on my integrated Masters, how many credits do I need to bring back?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 5,
+          "evidence": "bring back all 120 credits from their study abroad period"
+        }
+      ]
+    },
+    {
+      "id": "H25",
+      "category": "fact",
+      "question": "Within what period must a request for review of an Academic Progress Concerns Panel decision be lodged?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Study Regulations",
+          "page": 18,
+          "evidence": "Requests for review are ordinarily expected to be lodged within 15 calendar days"
+        }
+      ]
+    },
+    {
+      "id": "H26",
+      "category": "paraphrase",
+      "question": "If my appeal as a final-year undergrad succeeds, could I be allowed to retake the whole year?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Academic Appeals",
+          "page": 7,
+          "evidence": "Agreement to allow the student to retake the entire year"
+        }
+      ]
+    },
+    {
+      "id": "H27",
+      "category": "fact",
+      "question": "How must access and articulation partnerships be monitored?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Collaborative Teaching Partnerships",
+          "page": 22,
+          "evidence": "Such annual monitoring should be reported as part of the regular Annual Programme Review"
+        }
+      ]
+    },
+    {
+      "id": "H28",
+      "category": "paraphrase",
+      "question": "Do the marks I got at my old uni count towards my degree class here?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Recognition of Prior Learning",
+          "page": 9,
+          "evidence": "are not normally carried into the Lancaster programme"
+        }
+      ]
+    },
+    {
+      "id": "H29",
+      "category": "fact",
+      "question": "Where a programme has several external examiners, how should cohorts be sampled?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "External Examiner Procedures for Taught Programmes",
+          "page": 12,
+          "evidence": "each individual external examiner should be asked to look at a different cohort"
+        }
+      ]
+    },
+    {
+      "id": "H30",
+      "category": "paraphrase",
+      "question": "I heard about a European Doctorate, what is it?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Postgraduate Research Regulations",
+          "page": 41,
+          "evidence": "The European Doctorate is a qualification"
+        }
+      ]
+    },
+    {
+      "id": "H31",
+      "category": "fact",
+      "question": "Which modules must be passed for the award of a BSc (Hons) Chemistry?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 31,
+          "evidence": "students must pass all the modules CHEM4061, CHEM5061, CHEM5062, CHEM6061, CHEM6071"
+        }
+      ]
+    },
+    {
+      "id": "H32",
+      "category": "paraphrase",
+      "question": "If I fail part of Year 3 in medicine, do I have to redo the whole year or can I just resit the bits I failed?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Medical Degree Assessment Regulations",
+          "page": 7,
+          "evidence": "students may be required to undertake a targeted reassessment"
+        },
+        {
+          "doc": "Medical Degree Assessment Regulations",
+          "page": 10,
+          "evidence": "reassessment may take the form of targeted reassessment"
+        },
+        {
+          "doc": "Medical Degree Assessment Regulations",
+          "page": 24,
+          "evidence": "Limited deficiencies may lead to targeted reassessment"
+        },
+        {
+          "doc": "Medical Degree Assessment Regulations",
+          "page": 25,
+          "evidence": "Introduces targeted reassessment for eligible Year 3 students"
+        }
+      ]
+    },
+    {
+      "id": "H33",
+      "category": "fact",
+      "question": "Who is responsible for right to work checks for new external examiners?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "External Examiner Procedures for Taught Programmes",
+          "page": 13,
+          "evidence": "are responsible for managing right to work checks for each new external examiner"
+        }
+      ]
+    },
+    {
+      "id": "H34",
+      "category": "paraphrase",
+      "question": "What do I need to get onto a PhD?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Admissions",
+          "page": 6,
+          "evidence": "shall be good honours graduates of a recognised University"
+        }
+      ]
+    },
+    {
+      "id": "H35",
+      "category": "fact",
+      "question": "What are students required to do with their Lancaster email accounts?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Study Regulations",
+          "page": 3,
+          "evidence": "Students are required to regularly check their Lancaster email accounts"
+        }
+      ]
+    },
+    {
+      "id": "H36",
+      "category": "paraphrase",
+      "question": "How long does a course at a partner college last before it has to be approved again?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "Course Design, Development and Approval",
+          "page": 7,
+          "evidence": "programmes are validated for a specific number of years"
+        }
+      ]
+    },
+    {
+      "id": "H37",
+      "category": "fact",
+      "question": "To whom are external examiners responsible?",
+      "expect": "answer",
+      "expected": [
+        {
+          "doc": "External Examiner Procedures for Taught Programmes",
+          "page": 8,
+          "evidence": "External examiners are responsible to Lancaster University through the Committee of Senate"
+        }
+      ]
+    },
     {
       "id": "HO1",
       "category": "out_of_scope",

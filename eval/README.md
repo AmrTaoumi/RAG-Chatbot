@@ -86,10 +86,14 @@ python eval/run_eval.py run --label holdout-before --questions eval/questions-ho
 
 `--questions` works with `run` and `regrade`. The file is saved in the result, so `regrade` and `compare` use the right one.
 
-- `HO1`–`HO16` are near-miss out-of-scope questions. They use regulation words (appeal, late, extension, penalty) but ask about things MARP does not cover. The threshold holds if they all score below `SCORE_THRESHOLD` with a clear margin. Before the first run, search the `chunks` table for each topic to confirm MARP really does not cover it.
-- In-scope `H` questions (25–30) go in the same format as `questions.json`, with `expected` and an `evidence` phrase.
-
+- `H1`–`H37` are in-scope questions, one per page, on MARP pages that `questions.json` does not use. Nobody chose the pages: they were taken in a fixed random order (`md5` of title and page; the 2025-26 PGT regulations and the table of changes left out), skipping only cover pages and one garbled formula page. Odd ids use the regulations' wording, even ids everyday wording. Each question lists every page that answers it, and every `evidence` phrase was checked against the `chunks` table on 2026-12-10. They were written from the chunk text only, without running search. They have no answer patterns yet, so they measure retrieval only.
+- `HO1`–`HO16` are near-miss out-of-scope questions. They use regulation words (appeal, late, extension, penalty) but ask about things MARP does not cover. The threshold holds if they all score below `SCORE_THRESHOLD` with a clear margin. A text search of the `chunks` table on 2026-12-10 found none of these topics. HO6 (graduation tickets) and HO7 (counselling) are the closest: MARP mentions ceremonies and counselling, but not tickets or booking.
 - Freeze the file before its first run. Never pick a value or a design from its results: that turns it into a second dev set.
+
+Pass and fail rules, written down before the first run:
+
+- **PR #88 retrieval (test A).** Run the H questions on develop and on #88 (re-index between them), then `compare`. Count the questions whose rank got better and the ones whose rank got worse. #88's gain is real if better beats worse with a two-sided sign test p < 0.05 (for example 9–1, 10–2 or 12–3; 9–2 is not enough) and hit@8 does not drop. If better and worse come out about even, the gain on `questions.json` was overfit. Counting every rank change, not only moves across rank 8, gives the test more power.
+- **`SCORE_THRESHOLD` 0.58 (test B).** It holds if every HO question's top score is below 0.58 with a margin of at least 0.02 (so below 0.56). If any HO question scores 0.58 or more, the threshold is overfit and the fallback depends only on the prompt. A score between 0.56 and 0.58 is too close to call a pass.
 
 Judge a change by which questions flip, not by the headline percentage. With about 50 questions, a real gain needs roughly 6–0 or 8–1 net flips. One `--chat` run moves by ±1–2 questions on its own (P3 flipped in both directions with no change that touches it), so repeat answer runs before believing a small gain.
 

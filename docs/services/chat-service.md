@@ -1,18 +1,26 @@
 Service Name: chat (port 8004)
 
 Responsibility:
-  Answers a question from the retrieved chunks. Asks retrieval for the top `TOP_K` chunks (default 12, 1–20); if none are returned or the best `score` is below `SCORE_THRESHOLD` (default `0.58`), returns the fallback "not certain / no source found" without calling the LLM. Otherwise builds a numbered prompt, calls the LLM, keeps only citations `[n]` that point to a retrieved chunk, and renumbers them. An answer with no valid citation also becomes the fallback.
+  Answers a logged-in user's question from the retrieved chunks and saves it in the user's conversation history. Asks retrieval for the top `TOP_K` chunks (default 12, 1–20); if none are returned or the best `score` is below `SCORE_THRESHOLD` (default `0.58`), returns the fallback "not certain / no source found" without calling the LLM. Otherwise builds a numbered prompt, calls the LLM, keeps only citations `[n]` that point to a retrieved chunk, and renumbers them. An answer with no valid citation also becomes the fallback.
 
 Data Owned:
-  - None. Chat has no database access (no `DATABASE_URL`). A semantic cache is planned for Sprint 2 (Tier 2, `docs/features/design-tier2-rate-limit-cache.md`).
+  - `conversations` table (`id`, `user_id`, `title` = first 100 characters of the first question, `created_at`; one row per conversation)
+  - `messages` table (`conversation_id`, `role` user or assistant, `content`, `citations`, `created_at`; the question and the answer are saved as two messages)
+  - `semantic_cache` and `rate_limits` tables (Tier 2, `docs/features/design-tier2-rate-limit-cache.md`). Created on startup but not used yet
+  - All tables are created on startup with `CREATE TABLE IF NOT EXISTS`
 
 API Endpoints:
   - [GET] /health - liveness check
-  - [GET] / - serves the web UI (static page bundled with this service, assets under `/static/`; it calls `POST /chat` on the same origin)
-  - [POST] /chat - answer a `question`; returns `answer` plus `citations` (title, url, page), or "not certain / no source found" with empty citations. Errors: `422` empty question, `503` retrieval unavailable, `502` language model unavailable
+  - [GET] / - serves the web UI (static page bundled with this service, assets under `/static/`; it calls `POST /chat` and the `/conversations` endpoints on the same origin, and logs in through auth)
+  - [POST] /chat - needs `Authorization: Bearer <access token>`. Answer a `question`, with an optional `conversation_id` to continue a conversation; returns `answer` plus `citations` (title, url, page) and `conversation_id`, or "not certain / no source found" with empty citations. Errors: `401` no token or invalid or expired token, `404` conversation not found or belongs to another user, `422` empty question, `503` retrieval unavailable, `502` language model unavailable
+  - [GET] /conversations - needs a token. The user's own conversations, newest first
+  - [GET] /conversations/{id}/messages - needs a token. The messages of one of the user's conversations, oldest first. Errors: `404` conversation not found or belongs to another user
+  - [DELETE] /conversations/{id} - needs a token. Deletes one of the user's conversations and its messages; `204`. Errors: `404` conversation not found or belongs to another user
 
 Communicates With:
-  - Web UI (REST, the browser loads `GET /` and calls `POST /chat`)
+  - Web UI (REST, the browser loads `GET /` and calls `POST /chat` and the `/conversations` endpoints with the access token)
+  - auth (no network call; chat checks every access token with auth's public key, Docker secret `jwt_public_key` mounted at `JWT_PUBLIC_KEY_PATH`. The user ID comes only from the token's `sub` claim)
+  - postgres (SQL, reads and writes `conversations` and `messages`; `DATABASE_URL`)
   - retrieval (REST, `GET /search` with `k=TOP_K` (default 12) and an `X-Correlation-ID` header; URL set by `RETRIEVAL_URL`)
   - OpenRouter LLM (REST, generates the answer from the prompt; model set by `OPENROUTER_MODEL`, default `nvidia/nemotron-3.5-super-vl:free`; URL set by `OPENROUTER_URL`, default OpenRouter's; up to 5 attempts with 1, 2, 4, 8 s backoff on network errors, 429 and 5xx)
   - RabbitMQ (Events, publishes `AnswerGenerated`; no consumer yet)

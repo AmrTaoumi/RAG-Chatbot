@@ -54,7 +54,7 @@ Each question is sent to retrieval `GET /search` with `k=20`. A result matches w
 | Measure | Meaning |
 |---------|---------|
 | rank | Position of the expected source in the 20 results, or `miss`. For `multi` questions every listed source is needed, so rank is the worst of them. |
-| hit@1, hit@3, hit@8, hit@12 | Share of questions whose rank is at most 1, 3, 8 or 12. **hit@`TOP_K` is the one that matters for answers**: chat sends only the top `TOP_K` chunks to the LLM (12 by default, 8 before `TOP_K` became a setting). Every run keeps hit@8, so runs made with different `TOP_K` values can still be compared. |
+| hit@1, hit@3, hit@8, hit@`TOP_K` | Share of questions whose rank is at most 1, 3, 8 or `TOP_K` (hit@15 by default). **hit@`TOP_K` is the one that matters for answers**: chat sends only the top `TOP_K` chunks to the LLM (15 by default since 2026-12-11, 12 from PR #96, 8 before `TOP_K` became a setting). Every run keeps hit@8, so runs made with different `TOP_K` values can still be compared. |
 | MRR | Mean of 1/rank (0 for a miss). Moves even when a source goes from rank 6 to 2, so small improvements show. |
 | stale ranked above current | `version` questions where the 2025-26 page outranked the 2026-27 one. |
 | threshold sweep | For each threshold: how many in-scope questions have a top score high enough to reach the LLM, and how many out-of-scope questions fall back. Use it to choose `SCORE_THRESHOLD`: the right value lets all in-scope questions through and stops all out-of-scope ones. |
@@ -135,7 +135,7 @@ Every failed answer gets a **likely cause**, worked out from the retrieval rank,
 | cache | Served from cache after a re-index (`--expect-uncached`) | cache invalidation |
 | service | `/chat` returned an error (502 LLM, 503 retrieval) | the failing service |
 
-The rank comes from the eval's own `/search` call. It is the same search chat makes (same question, same index), so it shows what chat sent to the LLM. The run must grade with chat's `SCORE_THRESHOLD` and `TOP_K`, or the causes will be wrong. It reads both from the repo's `.env`, the file chat gets them from, and falls back to chat's defaults (0.58 and 12) when they are not set there. It prints the values it uses and where each came from, and saves them in the result. Pass `--threshold` or `--top-k` only when the stack runs with other values, for example a second stack started from another folder. After editing `.env`, run `docker compose up -d` so chat is recreated with the new values. The runner reads only these two keys from `.env`. A result without `top_k` is treated as `TOP_K` 8, chat's fixed value before it became a setting; `regrade --top-k` overrides the saved value.
+The rank comes from the eval's own `/search` call. It is the same search chat makes (same question, same index), so it shows what chat sent to the LLM. The run must grade with chat's `SCORE_THRESHOLD` and `TOP_K`, or the causes will be wrong. It reads both from the repo's `.env`, the file chat gets them from, and falls back to chat's defaults (0.58 and 15) when they are not set there. It prints the values it uses and where each came from, and saves them in the result. Pass `--threshold` or `--top-k` only when the stack runs with other values, for example a second stack started from another folder. After editing `.env`, run `docker compose up -d` so chat is recreated with the new values. The runner reads only these two keys from `.env`. A result without `top_k` is treated as `TOP_K` 8, chat's fixed value before it became a setting; `regrade --top-k` overrides the saved value.
 
 The patterns cannot judge everything. Every chat run also writes a review sheet (`results/<run>.md`) with the expected points ticked or not, the answer, its citations and a "Your verdict" line. Read every answer that is not `correct`. If a correct answer was marked wrong because it was worded differently, widen the pattern in `questions.json` and re-grade the saved run, with no new LLM calls:
 
@@ -177,6 +177,14 @@ results/
     pr96/                PR #96 (TOP_K 12, built on #88)
       full-chat.json/.md
     prompt-two-sources/  develop after #96, with the prompt asking for two sources (8ad51a7)
+      retrieval.json
+      full-chat.json/.md
+      full-chat-8000.json/.md
+    prompt-v3/           prompt-two-sources plus two lines: exact figures, follow worked examples (TOP_K 12)
+      smoke.json/.md
+      smoke-high-effort.json/.md
+    prompt-v3-topk15/    prompt-v3 with TOP_K 15, chat's default since 2026-12-11
+      smoke.json/.md
       full-chat.json/.md
   holdout/               questions-holdout.json
     develop/
@@ -190,6 +198,12 @@ results/
       fallback.json/.md
     prompt-two-sources/  as devset/prompt-two-sources
       chat-a.json/.md
+      chat-b.json/.md
+      h1.json/.md
+      fallback.json/.md
+    prompt-v3-topk15/    as devset/prompt-v3-topk15
+      chat-a.json/.md
+      chat-b.json/.md
       fallback.json/.md
 ```
 
@@ -201,12 +215,16 @@ The same file name in two version folders is a before-and-after pair, so compare
 | `retrieval-recheck` | The same run repeated on a fresh index on 2026-12-10, to show the numbers reproduce. They came out identical. |
 | `core-chat` | Answers to the 16 core questions. |
 | `full-chat` | Answers to every question. |
+| `full-chat-8000` | `full-chat` asked again after chat's `MAX_TOKENS` went from 4000 to 8000. |
 | `chat-a`, `chat-b` | Answers to H1–H18 and H19–H37. The held-out answer test was split in two to fit the daily quota. |
+| `h1` | H1 asked alone, because it errored in `chat-a`. |
 | `fallback` | HO1–HO16 asked through chat. |
+| `smoke` | A few catalogue questions asked to try a change before a full run: 10 in `prompt-v3`, 5 in `prompt-v3-topk15`. |
+| `smoke-high-effort` | The `prompt-v3` smoke questions asked again with `OPENROUTER_REASONING_EFFORT=high`. |
 
 A new run is saved as `results/<date>-<time>-<label>.json`, plus a `.md` review sheet when it asked chat. Move a run worth keeping into its folder under one of the names above, and add a version folder for new code, for example `devset/prompt-v2/`. Keep a run's `.json` and `.md` together. The `label` field inside a file still holds the name it was run under.
 
-Runs made before `TOP_K` became a setting used 8 chunks, except `devset/pr96`, which used 12. Their value was added to `config.top_k` afterwards. The `prompt-two-sources` runs used 12 and recorded it themselves. They ran with chat's `MAX_TOKENS` at 4000, before it was raised to 8000.
+Runs made before `TOP_K` became a setting used 8 chunks, except `devset/pr96`, which used 12. Their value was added to `config.top_k` afterwards. The `prompt-two-sources` runs used 12 and recorded it themselves. `full-chat`, `chat-a` and `fallback` ran with chat's `MAX_TOKENS` at 4000, before it was raised to 8000. `retrieval`, `full-chat-8000`, `chat-b` and `h1` ran on 2026-12-11 with 8000. The `prompt-v3` smoke runs used `TOP_K` 12 and the `prompt-v3-topk15` runs 15, all with `MAX_TOKENS` 8000.
 
 The `git` field in a result is the commit the runner ran from, not the code of the stack it asked. The pr88 runs were made from a worktree of the PR branch, so their `git` field shows the eval branch.
 
@@ -219,6 +237,12 @@ The `git` field in a result is the commit the runner ran from, not the code of t
 | `devset/pr88/full-chat.json` | accuracy 0.870, citation 0.852, 2 pages 0.551 |
 | `devset/pr96/full-chat.json` | accuracy 0.925, citation 0.887, 2 pages 0.468, 2 LLM errors (502) |
 | `devset/prompt-two-sources/full-chat.json` | accuracy 0.882, citation 0.902, 2 pages 0.867, 3 LLM errors (502) |
+| `devset/prompt-two-sources/retrieval.json` | hit@12 0.938, MRR 0.556 (same as #96: the index did not change) |
+| `devset/prompt-two-sources/full-chat-8000.json` | accuracy 0.870, citation 0.907, 2 pages 0.837, no errors |
+| `devset/prompt-v3/smoke.json` | 8/10 correct, 2 pages 0.9 |
+| `devset/prompt-v3/smoke-high-effort.json` | 8/10 correct, 2 pages 0.7 |
+| `devset/prompt-v3-topk15/smoke.json` | 3/5 correct |
+| `devset/prompt-v3-topk15/full-chat.json` | accuracy 0.926, citation 0.944, 2 pages 0.796, hit@15 0.979, no errors |
 | `holdout/develop/retrieval.json` | hit@1 0.568, hit@8 0.946, MRR 0.692 |
 | `holdout/pr88/retrieval.json` | hit@1 0.649, hit@8 0.919, MRR 0.748 |
 | `holdout/develop/chat-a` + `chat-b` | 35/37 correct, 34/37 cite the expected page |
@@ -226,6 +250,11 @@ The `git` field in a result is the commit the runner ran from, not the code of t
 | `holdout/pr88/fallback.json` | 16/16 fall back |
 | `holdout/prompt-two-sources/chat-a.json` | 16/17 correct and 1 LLM error, citation 0.882, 2 pages 0.765 (`holdout/pr88/chat-a`: 0.444) |
 | `holdout/prompt-two-sources/fallback.json` | 15/16 fall back |
+| `holdout/prompt-two-sources/chat-b.json` | 19/19 correct, citation 1.0, 2 pages 0.737 (`holdout/pr88/chat-b`: 0.421) |
+| `holdout/prompt-two-sources/h1.json` | 1/1 correct, 1 cited page |
+| `holdout/prompt-v3-topk15/chat-a.json` | 17/18 correct, citation 0.889, 2 pages 0.833, no errors |
+| `holdout/prompt-v3-topk15/chat-b.json` | 19/19 correct, citation 1.0, 2 pages 0.684, no errors |
+| `holdout/prompt-v3-topk15/fallback.json` | 16/16 fall back |
 
 ### Reading and comparing them
 
@@ -235,9 +264,14 @@ Compare a before and an after run with the same questions:
 python eval/run_eval.py compare eval/results/devset/develop/retrieval.json eval/results/devset/pr88/retrieval.json
 python eval/run_eval.py compare eval/results/holdout/develop/chat-a.json eval/results/holdout/pr88/chat-a.json
 python eval/run_eval.py compare eval/results/devset/pr96/full-chat.json eval/results/devset/prompt-two-sources/full-chat.json
+python eval/run_eval.py compare eval/results/devset/pr96/full-chat.json eval/results/devset/prompt-two-sources/full-chat-8000.json
+python eval/run_eval.py compare eval/results/devset/prompt-two-sources/full-chat-8000.json eval/results/devset/prompt-v3-topk15/full-chat.json
+python eval/run_eval.py compare eval/results/devset/prompt-two-sources/full-chat.json eval/results/devset/prompt-two-sources/full-chat-8000.json
 ```
 
-`holdout/prompt-two-sources/chat-a` compares with `holdout/pr88/chat-a`, but `TOP_K` also changed between them (8 to 12), so that comparison mixes two changes.
+The last line compares two runs of the same prompt, so it shows how much one run moves on noise alone.
+
+`holdout/prompt-two-sources/chat-a` and `chat-b` compare with `holdout/pr88/chat-a` and `chat-b`, but `TOP_K` also changed between them (8 to 12), so those comparisons mix two changes. The same holds for `holdout/prompt-v3-topk15` against `holdout/prompt-two-sources`: the prompt lines and `TOP_K` (12 to 15) changed together.
 
 `compare` prints the metrics side by side, the threshold line for each run, and two lists: questions that got `better` and questions that got `worse`. Rank lines (`rank 9 -> 5`) are retrieval and answer lines (`answer wrong -> correct`) are grading. Count those lists for the sign test; the headline numbers alone hide noise. For the held-out answer test, compare `chat-a` and `chat-b` separately and add the counts.
 
@@ -265,6 +299,65 @@ Commit `8ad51a7` labels each chunk in the prompt with its document and page, and
 - **Errors:** every LLM error was `finish_reason: length`, the model spending all 4000 `MAX_TOKENS` on thinking. After raising it to 8000, the four questions that had errored (F12, F17, T2, H1) all answered, using 3,369–6,184 tokens and taking 35–85 seconds.
 
 V2's answer pattern was widened on 2026-12-10 to also accept "condonation … replaced by compensation". All catalogue answer runs were re-graded with it; no earlier number changed.
+
+### What the re-run found (2026-12-11)
+
+The catalogue was asked again with the same prompt and `MAX_TOKENS` 8000 (`full-chat-8000`), and H1 and H19–H37 were asked for the first time with the new prompt. These rules were set before the run:
+
+- A question is a real regression if it fails in both new-prompt runs and passed in `pr96`.
+- Accuracy holds if there is at most 1 real regression and at least 47 answers are correct.
+- 2 cited pages holds if at least 0.85 of the answers cite 2 or more pages, and every answer citing one page is a fact that one page answers.
+- Change the prompt only if the padding repeats, 2 or more answers pad, or normal questions cite fewer than 2 pages.
+
+The supervisor agreed that a simple question answered from one page may cite one page, as long as most answers cite at least 2.
+
+- **Errors: fixed.** No errors in either run at 8000. F12 is now correct. F17 is partly correct, as in `pr96`, because its page ranks 13th. T2 now answers, but wrongly. H1 is correct.
+- **Noise: low.** The two runs of the same prompt gave the same verdict on every question both answered.
+- **Accuracy: slightly lower on the catalogue, unchanged on the held-out set.** 47 correct at 8000, against 49 for the old prompt.
+  - **M2:** partly correct in both new runs. It leaves out the 9.0 rule. This is the one real regression.
+  - **P6:** wrong in both new runs, but the old prompt also got it wrong in 2 of its 3 runs (`develop`, `pr88`). The question is flaky, so this is not caused by the prompt.
+  - **T2:** turns a B+ handed in one day late into B, not C+. This is one sample, because the first run errored.
+  - **N2:** at 8000 it says there is "no single fixed penalty: departments determine their own", which a reader would mark correct. The built-in check for "does not give the detail" did not accept "no single fixed" at first and graded it partly. With the check widened (below), 47 are correct, which meets the rule.
+  - **Held-out set:** 36 of 37 correct, the same as `pr88`. No held-out answer got worse.
+- **2 cited pages: met for normal questions, 0.85 just missed.** 0.837 on the catalogue (41 of 49) and 27 of 37 on the held-out set (0.730, against 16 of 37 for `pr88`). Every answer still citing one page asks for one fact that one page answers: F5, F6, F9, P3, P6, T2, N2, N3 and H1, H4, H5, H6, H14, H23, H24, H25, H28, H35. All are correct except P6 and T2, which fail for the reasons above.
+- **Padding: gone.** At 8000, N2 no longer cites the page a section begins on. The only extra citation is F2 citing the 2025-26 copy of the same page, which the old prompt also does, because both PGT versions are indexed.
+- **Decision: keep the prompt.** A softer rule ("two sources only when more than one page is relevant") would target padding, which no longer shows. It would not fix M2 or T2.
+
+The check for "does not give the detail" was widened on 2026-12-11 to accept "no single, set, fixed, exact or particular …", and answers are now graded with markdown `*` and Unicode hyphens removed. All answer runs were re-graded with it. Only `full-chat-8000` changed: N2 went from partly to correct.
+
+### What the prompt lines and `TOP_K` 15 found (2026-12-11)
+
+`full-chat-8000` left the catalogue at 47 of 54 correct (0.870), under the 0.90 goal. Two causes stood out:
+
+- **The LLM left out or misapplied a figure.** M2 leaves out the 9.0 rule. T2 turns a B+ handed in one day late into B, although the worked examples on the same page give C+.
+- **The answer was just outside the 12 chunks chat sends.** F17's page ranks 13th. P6's page ranks 2nd, but the chunk that defines collusion is 14th.
+
+Two changes target them:
+
+- Two lines added to the system prompt (`services/chat/prompt.py`): state the exact figures, marks, grades and time limits the context gives for each part of the question, and apply a rule the same way as the worked examples in the context.
+- `TOP_K` raised from 12 to 15, now chat's default. The LLM gets 3 more chunks per question.
+
+Smoke runs came first:
+
+- **Prompt lines at `TOP_K` 12** (`prompt-v3/smoke`, 10 questions): 8 correct. T2 now gives C+. M2 is still partly correct and P6 still wrong.
+- **The same 10 with `OPENROUTER_REASONING_EFFORT=high`** (`prompt-v3/smoke-high-effort`): also 8 correct and about as fast (21 s per answer against 24 s), but 7 answers cite 2 pages against 9. Chat keeps the model's default effort.
+- **`TOP_K` 15** (`prompt-v3-topk15/smoke`, 5 questions): F17, P6 and M2 correct. P5 is wrong and M3 partly correct, as before.
+
+The full runs then used both changes:
+
+- **Catalogue: 50 of 54 correct (0.926), from 47 (0.870).**
+  - Better: F17, P6, T2 and M2.
+  - Worse: N2, a grading miss. It says the regulations "do not prescribe a fixed penalty" and that departments set their own, which the check for "does not give the detail" does not accept. Read by hand, 51 are correct.
+  - Sign test on 4 better and 1 worse: p = 0.375 (0.125 without N2). This run alone does not prove the gain, so the held-out runs are the check.
+  - Still failing: P5 (ChatGPT) says no source gives a rule on AI, because the passage on AI-generated work does not reach the LLM. T5 (distinction and merit marks) says the context does not give them: their page is not in the 20 results. M3 leaves out the two-week limit for a Stage 2 review, as in every run. A2 is read by hand.
+- **Held-out set: unchanged.** 36 of 37 correct, as with `prompt-two-sources`. H1, which errored in `prompt-two-sources/chat-a`, is correct. H18 is wrong in both, because its page is not retrieved. No held-out answer got worse.
+- **Fallback: 16 of 16.** HO7 now falls back. The 3 extra chunks did not make the LLM answer out-of-scope questions.
+- **Citation accuracy:** 0.907 to 0.944 on the catalogue.
+- **2 cited pages: met for normal questions.** 0.796 on the catalogue (39 of 49, from 41) and 28 of 37 on the held-out set (from 27). This is under the 0.85 set for the re-run, but every answer citing one page asks for one fact that one page answers, which the supervisor accepts. The one-page answers are F5, F6, F9, P6, T1, T2, T8, N2, N3 and H1, H5, H6, H23, H25, H28, H31, H35, H37. All are correct except P5, which fails for the reason above.
+- **Errors: none** in 108 questions.
+- **Speed:** catalogue answers took 16.5 s on average, against 12.3 s at `TOP_K` 12 (median 14.7 s against 12.2 s). Held-out `chat-b` answers took 14.7 s against 13.7 s.
+- **Caution:** both changes were chosen by reading catalogue failures, so part of the catalogue gain may be fitted to those questions. The held-out set was not used to choose them, and it stayed at 36 of 37 and 16 of 16. The two changes ran together, so the full runs cannot split the gain. The smoke runs credit T2 to the prompt lines, and F17, P6 and M2 to `TOP_K` 15.
+- **Decision: keep both.** `TOP_K` 15 is chat's default in the code, `.env.example` and the docs.
 
 ## Cache check (Tier 2)
 

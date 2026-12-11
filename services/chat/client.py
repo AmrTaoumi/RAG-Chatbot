@@ -51,6 +51,10 @@ def ask(messages, temperature=0.2):
         "temperature": temperature,
         "messages": messages,
     }
+    # OPENROUTER_REASONING_EFFORT (low, medium or high) sets how hard the model thinks; unset uses the model's default
+    effort = os.environ.get("OPENROUTER_REASONING_EFFORT")
+    if effort:
+        body["reasoning"] = {"effort": effort}
 
     logger.debug("OpenRouter request model=%s max_tokens=%d", model, body["max_tokens"])
     start = time.monotonic()
@@ -85,8 +89,9 @@ def ask(messages, temperature=0.2):
 
             usage = data.get("usage", {})
             logger.info(
-                "OpenRouter success model=%s attempt=%d elapsed=%.2fs prompt_tokens=%s completion_tokens=%s",
+                "OpenRouter success model=%s effort=%s attempt=%d elapsed=%.2fs prompt_tokens=%s completion_tokens=%s",
                 model,
+                effort or "default",
                 attempt,
                 time.monotonic() - start,
                 usage.get("prompt_tokens"),

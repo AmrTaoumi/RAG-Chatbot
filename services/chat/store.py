@@ -7,6 +7,8 @@ TITLE_MAX = 100
 
 
 TABLES = [
+    # db/init/001_chunks.sql enables pgvector too, but chat should not depend on it for semantic_cache
+    "CREATE EXTENSION IF NOT EXISTS vector",
     """
     CREATE TABLE IF NOT EXISTS conversations (
         id         TEXT PRIMARY KEY,
@@ -27,6 +29,29 @@ TABLES = [
     )
     """,
     "CREATE INDEX IF NOT EXISTS messages_conversation_id_idx ON messages (conversation_id, created_at)",
+    # Tier 2 semantic cache: one row per answered question, shared by all users and holding no user data.
+    # No vector index: the cache stays small, and an HNSW index filtered on expires_at could miss rows.
+    """
+    CREATE TABLE IF NOT EXISTS semantic_cache (
+        id         TEXT PRIMARY KEY,
+        question   TEXT NOT NULL,
+        embedding  vector(384) NOT NULL,
+        answer     TEXT NOT NULL,
+        citations  JSONB NOT NULL DEFAULT '[]',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        expires_at TIMESTAMPTZ NOT NULL
+    )
+    """,
+    # Tier 2 rate limits: one counter per key and fixed window. The primary key makes each count
+    # one atomic INSERT ... ON CONFLICT (key, window_start) DO UPDATE.
+    """
+    CREATE TABLE IF NOT EXISTS rate_limits (
+        key          TEXT NOT NULL,
+        window_start TIMESTAMPTZ NOT NULL,
+        count        INTEGER NOT NULL DEFAULT 0,
+        PRIMARY KEY (key, window_start)
+    )
+    """,
 ]
 
 

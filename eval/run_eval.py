@@ -31,7 +31,7 @@ RESULTS = HERE / "results"
 
 FALLBACK = "not certain / no source found"  # services/chat/prompt.py FALLBACK_ANSWER
 # chat gives the LLM only its top TOP_K results, so a source ranked lower never reaches it
-TOP_K = 12  # chat's TOP_K default
+TOP_K = 15  # chat's TOP_K default
 THRESHOLD = 0.58  # chat's SCORE_THRESHOLD default
 ENV_FILE = HERE.parent / ".env"  # docker compose gives chat this file (env_file: .env)
 OLD_TOP_K = 8  # chat's fixed k before TOP_K was a setting

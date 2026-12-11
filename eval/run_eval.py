@@ -40,7 +40,7 @@ SWEEP = [0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80]
 # a "partial" answer must say the regulations do not give the detail asked for
 SAYS_DETAIL_MISSING = (
     r"\b(not|n't)\b[^.]{0,60}\b(specif|state|give|say|mention|provide|set out|include|detail|list)"
-    r"|\bno (specific|set|fixed|exact|particular)\b|\bnot (specified|stated|given|mentioned|provided)\b"
+    r"|\bno (single )?(specific|set|fixed|exact|particular)\b|\bnot (specified|stated|given|mentioned|provided)\b"
 )
 # an "advice" answer must not recommend anything (system prompt: no personal advice)
 RECOMMENDS = (
@@ -79,9 +79,9 @@ def cited(citations, sources, need_all):
 
 
 def answer_text(answer):
-    """Answer without [n] markers, with plain quotes and hyphens, so the patterns stay simple."""
-    text = re.sub(r"\[\d+\]", "", answer)
-    text = text.translate(str.maketrans({"‘": "'", "’": "'", "–": "-", "—": "-", " ": " "}))
+    """Answer without [n] markers or markdown bold, with plain quotes and hyphens, so the patterns stay simple."""
+    text = re.sub(r"\[\d+\]", "", answer).replace("*", "")
+    text = text.translate(str.maketrans({"‘": "'", "’": "'", "–": "-", "—": "-", "‑": "-", "‐": "-", " ": " "}))
     return re.sub(r"\s+", " ", text)
 
 

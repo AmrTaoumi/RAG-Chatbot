@@ -47,6 +47,13 @@ def test_system_prompt_asks_for_two_pages_and_the_newest_version():
     assert "follow the most recent year" in system_content
 
 
+def test_system_prompt_asks_for_exact_figures_and_to_follow_worked_examples():
+    system_content = build_messages("q", FAKE_SNIPPETS)[0]["content"]
+
+    assert "State the exact figures" in system_content
+    assert "apply the rule the same way as the examples" in system_content
+
+
 # --- extract_citations ---------------------------------------------------
 
 

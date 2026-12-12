@@ -21,15 +21,17 @@
 ## B. Where it fits
 
 - **New:** no new service. Both parts live in chat, the only service that calls the LLM.
-- **Changed:** chat (8004) gets a database connection, embeds questions with `BAAI/bge-small-en-v1.5` (same model and query prefix as retrieval), checks both limits and consumes `ChunksIndexed`. The DB gets two tables (section C).
-- **Unchanged:** ingestion, extraction, indexing, retrieval.
+- **Changed:**
+  - chat (8004) gets a database connection, embeds questions with `BAAI/bge-small-en-v1.5` (same model and query prefix as retrieval), checks both limits and consumes `ChunksIndexed`. The DB gets two tables (section C).
+  - indexing publishes `ChunksIndexed` with `mandatory=True` and publisher confirms, now that chat consumes it, and declares chat's queue `chat.chunks-indexed` on startup.
+- **Unchanged:** ingestion, extraction, retrieval.
 
 ```mermaid
 flowchart LR
     UI([Web UI<br/>served by chat])
     CHAT[chat-service<br/>rate limits + semantic cache]
     RET[retrieval-service]
-    PIPE[ingestion, extraction,<br/>indexing - unchanged]
+    PIPE[ingestion, extraction,<br/>indexing - only indexing changed]
     MQ{{RabbitMQ<br/>exchange rag.topic}}
     DB[(Postgres + pgvector<br/>+ semantic_cache, rate_limits)]
     LLM[OpenRouter LLM<br/>20/min, 50/day]
@@ -53,7 +55,7 @@ flowchart LR
     class CHAT,DB changed
 ```
 
-Orange = new (rate limits R, cache A2/A7, cache invalidation C). Yellow border = changed (chat, DB). Blue (A) and green (B) are the flows from `docs/architecture/architecture-event-flow.md`, renumbered to include the new cache steps (A2, A7), with the pipeline services collapsed into one box. On a cache hit, chat skips A3–A6.
+Orange = new (rate limits R, cache A2/A7, cache invalidation C). Yellow border = changed (chat, DB). In the pipeline box only indexing changes, to publish `ChunksIndexed` with `mandatory=True`. Blue (A) and green (B) are the flows from `docs/architecture/architecture-event-flow.md`, renumbered to include the new cache steps (A2, A7), with the pipeline services collapsed into one box. On a cache hit, chat skips A3–A6.
 
 ## C. Interfaces
 

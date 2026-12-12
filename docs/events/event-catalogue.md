@@ -140,7 +140,7 @@ Triggered by: indexing
 Consumed by: chat  
 Purpose: Record that a document's chunks are stored and searchable, so chat can clear its semantic cache.
 
-Chat deletes every `semantic_cache` row when it receives one, so no cached answer built from the old chunks survives. It clears the whole cache whatever the payload says, so even an unreadable message clears it. Indexing publishes it with `mandatory=True` and publisher confirms, and acks the `DocumentExtracted` only after the confirm. Indexing also declares `chat.chunks-indexed` and its binding on startup, so an event sent before chat has started waits in the queue.
+Chat deletes every `semantic_cache` row when it receives one, so no cached answer built from the old chunks survives. It clears the whole cache whatever the payload says, so even an unreadable message clears it. Five minutes later it clears the cache again, because a request already waiting on the LLM can still save an answer built from the old chunks. Indexing publishes it with `mandatory=True` and publisher confirms, and acks the `DocumentExtracted` only after the confirm. Indexing also declares `chat.chunks-indexed` and its binding on startup, so an event sent before chat has started waits in the queue.
 
 ```json
 {

@@ -1,0 +1,74 @@
+import json
+import logging
+import os
+import threading
+import time
+
+import pika
+import psycopg
+
+import store
+
+logger = logging.getLogger(__name__)
+
+EXCHANGE = "rag.topic"
+INDEXED_QUEUE = "chat.chunks-indexed"
+INDEXED_KEY = "chunks.indexed"
+
+RETRY_DELAY = 5
+
+
+def setup(channel):
+    channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
+    channel.queue_declare(queue=INDEXED_QUEUE, durable=True)
+    channel.queue_bind(queue=INDEXED_QUEUE, exchange=EXCHANGE, routing_key=INDEXED_KEY)
+    channel.basic_qos(prefetch_count=1)
+
+
+def describe(body):
+    # only for the log; the cache is cleared either way
+    try:
+        event = json.loads(body)
+        return f"doc_id={event['payload']['doc_id']} correlationId={event['correlationId']}"
+    except (ValueError, KeyError, TypeError):
+        return "unreadable message"
+
+
+def on_message(channel, method, body, conn):
+    # new chunks can make any cached answer stale, so drop them all.
+    # Safe to repeat. A DB error skips the ack, so the message is retried.
+    deleted = store.clear_cache(conn)
+    logger.info("cleared %d cached answers after ChunksIndexed (%s)", deleted, describe(body))
+    channel.basic_ack(delivery_tag=method.delivery_tag)
+
+
+def consume(rabbitmq_url, database_url):
+    with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
+        connection = pika.BlockingConnection(pika.URLParameters(rabbitmq_url))
+        try:
+            channel = connection.channel()
+            setup(channel)
+            channel.basic_consume(
+                queue=INDEXED_QUEUE,
+                on_message_callback=lambda ch, method, properties, body: on_message(ch, method, body, conn),
+            )
+            logger.info("waiting for ChunksIndexed events on %s", INDEXED_QUEUE)
+            channel.start_consuming()
+        finally:
+            if connection.is_open:
+                connection.close()
+
+
+def run():
+    rabbitmq_url = os.environ["RABBITMQ_URL"]
+    database_url = os.environ["DATABASE_URL"]
+    while True:
+        try:
+            consume(rabbitmq_url, database_url)
+        except Exception as e:
+            logger.error("consumer stopped, retrying in %ds: %r", RETRY_DELAY, e)
+            time.sleep(RETRY_DELAY)
+
+
+def start():
+    threading.Thread(target=run, name="chunks-indexed-consumer", daemon=True).start()

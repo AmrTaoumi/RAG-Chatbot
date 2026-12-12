@@ -44,6 +44,33 @@ def test_every_statement_is_safe_to_rerun():
     assert all("IF NOT EXISTS" in s for s in executed_sql(conn))
 
 
+def test_pgvector_is_enabled_before_the_semantic_cache():
+    conn = MagicMock()
+    store.ensure_tables(conn)
+    sql = executed_sql(conn)
+    extension = sql.index("CREATE EXTENSION IF NOT EXISTS vector")
+    cache = next(i for i, s in enumerate(sql) if "CREATE TABLE IF NOT EXISTS semantic_cache" in s)
+    assert extension < cache
+
+
+def test_semantic_cache_stores_bge_small_embeddings_and_an_expiry():
+    conn = MagicMock()
+    store.ensure_tables(conn)
+    cache = next(s for s in executed_sql(conn) if "TABLE IF NOT EXISTS semantic_cache" in s)
+    assert "embedding  vector(384) NOT NULL" in cache  # bge-small has 384 dimensions, like chunks
+    assert "citations  JSONB" in cache
+    assert "expires_at TIMESTAMPTZ NOT NULL" in cache
+
+
+def test_rate_limits_has_one_row_per_key_and_window():
+    conn = MagicMock()
+    store.ensure_tables(conn)
+    limits = next(s for s in executed_sql(conn) if "TABLE IF NOT EXISTS rate_limits" in s)
+    # the unique pair lets each count be one atomic upsert
+    assert "PRIMARY KEY (key, window_start)" in limits
+    assert "count        INTEGER NOT NULL" in limits
+
+
 def test_startup_creates_tables(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://test")
     connect = MagicMock()
@@ -52,6 +79,7 @@ def test_startup_creates_tables(monkeypatch):
     monkeypatch.setattr(main.store, "ensure_tables", calls.append)
     key = object()
     monkeypatch.setattr(main, "load_public_key", lambda path: key)
+    monkeypatch.setattr(main.embedder, "load_model", object)  # the real model is a download
 
     with TestClient(main.app):
         pass

@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
+import embedder
 import store
 from auth import get_user_id
 from client import ask
@@ -51,6 +52,30 @@ STATIC_DIR = Path(__file__).parent / "static"
 
 SCORE_THRESHOLD = float(os.environ.get("SCORE_THRESHOLD") or "0.58")
 
+
+def read_positive_int(name: str, value: str | None, default: int) -> int:
+    number = int(value or default)
+    if number < 1:
+        raise RuntimeError(f"{name} must be at least 1, got {number}")
+    return number
+
+
+def read_similarity(value: str | None) -> float:
+    # cosine similarity of two normalised question embeddings, 1 means the same question
+    similarity = float(value or "0.92")
+    if not 0 < similarity <= 1:
+        raise RuntimeError(f"CACHE_SIMILARITY must be above 0 and at most 1, got {similarity}")
+    return similarity
+
+
+# Tier 2 settings, defaults from docs/features/design-tier2-rate-limit-cache.md
+CACHE_SIMILARITY = read_similarity(os.environ.get("CACHE_SIMILARITY"))
+CACHE_TTL_HOURS = read_positive_int("CACHE_TTL_HOURS", os.environ.get("CACHE_TTL_HOURS"), 24)
+USER_LIMIT_PER_MINUTE = read_positive_int("USER_LIMIT_PER_MINUTE", os.environ.get("USER_LIMIT_PER_MINUTE"), 5)
+# below OpenRouter's free tier (20 per minute, 50 per day), counting every retry
+LLM_LIMIT_PER_MINUTE = read_positive_int("LLM_LIMIT_PER_MINUTE", os.environ.get("LLM_LIMIT_PER_MINUTE"), 15)
+LLM_LIMIT_PER_DAY = read_positive_int("LLM_LIMIT_PER_DAY", os.environ.get("LLM_LIMIT_PER_DAY"), 45)
+
 MIN_KEY_BITS = 2048
 
 
@@ -78,6 +103,9 @@ async def lifespan(app):
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as conn:
         store.ensure_tables(conn)
     logger.info("chat tables ready")
+    # loaded once here, not per request, because loading takes a few seconds
+    app.state.embedding_model = embedder.load_model()
+    logger.info("embedding model loaded")
     yield
 
 

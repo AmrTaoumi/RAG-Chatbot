@@ -336,6 +336,11 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `OPENROUTER_REASONING_EFFORT` | chat | Optional `low`, `medium` or `high`, sent as the LLM's reasoning effort. Unset uses the model's default, which the eval found works as well as `high` |
 | `SCORE_THRESHOLD`    | chat       | Minimum top retrieval score before the LLM is called, default `0.58` |
 | `TOP_K`              | chat       | Chunks chat asks retrieval for and sends to the LLM, 1–20, default `15` |
+| `CACHE_SIMILARITY`   | chat       | Tier 2. Minimum cosine similarity to a cached question for a cache hit, above 0 and at most 1, default `0.92` |
+| `CACHE_TTL_HOURS`    | chat       | Tier 2. Hours a cached answer is used before it expires, default `24` |
+| `USER_LIMIT_PER_MINUTE` | chat    | Tier 2. `/chat` requests one user (JWT `sub`, or IP) may send per minute before 429, default `5` |
+| `LLM_LIMIT_PER_MINUTE` | chat     | Tier 2. LLM calls per minute for all users together, retries included, before 503, default `15` |
+| `LLM_LIMIT_PER_DAY`  | chat       | Tier 2. LLM calls per day for all users together, retries included, before 503, default `45` |
 | `RETRIEVAL_URL`      | chat       | Set by compose to `http://retrieval:8000`          |
 | `MARP_URL`           | ingestion  | MARP index page to scrape. The integration tests point it at a stub MARP site |
 | `USER_AGENT`         | ingestion  | Sent on every request to the MARP site and checked against `robots.txt` |

@@ -104,7 +104,10 @@ services:
         condition: service_healthy
   chat:
     build: ./services/chat
-    healthcheck: *app-healthcheck
+    healthcheck:
+      <<: *app-healthcheck
+      # same as retrieval
+      start_period: 60s
     ports:
       - "8004:8000"
     env_file: .env

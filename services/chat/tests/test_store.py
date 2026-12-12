@@ -90,6 +90,13 @@ def test_startup_creates_tables(monkeypatch):
     assert calls == [connect.return_value.__enter__.return_value]
 
 
+def test_clear_cache_deletes_every_row_and_returns_the_count():
+    conn = MagicMock()
+    conn.execute.return_value.rowcount = 3
+    assert store.clear_cache(conn) == 3
+    assert executed_sql(conn) == ["DELETE FROM semantic_cache"]
+
+
 def test_create_conversation_saves_owner_and_short_title():
     conn = MagicMock()
     conversation_id = store.create_conversation(conn, "u123", "x" * 150)

@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
+import consumer
 import embedder
 import store
 from auth import get_user_id
@@ -106,6 +107,9 @@ async def lifespan(app):
     # loaded once here, not per request, because loading takes a few seconds
     app.state.embedding_model = embedder.load_model()
     logger.info("embedding model loaded")
+    # after ensure_tables, so semantic_cache exists
+    consumer.start()
+    logger.info("ChunksIndexed consumer started")
     yield
 
 

@@ -12,3 +12,16 @@ def db(monkeypatch):
     main.app.dependency_overrides[main.get_conn] = lambda: fake
     yield fake
     main.app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def fake_embed(monkeypatch):
+    """Each different question gets its own one-hot vector, so only the same question is similar."""
+    seen = {}
+
+    def embed(question):
+        vector = [0.0] * 384
+        vector[seen.setdefault(question, len(seen)) % 384] = 1.0
+        return vector
+
+    monkeypatch.setattr(main, "embed", embed)

@@ -6,7 +6,8 @@
   "required": [
     "answer",
     "citations",
-    "conversation_id"
+    "conversation_id",
+    "cached"
   ],
   "additionalProperties": false,
   "properties": {
@@ -43,6 +44,9 @@
     "conversation_id": {
       "type": "string",
       "minLength": 1
+    },
+    "cached": {
+      "type": "boolean"
     }
   }
 }

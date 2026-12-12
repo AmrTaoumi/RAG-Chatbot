@@ -201,11 +201,14 @@ Purpose: Record the question, answer and citations that were returned to the use
       }
     ],
     "user_id": "u123",
-    "conversation_id": "c456"
+    "conversation_id": "c456",
+    "cached": false
   }
 }
 ```
 `user_id` is the `sub` of the access token. `conversation_id` is the conversation the question and answer were saved in.
+
+`cached` is `true` when the answer came from the semantic cache, so the cache hit rate can be measured from the events.
 
 ## UserLoggedIn
 Triggered by: auth (after a successful `POST /auth/login`)  

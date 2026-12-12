@@ -16,6 +16,8 @@ INDEXED_QUEUE = "chat.chunks-indexed"
 INDEXED_KEY = "chunks.indexed"
 
 RETRY_DELAY = 5
+# longer than the slowest chat request: 30 s retrieval + 5 LLM tries of 30 s + 15 s backoff = 195 s
+RECLEAR_DELAY = 300
 
 
 def setup(channel):
@@ -40,6 +42,13 @@ def on_message(channel, method, body, conn):
     deleted = store.clear_cache(conn)
     logger.info("cleared %d cached answers after ChunksIndexed (%s)", deleted, describe(body))
     channel.basic_ack(delivery_tag=method.delivery_tag)
+    # a request already waiting on the LLM can still save an answer built from the old chunks
+    channel.connection.call_later(RECLEAR_DELAY, lambda: reclear(conn))
+
+
+def reclear(conn):
+    deleted = store.clear_cache(conn)
+    logger.info("second clear removed %d cached answers", deleted)
 
 
 def consume(rabbitmq_url, database_url):

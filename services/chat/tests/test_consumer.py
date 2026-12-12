@@ -56,6 +56,25 @@ def test_on_message_clears_before_it_acks(monkeypatch):
     assert order == ["clear", "ack"]
 
 
+def test_on_message_schedules_a_second_clear(monkeypatch, caplog):
+    channel = MagicMock()
+    conn = MagicMock()
+    cleared = []
+    monkeypatch.setattr(consumer.store, "clear_cache", lambda c: cleared.append(c) or 1)
+
+    consumer.on_message(channel, delivery(), json.dumps(EVENT).encode(), conn)
+
+    delay, callback = channel.connection.call_later.call_args.args
+    assert delay == consumer.RECLEAR_DELAY
+    assert cleared == [conn]
+
+    with caplog.at_level("INFO"):
+        callback()
+
+    assert cleared == [conn, conn]
+    assert "second clear removed 1 cached answers" in caplog.text
+
+
 @pytest.mark.parametrize("body", [b"not json", b"{}", b'{"payload": null}', b"[]"])
 def test_unreadable_message_still_clears_the_cache(monkeypatch, caplog, body):
     channel = MagicMock()
@@ -82,6 +101,7 @@ def test_database_error_leaves_the_message_unacked(monkeypatch):
         consumer.on_message(channel, delivery(), json.dumps(EVENT).encode(), MagicMock())
 
     channel.basic_ack.assert_not_called()
+    channel.connection.call_later.assert_not_called()
 
 
 def test_consume_sets_up_the_channel_and_waits_for_messages(monkeypatch):

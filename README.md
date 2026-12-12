@@ -105,7 +105,7 @@ flowchart LR
 | postgres   | 5432 | Postgres 16 + pgvector                                      | running                    |
 | rabbitmq   | 5672 / 15672 | AMQP broker / management UI                         | running                    |
 
-Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat). `ChunksIndexed`, `RetrievalCompleted` and `AnswerGenerated` have no consumer yet; RabbitMQ drops them until one binds a queue.
+Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat). Chat consumes `ChunksIndexed` to clear its semantic cache. `RetrievalCompleted` and `AnswerGenerated` have no consumer yet; RabbitMQ drops them until one binds a queue.
 
 Per-service details: [`docs/services/`](docs/services/).
 

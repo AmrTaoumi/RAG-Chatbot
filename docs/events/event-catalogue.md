@@ -4,6 +4,8 @@
 
 Update 1: `UserLoggedIn` and `UserLoggedOut` from auth (T1-8). 3rd of December, 2026.
 
+Update 2: chat consumes `ChunksIndexed` to clear its semantic cache, and indexing publishes it with `mandatory=True` and publisher confirms (T2-5). 11th of December, 2026.
+
 All events published on RabbitMQ. REST endpoints, database tables and shared conventions are in `docs/architecture/contracts.md`. The event flow diagram is in `docs/architecture/architecture-event-flow.md`.
 
 Exchange: `rag.topic` (topic exchange, durable). All events are JSON with the envelope below.
@@ -15,7 +17,7 @@ Exchange: `rag.topic` (topic exchange, durable). All events are JSON with the en
 | DocumentDiscovered  | `document.discovered` | `ingestion.fetch`     | ingestion (fetcher) |
 | DocumentFetched     | `document.fetched`    | `extraction.documents`| extraction          |
 | DocumentExtracted   | `document.extracted`  | `indexing.documents`  | indexing            |
-| ChunksIndexed       | `chunks.indexed`      | none yet              | none yet            |
+| ChunksIndexed       | `chunks.indexed`      | `chat.chunks-indexed` | chat                |
 | RetrievalCompleted  | `retrieval.completed` | none yet              | none yet            |
 | AnswerGenerated     | `answer.generated`    | none yet              | none yet            |
 | UserLoggedIn        | `user.logged_in`      | none yet              | none yet            |
@@ -26,10 +28,10 @@ A consumer that wants both user events can bind one queue with `user.*`.
 Rules:
 - Queues are durable. Both the consuming service and the publishing service declare the queue and binding before they use it, using the names in the routing table (declaring is idempotent). Consumers do this on startup; ingestion's discovery does it just before publishing. This way an event published before its consumer has started is kept, not lost.
 - Events with a consumer are published with `mandatory=True` and publisher confirms, so an unroutable message raises an error.
-- `ChunksIndexed`, `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer and no queue yet. They are published with `mandatory=False`, so RabbitMQ drops them without an error until a consumer binds a queue.
+- `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer and no queue yet. They are published with `mandatory=False`, so RabbitMQ drops them without an error until a consumer binds a queue.
 - Messages are persistent (`delivery_mode=2`) with `content_type: application/json`.
 - Consumers ack manually, after processing succeeds. A message that can never be processed (for example invalid JSON, missing fields, or a PDF with no text) is logged and acked, so it is discarded instead of blocking the queue. Other errors (for example database or broker down, or the MARP site timing out or answering 429/5xx) leave it unacked, so it is redelivered.
-- Delivery is at-least-once, so every consumer must be idempotent (key: `payload.doc_id`, or `payload.url` for `DocumentDiscovered`, or `eventId` for `UserLoggedIn` and `UserLoggedOut`, because one user logs in and out many times).
+- Delivery is at-least-once, so every consumer must be idempotent (key: `payload.doc_id`, or `payload.url` for `DocumentDiscovered`, or `eventId` for `UserLoggedIn` and `UserLoggedOut`, because one user logs in and out many times). Chat needs no key for `ChunksIndexed`: clearing the cache twice is the same as clearing it once.
 
 ## Envelope
 
@@ -135,8 +137,10 @@ Purpose: Hand the per-page text of a document to indexing for chunking and embed
 
 ## ChunksIndexed
 Triggered by: indexing  
-Consumed by: none yet  
-Purpose: Record that a document's chunks are stored and searchable.
+Consumed by: chat  
+Purpose: Record that a document's chunks are stored and searchable, so chat can clear its semantic cache.
+
+Chat deletes every `semantic_cache` row when it receives one, so no cached answer built from the old chunks survives. It clears the whole cache whatever the payload says, so even an unreadable message clears it. Indexing publishes it with `mandatory=True` and publisher confirms, and acks the `DocumentExtracted` only after the confirm. Indexing also declares `chat.chunks-indexed` and its binding on startup, so an event sent before chat has started waits in the queue.
 
 ```json
 {

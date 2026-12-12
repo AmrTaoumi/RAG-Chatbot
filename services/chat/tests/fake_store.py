@@ -8,6 +8,7 @@ class FakeStore:
         self.conversations = {}
         self.messages = []
         self.commits = 0
+        self.cache = []
 
     # the fake also stands in for the connection
     def commit(self):
@@ -47,6 +48,16 @@ class FakeStore:
         self.messages = [m for m in self.messages if m["conversation_id"] != conversation_id]
         return True
 
+    def find_cached_answer(self, conn, embedding, min_similarity):
+        # the vectors are normalised, so the dot product is the cosine similarity
+        for entry in self.cache:
+            if sum(a * b for a, b in zip(entry["embedding"], embedding)) >= min_similarity:
+                return {"answer": entry["answer"], "citations": entry["citations"]}
+        return None
+
+    def save_cached_answer(self, conn, question, embedding, result, ttl_hours):
+        self.cache.append({"question": question, "embedding": embedding, **result})
+
 
 STORE_FUNCTIONS = (
     "create_conversation",
@@ -55,4 +66,6 @@ STORE_FUNCTIONS = (
     "list_conversations",
     "list_messages",
     "delete_conversation",
+    "find_cached_answer",
+    "save_cached_answer",
 )

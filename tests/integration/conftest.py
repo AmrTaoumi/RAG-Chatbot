@@ -48,6 +48,12 @@ def created_docs(db):
 
 
 @pytest.fixture
+def empty_cache(db):
+    # the cache is shared, so a question from an earlier test or run would be answered from it
+    db.execute("DELETE FROM semantic_cache")
+
+
+@pytest.fixture
 def index_pages(listen, created_docs):
     """Indexes pages with known text by publishing DocumentExtracted, as extraction would."""
 

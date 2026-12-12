@@ -163,7 +163,8 @@ Response `200 OK`:
       "page": 3
     }
   ],
-  "conversation_id": "c456"
+  "conversation_id": "c456",
+  "cached": false
 }
 ```
 
@@ -174,13 +175,16 @@ Fallback (no source found):
 {
   "answer": "not certain / no source found",
   "citations": [],
-  "conversation_id": "c456"
+  "conversation_id": "c456",
+  "cached": false
 }
 ```
 
 Chat returns the fallback without calling the LLM when retrieval returns no results or the top result's `score` is below `SCORE_THRESHOLD` (default `0.58`). It also returns the fallback when the LLM answer cites no valid source.
 
 Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too.
+
+`cached` is `true` when the answer came from the semantic cache (Tier 2): a question with cosine similarity of at least `CACHE_SIMILARITY` (default `0.92`) to an unexpired cached question gets the stored answer and citations without calling retrieval or the LLM. Answers from the LLM are cached for `CACHE_TTL_HOURS` (default 24). Fallback answers are never cached. A cached answer is still saved in the asking user's conversation.
 
 Errors:
 - `401` with `{"detail": "not authenticated"}` and the `WWW-Authenticate: Bearer` header — no `Authorization` header, or a scheme other than `Bearer`.

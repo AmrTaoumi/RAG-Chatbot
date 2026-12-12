@@ -24,12 +24,12 @@ def test_build_messages_returns_system_then_user():
     assert [m["role"] for m in messages] == ["system", "user"]
 
 
-def test_build_messages_numbers_snippets_in_order():
+def test_build_messages_numbers_snippets_in_order_with_document_and_page():
     messages = build_messages("What happens if I miss an exam?", FAKE_SNIPPETS)
     user_content = messages[1]["content"]
 
     for number, snippet in enumerate(FAKE_SNIPPETS, start=1):
-        assert f"[{number}] {snippet['text']}" in user_content
+        assert f"[{number}] ({snippet['title']}, page {snippet['page']}) {snippet['text']}" in user_content
     assert "Question: What happens if I miss an exam?" in user_content
 
 
@@ -38,6 +38,20 @@ def test_system_prompt_restricts_citations_and_has_fallback():
 
     assert "Only use numbers that appear in the context" in system_content
     assert FALLBACK_ANSWER in system_content
+
+
+def test_system_prompt_asks_for_two_pages_and_the_newest_version():
+    system_content = build_messages("q", FAKE_SNIPPETS)[0]["content"]
+
+    assert "at least two sources from different pages" in system_content
+    assert "follow the most recent year" in system_content
+
+
+def test_system_prompt_asks_for_exact_figures_and_to_follow_worked_examples():
+    system_content = build_messages("q", FAKE_SNIPPETS)[0]["content"]
+
+    assert "State the exact figures" in system_content
+    assert "apply the rule the same way as the examples" in system_content
 
 
 # --- extract_citations ---------------------------------------------------

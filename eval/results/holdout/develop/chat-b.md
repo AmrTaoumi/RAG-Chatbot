@@ -1,10 +1,12 @@
 # Answer review: holdout-before-chat-b
 
-2026-12-10T05:49:47, commit 29c595c-dirty. Automatic verdicts come from the patterns in `eval/questions.json`; a pattern can miss a correct answer that is worded differently, so check every answer that is not `correct` and write your verdict under it.
+2026-12-10T05:49:47, commit 29c595c-dirty. Chat settings: `SCORE_THRESHOLD` 0.6, `TOP_K` 8.
+
+Automatic verdicts come from the patterns in `eval/questions-holdout.json`; a pattern can miss a correct answer that is worded differently, so check every answer that is not `correct` and write your verdict under it.
 
 ## H19 (fact): Who takes the decision to submit a thesis for examination?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] The student decides (taking the supervisor's opinion into account)
@@ -21,7 +23,7 @@
 
 ## H20 (paraphrase): How long after my degree results are confirmed will I get my transcript?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 4 cited pages)
 
 **Expected points:**
 - [x] Within 40 days of ratification
@@ -38,7 +40,7 @@
 
 ## H21 (fact): How many stations must a medical student pass in a standard 14-station OSCE?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] 10 out of 14 stations
@@ -55,7 +57,7 @@
 
 ## H22 (paraphrase): Can the uni change the rules before I've even got an offer?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] Yes: before an offer the University may change them (no contract yet)
@@ -72,7 +74,7 @@
 
 ## H23 (table): What does the grade code RC mean?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] Resit Compensated
@@ -89,7 +91,7 @@
 
 ## H24 (paraphrase): If I do a study abroad year on my integrated Masters, how many credits do I need to bring back?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] All 120 credits
@@ -108,7 +110,7 @@
 
 **Likely cause:** retrieval: the expected page was at rank 9, and chat only gives the LLM the top 8
 
-**Automatic:** fail (answer wrong, cited expected page no)
+**Automatic:** fail (answer wrong, cited expected page no, 2 cited pages)
 
 **Expected points:**
 - [ ] Within 15 calendar days
@@ -125,7 +127,7 @@
 
 ## H26 (paraphrase): If my appeal as a final-year undergrad succeeds, could I be allowed to retake the whole year?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 3 cited pages)
 
 **Expected points:**
 - [x] Yes: retaking the entire year is a possible outcome
@@ -142,7 +144,7 @@
 
 ## H27 (fact): How must access and articulation partnerships be monitored?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 3 cited pages)
 
 **Expected points:**
 - [x] Annual monitoring reported through Annual Programme Review
@@ -166,7 +168,7 @@
 
 ## H28 (paraphrase): Do the marks I got at my old uni count towards my degree class here?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] No: marks from elsewhere are not normally carried over
@@ -183,7 +185,7 @@
 
 ## H29 (fact): Where a programme has several external examiners, how should cohorts be sampled?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] Each examiner looks at a different cohort
@@ -200,7 +202,7 @@
 
 ## H30 (paraphrase): I heard about a European Doctorate, what is it?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 3 cited pages)
 
 **Expected points:**
 - [x] Involves working in more than one language
@@ -225,7 +227,7 @@
 
 ## H31 (fact): Which modules must be passed for the award of a BSc (Hons) Chemistry?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] CHEM4061, CHEM5061, CHEM5062, CHEM6061 and CHEM6071
@@ -242,7 +244,7 @@
 
 ## H32 (paraphrase): If I fail part of Year 3 in medicine, do I have to redo the whole year or can I just resit the bits I failed?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] Targeted reassessment is possible for limited deficiencies
@@ -259,7 +261,7 @@
 
 ## H33 (fact): Who is responsible for right to work checks for new external examiners?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] People and Organisational Effectiveness (POE)
@@ -276,7 +278,7 @@
 
 ## H34 (paraphrase): What do I need to get onto a PhD?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 3 cited pages)
 
 **Expected points:**
 - [x] A good honours degree from a recognised university (or equivalent)
@@ -301,7 +303,7 @@
 
 ## H35 (fact): What are students required to do with their Lancaster email accounts?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] Check them regularly for official communications
@@ -318,7 +320,7 @@
 
 ## H36 (paraphrase): How long does a course at a partner college last before it has to be approved again?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] Usually 5-6 years
@@ -335,7 +337,7 @@
 
 ## H37 (fact): To whom are external examiners responsible?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] To Lancaster University through the Committee of Senate

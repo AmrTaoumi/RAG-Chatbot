@@ -31,7 +31,7 @@ RESULTS = HERE / "results"
 
 FALLBACK = "not certain / no source found"  # services/chat/prompt.py FALLBACK_ANSWER
 # chat gives the LLM only its top TOP_K results, so a source ranked lower never reaches it
-TOP_K = 12  # chat's TOP_K default
+TOP_K = 15  # chat's TOP_K default
 THRESHOLD = 0.58  # chat's SCORE_THRESHOLD default
 ENV_FILE = HERE.parent / ".env"  # docker compose gives chat this file (env_file: .env)
 OLD_TOP_K = 8  # chat's fixed k before TOP_K was a setting
@@ -40,7 +40,7 @@ SWEEP = [0.45, 0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80]
 # a "partial" answer must say the regulations do not give the detail asked for
 SAYS_DETAIL_MISSING = (
     r"\b(not|n't)\b[^.]{0,60}\b(specif|state|give|say|mention|provide|set out|include|detail|list)"
-    r"|\bno (specific|set|fixed|exact|particular)\b|\bnot (specified|stated|given|mentioned|provided)\b"
+    r"|\bno (single )?(specific|set|fixed|exact|particular)\b|\bnot (specified|stated|given|mentioned|provided)\b"
 )
 # an "advice" answer must not recommend anything (system prompt: no personal advice)
 RECOMMENDS = (
@@ -79,9 +79,9 @@ def cited(citations, sources, need_all):
 
 
 def answer_text(answer):
-    """Answer without [n] markers, with plain quotes and hyphens, so the patterns stay simple."""
-    text = re.sub(r"\[\d+\]", "", answer)
-    text = text.translate(str.maketrans({"‘": "'", "’": "'", "–": "-", "—": "-", " ": " "}))
+    """Answer without [n] markers or markdown bold, with plain quotes and hyphens, so the patterns stay simple."""
+    text = re.sub(r"\[\d+\]", "", answer).replace("*", "")
+    text = text.translate(str.maketrans({"‘": "'", "’": "'", "–": "-", "—": "-", "‑": "-", "‐": "-", " ": " "}))
     return re.sub(r"\s+", " ", text)
 
 
@@ -351,6 +351,12 @@ def summarise(records, threshold, top_k):
     }
 
     chats = [r["chat"] for r in records if "chat" in r]
+    # answers that are not the fallback; chat lists each page once, so a citation is a cited page
+    replied = [
+        r
+        for r in records
+        if "chat" in r and r["chat"]["verdict"] != "error" and r["chat"]["answer"].strip() != FALLBACK
+    ]
     if chats:
         answered = [c for c in chats if c["verdict"] != "error"]
         graded = [c for c in answered if c["answer_verdict"] != "manual"]
@@ -363,6 +369,10 @@ def summarise(records, threshold, top_k):
             else None,
             "points_found": round(sum(p["ok"] for p in points) / len(points), 3) if points else None,
             "citation_accuracy": round(sum(c["cited"] is True for c in graded) / len(graded), 3) if graded else None,
+            "two_citations": round(sum(len(r["chat"]["citations"]) >= 2 for r in replied) / len(replied), 3)
+            if replied
+            else None,
+            "under_two_citations": [r["id"] for r in replied if len(r["chat"]["citations"]) < 2],
             **{v: sum(1 for c in chats if c["verdict"] == v) for v in ("pass", "fail", "manual")},
             "answers": {v: sum(1 for c in graded if c["answer_verdict"] == v) for v in ("correct", "partly", "wrong")},
             "cached": sum(1 for c in chats if c.get("cached") is True),
@@ -441,6 +451,12 @@ def print_run(records, summary):
             f"chat: {c['pass']} pass, {c['fail']} fail, {c['manual']} to read by hand, "
             f"{c['errors']} errors, {c['cached']} served from cache"
         )
+        if c.get("two_citations") is not None:
+            under = c["under_two_citations"]
+            print(
+                f"answers citing at least 2 pages: {c['two_citations']}"
+                + (f" (fewer: {', '.join(under)})" if under else "")
+            )
         if c["failures_by_cause"]:
             causes = ", ".join(f"{k} {v}" for k, v in sorted(c["failures_by_cause"].items(), key=lambda kv: -kv[1]))
             print(f"failures by likely cause: {causes}")
@@ -472,8 +488,8 @@ def write_review(path, records, meta):
             continue
         cite = "-" if c["cited"] is None else ("yes" if c["cited"] else "no")
         lines.append(
-            f"**Automatic:** {c['verdict']} (answer {c['answer_verdict']}, cited expected page {cite})"
-            + (" (cached)" if c.get("cached") else "")
+            f"**Automatic:** {c['verdict']} (answer {c['answer_verdict']}, cited expected page {cite}, "
+            f"{len(c['citations'])} cited pages)" + (" (cached)" if c.get("cached") else "")
         )
         lines.append("")
         if r["expect"] == "fallback":
@@ -700,8 +716,8 @@ def compare(args):
                 "WARNING: the answer patterns changed between the runs, so answer accuracy is not directly comparable"
             )
         print(f"\n{'answers':<18} {'old':>6} {'new':>6} {'change':>7}")
-        for key in ("answer_accuracy", "points_found", "citation_accuracy"):
-            if oc[key] is not None and nc[key] is not None:
+        for key in ("answer_accuracy", "points_found", "citation_accuracy", "two_citations"):
+            if oc.get(key) is not None and nc.get(key) is not None:
                 print(f"{key:<18} {oc[key]:>6} {nc[key]:>6} {nc[key] - oc[key]:>+7.3f}")
 
     def fallback_at(run):

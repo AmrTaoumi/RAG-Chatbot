@@ -2825,6 +2825,7 @@
     },
     "stale_ranked_above_current": [],
     "threshold": 0.58,
+    "top_k": 8,
     "sweep": [
       {
         "threshold": 0.45,
@@ -2898,6 +2899,20 @@
       "answer_accuracy": 1.0,
       "points_found": 1.0,
       "citation_accuracy": 1.0,
+      "two_citations": 0.421,
+      "under_two_citations": [
+        "H22",
+        "H23",
+        "H24",
+        "H25",
+        "H28",
+        "H29",
+        "H31",
+        "H33",
+        "H35",
+        "H36",
+        "H37"
+      ],
       "pass": 19,
       "fail": 0,
       "manual": 0,

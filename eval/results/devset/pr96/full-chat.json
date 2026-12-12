@@ -4,7 +4,7 @@
   "git": "953de99-dirty",
   "fingerprints": {
     "questions": "e52ec12f9b4a",
-    "answer_checks": "9e0134199ef9"
+    "answer_checks": "16551e6ac861"
   },
   "config": {
     "search_url": "http://localhost:8003",
@@ -2511,7 +2511,7 @@
         "verdict": "fail",
         "cause": {
           "stage": "retrieval",
-          "detail": "the expected page was at rank 13, and chat only gives the LLM the top 8"
+          "detail": "the expected page was at rank 13, and chat only gives the LLM the top 12"
         }
       }
     },
@@ -3266,8 +3266,8 @@
         "cited": false,
         "verdict": "fail",
         "cause": {
-          "stage": "retrieval",
-          "detail": "the expected page was at rank 10, and chat only gives the LLM the top 8"
+          "stage": "llm",
+          "detail": "the expected page was in the context (at rank 10) but the answer misses points or says something it should not"
         }
       }
     },
@@ -5019,7 +5019,7 @@
         "verdict": "fail",
         "cause": {
           "stage": "retrieval",
-          "detail": "the expected page was not in the top 20, and chat only gives the LLM the top 8"
+          "detail": "the expected page was not in the top 20, and chat only gives the LLM the top 12"
         }
       }
     },
@@ -5955,8 +5955,8 @@
         "cited": false,
         "verdict": "fail",
         "cause": {
-          "stage": "retrieval",
-          "detail": "the expected page was at rank 11, and chat only gives the LLM the top 8"
+          "stage": "llm",
+          "detail": "the expected page was in the context (at rank 11) but the answer misses points or says something it should not"
         }
       }
     },
@@ -6292,7 +6292,7 @@
         "verdict": "fail",
         "cause": {
           "stage": "retrieval",
-          "detail": "the expected page was at rank 13, and chat only gives the LLM the top 8; the answer is still right, so if a cited page holds the same rule, add it to expected in questions.json"
+          "detail": "the expected page was at rank 13, and chat only gives the LLM the top 12; the answer is still right, so if a cited page holds the same rule, add it to expected in questions.json"
         }
       }
     },
@@ -8091,6 +8091,7 @@
       "hit@1": 0.396,
       "hit@3": 0.667,
       "hit@8": 0.875,
+      "hit@12": 0.938,
       "mrr": 0.556
     },
     "by_category": {
@@ -8099,6 +8100,7 @@
         "hit@1": 0.0,
         "hit@3": 0.0,
         "hit@8": 1.0,
+        "hit@12": 1.0,
         "mrr": 0.125
       },
       "fact": {
@@ -8106,6 +8108,7 @@
         "hit@1": 0.529,
         "hit@3": 0.706,
         "hit@8": 0.882,
+        "hit@12": 0.941,
         "mrr": 0.651
       },
       "multi": {
@@ -8113,6 +8116,7 @@
         "hit@1": 0.0,
         "hit@3": 0.2,
         "hit@8": 0.6,
+        "hit@12": 0.8,
         "mrr": 0.157
       },
       "paraphrase": {
@@ -8120,6 +8124,7 @@
         "hit@1": 0.417,
         "hit@3": 0.75,
         "hit@8": 0.917,
+        "hit@12": 1.0,
         "mrr": 0.594
       },
       "partial": {
@@ -8127,6 +8132,7 @@
         "hit@1": 0.333,
         "hit@3": 1.0,
         "hit@8": 1.0,
+        "hit@12": 1.0,
         "mrr": 0.611
       },
       "table": {
@@ -8134,6 +8140,7 @@
         "hit@1": 0.5,
         "hit@3": 0.875,
         "hit@8": 0.875,
+        "hit@12": 0.875,
         "mrr": 0.688
       },
       "version": {
@@ -8141,6 +8148,7 @@
         "hit@1": 0.0,
         "hit@3": 0.0,
         "hit@8": 1.0,
+        "hit@12": 1.0,
         "mrr": 0.125
       }
     },
@@ -8148,6 +8156,7 @@
       "V1"
     ],
     "threshold": 0.58,
+    "top_k": 12,
     "sweep": [
       {
         "threshold": 0.45,
@@ -8221,6 +8230,34 @@
       "answer_accuracy": 0.925,
       "points_found": 0.929,
       "citation_accuracy": 0.887,
+      "two_citations": 0.468,
+      "under_two_citations": [
+        "F1",
+        "F5",
+        "F6",
+        "F7",
+        "F9",
+        "F10",
+        "F11",
+        "F12",
+        "F14",
+        "P3",
+        "P5",
+        "P6",
+        "P7",
+        "P12",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T6",
+        "T7",
+        "T8",
+        "M3",
+        "V1",
+        "N2",
+        "N3"
+      ],
       "pass": 47,
       "fail": 6,
       "manual": 0,
@@ -8231,7 +8268,8 @@
       },
       "cached": 0,
       "failures_by_cause": {
-        "retrieval": 5,
+        "retrieval": 3,
+        "llm": 2,
         "service": 2,
         "citation": 1
       }

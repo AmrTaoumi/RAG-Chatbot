@@ -167,7 +167,7 @@ Response `200 OK`:
 }
 ```
 
-Chat calls `GET /search` with `k=TOP_K` (default 12) and the request's correlation ID in `X-Correlation-ID`. Citation markers `[n]` in `answer` are renumbered to match the order of `citations`.
+Chat calls `GET /search` with `k=TOP_K` (default 15) and the request's correlation ID in `X-Correlation-ID`. Citation markers `[n]` in `answer` are renumbered to match the order of `citations`.
 
 Fallback (no source found):
 ```json
@@ -333,8 +333,9 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `OPENROUTER_API_KEY` | chat       | Secret, `.env` only                                |
 | `OPENROUTER_MODEL`   | chat       | Model slug, default `nvidia/nemotron-3.5-super-vl:free` |
 | `OPENROUTER_URL`     | chat       | Chat completions URL, default `https://openrouter.ai/api/v1/chat/completions`. The integration tests point it at a stub LLM |
+| `OPENROUTER_REASONING_EFFORT` | chat | Optional `low`, `medium` or `high`, sent as the LLM's reasoning effort. Unset uses the model's default, which the eval found works as well as `high` |
 | `SCORE_THRESHOLD`    | chat       | Minimum top retrieval score before the LLM is called, default `0.58` |
-| `TOP_K`              | chat       | Chunks chat asks retrieval for and sends to the LLM, 1–20, default `12` |
+| `TOP_K`              | chat       | Chunks chat asks retrieval for and sends to the LLM, 1–20, default `15` |
 | `CACHE_SIMILARITY`   | chat       | Tier 2. Minimum cosine similarity to a cached question for a cache hit, above 0 and at most 1, default `0.92` |
 | `CACHE_TTL_HOURS`    | chat       | Tier 2. Hours a cached answer is used before it expires, default `24` |
 | `USER_LIMIT_PER_MINUTE` | chat    | Tier 2. `/chat` requests one user (JWT `sub`, or IP) may send per minute before 429, default `5` |

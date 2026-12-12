@@ -4,7 +4,7 @@
   "git": "0ab2ab2-dirty",
   "fingerprints": {
     "questions": "e52ec12f9b4a",
-    "answer_checks": "9e0134199ef9"
+    "answer_checks": "16551e6ac861"
   },
   "config": {
     "search_url": "http://localhost:8003",
@@ -8176,6 +8176,7 @@
       "V1"
     ],
     "threshold": 0.58,
+    "top_k": 8,
     "sweep": [
       {
         "threshold": 0.45,
@@ -8249,6 +8250,31 @@
       "answer_accuracy": 0.87,
       "points_found": 0.871,
       "citation_accuracy": 0.852,
+      "two_citations": 0.551,
+      "under_two_citations": [
+        "F1",
+        "F5",
+        "F6",
+        "F7",
+        "F9",
+        "F10",
+        "F11",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "T1",
+        "T2",
+        "T3",
+        "T4",
+        "T7",
+        "T8",
+        "M3",
+        "V1",
+        "N1",
+        "N2",
+        "N3"
+      ],
       "pass": 44,
       "fail": 10,
       "manual": 1,

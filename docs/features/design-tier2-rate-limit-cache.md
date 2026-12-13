@@ -102,7 +102,7 @@ Chat binds queue `chat.chunks-indexed` to `chunks.indexed`, making it the first 
 - **Order in `/chat`:** per-user limit → embed question → cache lookup → retrieval and score threshold → global budget → LLM → save to cache. The cache comes before the budget, so cached questions still work once the budget is used up.
 - **Retries:** chat checks and counts the global budget before every LLM attempt, including retries, because OpenRouter counts each one. If the budget runs out mid-retry, chat stops and returns 503.
 - **Counting:** fixed one-minute and one-day windows. Each count is one atomic upsert, so two concurrent requests cannot both slip under the limit.
-- **Similarity:** pgvector cosine distance on question embeddings, as in retrieval. 0.92 will be tuned on paraphrases (should hit) against near-misses such as "miss classes" vs "miss 5 classes" (should not).
+- **Similarity:** pgvector cosine distance on question embeddings, as in retrieval. 0.92, tuned on 72 question pairs, plus a guard for numbers, negations and opposites; see [`cache-similarity-tuning.md`](cache-similarity-tuning.md).
 - **Invalidation:** every `ChunksIndexed` clears the cache, so no answer built from old documents survives. The 24-hour TTL is the safety net.
   - **Note:** ingestion skips URLs it has already seen, so a PDF replaced at the same URL is not re-indexed and `ChunksIndexed` is not sent. The 24-hour TTL limits stale cache answers to one day. Re-checking known PDFs by content hash is future work.
 - **Failure:** if Postgres is down, `/chat` returns 503. Retrieval cannot work without it either, so skipping the limits would not help.

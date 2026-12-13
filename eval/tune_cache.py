@@ -1,3 +1,9 @@
+"""Scores question pairs with chat's embedder and cache guard, to choose CACHE_SIMILARITY (T2-7).
+
+Run from the repo root with chat's requirements installed:
+    python eval/tune_cache.py --threshold 0.92
+"""
+
 import argparse
 import json
 import sys
@@ -6,7 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "services" / "chat"))
 
-import embedder  
+import embedder  # noqa: E402  chat's own code, so these are the scores and checks chat uses
+from cache_guard import same_details  # noqa: E402
 
 PAIRS = Path(__file__).resolve().parent / "cache_pairs.json"
 
@@ -18,22 +25,29 @@ def similarity(model, a, b):
 
 def main():
     parser = argparse.ArgumentParser(description="Score question pairs to choose CACHE_SIMILARITY.")
-    parser.add_argument("--threshold", type=float, default=0.95)
+    parser.add_argument("--threshold", type=float, default=0.92)
     args = parser.parse_args()
 
     model = embedder.load_model()
-    pairs = json.loads(PAIRS.read_text())
-    wrong = 0
-    print(f"| Kind | Question A | Question B | Similarity | At {args.threshold} |")
-    print("|---|---|---|---|---|")
-    for kind, should_hit in (("paraphrase", True), ("near_miss", False)):
-        for a, b in pairs[kind]:
-            score = similarity(model, a, b)
-            hit = score >= args.threshold
-            mark = "" if hit == should_hit else " (wrong)"
-            wrong += hit != should_hit
-            print(f"| {kind} | {a} | {b} | {score:.4f} | {'hit' if hit else 'miss'}{mark} |")
-    print(f"\n{wrong} of {sum(len(rows) for rows in pairs.values())} pairs on the wrong side of {args.threshold}")
+    sets = json.loads(PAIRS.read_text())
+    counts = {}
+    print(f"| Set | Kind | Question A | Question B | Similarity | Same details | At {args.threshold} |")
+    print("|---|---|---|---|---|---|---|")
+    for set_name, kinds in sets.items():
+        for kind, should_hit in (("paraphrase", True), ("near_miss", False)):
+            hits = 0
+            for a, b in kinds[kind]:
+                score = similarity(model, a, b)
+                same = same_details(a, b)
+                hit = score >= args.threshold and same
+                hits += hit
+                mark = "" if hit == should_hit else " (wrong)"
+                print(f"| {set_name} | {kind} | {a} | {b} | {score:.4f} | {same} | {'hit' if hit else 'miss'}{mark} |")
+            counts[set_name, kind] = (hits, len(kinds[kind]))
+
+    print()
+    for (set_name, kind), (hits, total) in counts.items():
+        print(f"{set_name} {kind}: {hits}/{total} hit")
 
 
 if __name__ == "__main__":

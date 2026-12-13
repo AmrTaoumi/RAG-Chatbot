@@ -48,6 +48,12 @@ def created_docs(db):
 
 
 @pytest.fixture
+def empty_cache(db):
+    # the cache is shared, so a question from an earlier test or run would be answered from it
+    db.execute("DELETE FROM semantic_cache")
+
+
+@pytest.fixture
 def index_pages(listen, created_docs):
     """Indexes pages with known text by publishing DocumentExtracted, as extraction would."""
 
@@ -63,8 +69,7 @@ def index_pages(listen, created_docs):
     return index
 
 
-@pytest.fixture
-def user():
+def new_user():
     """A new account, logged in."""
     credentials = {"email": f"it-{uuid.uuid4().hex[:12]}@example.com", "password": "integration-test"}
     response = httpx.post(f"{AUTH_URL}/auth/register", json=credentials, timeout=10)
@@ -73,3 +78,14 @@ def user():
     response = httpx.post(f"{AUTH_URL}/auth/login", json=credentials, timeout=10)
     assert response.status_code == 200, response.text
     return {"user_id": user_id, "access_token": response.json()["access_token"]}
+
+
+@pytest.fixture
+def user():
+    return new_user()
+
+
+@pytest.fixture
+def other_user():
+    """A second account, to check that one user can't reach another user's data."""
+    return new_user()

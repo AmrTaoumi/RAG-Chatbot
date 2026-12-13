@@ -93,7 +93,7 @@ def test_chat_returns_503_when_the_budget_is_used_up(db, limits_db, llm, monkeyp
     user = TestClient(main.app, headers=bearer(make_token()))
 
     assert user.post("/chat", json={"question": "late penalty?"}).status_code == 200
-    r = user.post("/chat", json={"question": "late penalty?"})
+    r = user.post("/chat", json={"question": "can I appeal?"})  # a different question, so not a cache hit
 
     assert r.status_code == 503
     assert r.json() == {"detail": "LLM budget exhausted"}

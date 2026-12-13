@@ -22,7 +22,7 @@ CITATION = {"title": FAKE_SNIPPETS[0]["title"], "url": FAKE_SNIPPETS[0]["url"], 
 def published(monkeypatch, db):
     calls = []
 
-    def publish(question, result, correlation_id, user_id, conversation_id):
+    def publish(question, result, correlation_id, user_id, conversation_id, cached):
         # remember how many commits had happened when the event was sent
         calls.append({"user_id": user_id, "conversation_id": conversation_id, "commits": db.commits})
 
@@ -174,7 +174,7 @@ def test_event_payload_has_user_id_and_conversation_id(monkeypatch):
     monkeypatch.setenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
 
     result = {"answer": "Zero marks [1].", "citations": [CITATION]}
-    main.publish_answer_generated("q", result, "corr-1", "alice", "conv-1")
+    main.publish_answer_generated("q", result, "corr-1", "alice", "conv-1", True)
 
     body = connection.channel.return_value.basic_publish.call_args.kwargs["body"]
     event = json.loads(body)
@@ -186,4 +186,5 @@ def test_event_payload_has_user_id_and_conversation_id(monkeypatch):
         "citations": [CITATION],
         "user_id": "alice",
         "conversation_id": "conv-1",
+        "cached": True,
     }

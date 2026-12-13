@@ -18,7 +18,7 @@ PAGES = [
 QUESTION = "How long can a chess club member borrow a tournament clock for?"
 
 
-def test_chat_answers_with_a_citation_and_publishes_events(index_pages, user, listen):
+def test_chat_answers_with_a_citation_and_publishes_events(empty_cache, index_pages, user, listen):
     doc = index_pages("Chess Club Rules (integration test)", PAGES)
     listener = listen("retrieval.completed", "answer.generated")
 
@@ -81,3 +81,35 @@ def test_conversation_is_saved_listed_and_deleted(user):
     response = httpx.get(messages_url, headers=headers, timeout=10)
     assert response.status_code == 404
     assert response.json() == {"detail": "conversation not found"}
+
+
+def test_users_cannot_see_or_change_each_others_conversations(user, other_user):
+    owner = {"Authorization": f"Bearer {user['access_token']}"}
+    other = {"Authorization": f"Bearer {other_user['access_token']}"}
+    response = httpx.post(f"{CHAT_URL}/chat", json={"question": QUESTION}, headers=owner, timeout=60)
+    assert response.status_code == 200, response.text
+    conversation_id = response.json()["conversation_id"]
+    conversation_url = f"{CHAT_URL}/conversations/{conversation_id}"
+
+    # another user gets the same 404 as for a conversation that doesn't exist, so it can't tell the ID is real
+    continue_body = {"question": QUESTION, "conversation_id": conversation_id}
+    for response in (
+        httpx.get(f"{conversation_url}/messages", headers=other, timeout=10),
+        httpx.delete(conversation_url, headers=other, timeout=10),
+        httpx.post(f"{CHAT_URL}/chat", json=continue_body, headers=other, timeout=60),
+    ):
+        assert response.status_code == 404, response.text
+        assert response.json() == {"detail": "conversation not found"}
+
+    # a new user, so their list is empty
+    response = httpx.get(f"{CHAT_URL}/conversations", headers=other, timeout=10)
+    assert response.status_code == 200, response.text
+    assert response.json()["conversations"] == []
+
+    # the other user's delete changed nothing: the owner still has both messages
+    response = httpx.get(f"{conversation_url}/messages", headers=owner, timeout=10)
+    assert response.status_code == 200, response.text
+    assert len(response.json()["messages"]) == 2
+
+    response = httpx.delete(conversation_url, headers=owner, timeout=10)
+    assert response.status_code == 204, response.text

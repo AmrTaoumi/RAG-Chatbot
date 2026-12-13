@@ -135,7 +135,11 @@ def search(question, correlation_id):
     return response.json()["results"]
 
 
-def publish_answer_generated(question, result, correlation_id, user_id, conversation_id):
+def embed(question):  # the same vector retrieval makes for this question
+    return embedder.embed_question(app.state.embedding_model, question)
+
+
+def publish_answer_generated(question, result, correlation_id, user_id, conversation_id, cached):
     event = {
         "eventType": "AnswerGenerated",
         "eventId": str(uuid.uuid4()),
@@ -147,6 +151,7 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
             "citations": result["citations"],
             "user_id": user_id,
             "conversation_id": conversation_id,
+            "cached": cached,
         },
     }
     # the answer matters more than the event so a broker problem is logged, not raised
@@ -177,19 +182,10 @@ def index():
     return FileResponse(STATIC_DIR / "index.html")
 
 
-@app.post("/chat")
-def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
-    correlation_id = str(uuid.uuid4())
-    logger.info("chat request correlationId=%s user_id=%s", correlation_id, user_id)
-
-    # 1 a follow-up must be in one of the user's own conversations
-    conversation_id = request.conversation_id
-    if conversation_id is not None and not store.conversation_belongs_to(conn, conversation_id, user_id):
-        raise HTTPException(status_code=404, detail="conversation not found")
-
-    # 2 find the sources and ask the LLM (unchanged)
+def answer_question(question, correlation_id):
+    """Find the sources and ask the LLM, or give the fallback when no source is close enough."""
     try:
-        snippets = search(request.question, correlation_id)
+        snippets = search(question, correlation_id)
     except httpx.HTTPError as e:
         logger.error("retrieval failed correlationId=%s error=%s", correlation_id, e)
         raise HTTPException(status_code=503, detail="retrieval unavailable")
@@ -202,32 +198,57 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
             top_score,
             SCORE_THRESHOLD,
         )
-        result = {"answer": FALLBACK_ANSWER, "citations": []}
-    else:
-        messages = build_messages(request.question, snippets)
-        try:
-            answer = ask(messages)
-        except (RuntimeError, ValueError) as e:
-            logger.error("LLM failed correlationId=%s error=%s", correlation_id, e)
-            raise HTTPException(status_code=502, detail="language model unavailable")
-        result = build_response(answer, snippets)
+        return {"answer": FALLBACK_ANSWER, "citations": []}
 
-    # 3 save the question and the answer
+    messages = build_messages(question, snippets)
+    try:
+        answer = ask(messages)
+    except (RuntimeError, ValueError) as e:
+        logger.error("LLM failed correlationId=%s error=%s", correlation_id, e)
+        raise HTTPException(status_code=502, detail="language model unavailable")
+    return build_response(answer, snippets)
+
+
+@app.post("/chat")
+def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
+    correlation_id = str(uuid.uuid4())
+    logger.info("chat request correlationId=%s user_id=%s", correlation_id, user_id)
+
+    # 1 a follow-up must be in one of the user's own conversations
+    conversation_id = request.conversation_id
+    if conversation_id is not None and not store.conversation_belongs_to(conn, conversation_id, user_id):
+        raise HTTPException(status_code=404, detail="conversation not found")
+
+    # 2 answer from the cache when a similar question was answered before (Tier 2)
+    embedding = embed(request.question)
+    result = store.find_cached_answer(conn, embedding, CACHE_SIMILARITY)
+    cached = result is not None
+    if cached:
+        logger.info("cache hit correlationId=%s", correlation_id)
+    else:
+        # 3 otherwise find the sources and ask the LLM
+        result = answer_question(request.question, correlation_id)
+        # fallbacks are never cached, so the question gets a real answer once a matching document is indexed
+        if result["answer"] != FALLBACK_ANSWER:
+            store.save_cached_answer(conn, request.question, embedding, result, CACHE_TTL_HOURS)
+
+    # 4 save the question and the answer, in the asking user's conversation even on a cache hit
     if conversation_id is None:
         conversation_id = store.create_conversation(conn, user_id, request.question)
     store.add_message(conn, conversation_id, "user", request.question)
     store.add_message(conn, conversation_id, "assistant", result["answer"], result["citations"])
     conn.commit()
 
-    # 4 tell the rest of the system, then answer
-    publish_answer_generated(request.question, result, correlation_id, user_id, conversation_id)
+    # 5 tell the rest of the system, then answer
+    publish_answer_generated(request.question, result, correlation_id, user_id, conversation_id, cached)
     logger.info(
-        "chat answered correlationId=%s conversation_id=%s citations=%d",
+        "chat answered correlationId=%s conversation_id=%s citations=%d cached=%s",
         correlation_id,
         conversation_id,
         len(result["citations"]),
+        cached,
     )
-    return {**result, "conversation_id": conversation_id}
+    return {**result, "conversation_id": conversation_id, "cached": cached}
 
 
 def not_found():

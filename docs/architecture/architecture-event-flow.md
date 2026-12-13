@@ -78,13 +78,13 @@ flowchart LR
 
 ## Flow A — answering a question
 
-1. **A1** The browser loads the web UI from chat (`GET /`) and sends the user's question (`POST /chat`) with the access token from flow C. Chat checks the token (C4) and answers `401` if it is missing, invalid or expired.
+1. **A1** The browser loads the web UI from chat (`GET /`) and sends the user's question (`POST /chat`) with the access token from flow C. Chat checks the token (C4) and answers `401` if it is missing, invalid or expired. Chat then embeds the question and looks for it in the semantic cache (`semantic_cache`, Tier 2). If a question with cosine similarity of at least `CACHE_SIMILARITY` (default `0.92`) was answered in the last `CACHE_TTL_HOURS` (default 24), chat skips A2–A5 and goes to A6 with the cached answer and citations.
 2. **A2** Chat calls retrieval `GET /search` with the question and an `X-Correlation-ID` header.
 3. **A3** Retrieval embeds the question with the same model as indexing and returns the top-k nearest chunks by cosine similarity (chat asks for `k=TOP_K`, default 12), each with title, page and URL.
 4. **A4** Retrieval publishes `RetrievalCompleted`.
 5. **A5** If the best chunk scores below `SCORE_THRESHOLD` (default `0.58`), chat skips the LLM and returns the fallback `not certain / no source found` with no citations. Otherwise it builds a numbered prompt from the question and the chunks and sends it to the OpenRouter LLM. An answer that cites no valid source also becomes the fallback.
-6. **A6** Chat saves the question and the answer (with its citations) as two messages in the user's conversation (`conversations`, `messages`). Without a `conversation_id` it starts a new conversation. The UI lists and reopens them with the `/conversations` endpoints.
-7. **A7** Chat publishes `AnswerGenerated`, then returns the answer, citations (title, page, link) and `conversation_id` to the browser over the A1 connection.
+6. **A6** Chat saves the question and the answer (with its citations) as two messages in the user's conversation (`conversations`, `messages`). Without a `conversation_id` it starts a new conversation. The UI lists and reopens them with the `/conversations` endpoints. On a cache miss, chat also saves the answer in `semantic_cache`, unless it is the fallback.
+7. **A7** Chat publishes `AnswerGenerated`, then returns the answer, citations (title, page, link), `conversation_id` and `cached` to the browser over the A1 connection.
 
 ## Flow C — signing in
 
@@ -98,7 +98,7 @@ flowchart LR
 - `ChunksIndexed`, `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer yet. They are published with `mandatory=False`, so RabbitMQ drops them until a consumer binds a queue. A consumer (for example logging or a monitoring dashboard) can be added later without changing the publishers.
 - Every event uses the envelope in `docs/events/event-catalogue.md`. One `correlationId` follows each document through flow B and each question through flow A. In flow C, auth creates a new one for every `UserLoggedIn` and `UserLoggedOut`.
 - Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat).
-- Chat also creates the Tier 2 tables `semantic_cache` and `rate_limits` (see [`design-tier2-rate-limit-cache.md`](../features/design-tier2-rate-limit-cache.md)), but does not use them yet. They are not part of this diagram.
+- Chat also owns the Tier 2 tables `semantic_cache` (steps A1 and A6) and `rate_limits` (created but not used yet), see [`design-tier2-rate-limit-cache.md`](../features/design-tier2-rate-limit-cache.md).
 - The web UI is a static page served by chat, not a separate service.
 - There are five core services: ingestion, extraction, indexing, retrieval and chat, plus auth for Tier 1.
 

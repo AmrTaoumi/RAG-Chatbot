@@ -22,6 +22,7 @@ import embedder
 import store
 from auth import get_user_id
 from client import ask
+from limits import LimitReached, read_positive_int
 from prompt import FALLBACK_ANSWER, build_messages, build_response
 
 logging.basicConfig(
@@ -53,13 +54,6 @@ STATIC_DIR = Path(__file__).parent / "static"
 SCORE_THRESHOLD = float(os.environ.get("SCORE_THRESHOLD") or "0.58")
 
 
-def read_positive_int(name: str, value: str | None, default: int) -> int:
-    number = int(value or default)
-    if number < 1:
-        raise RuntimeError(f"{name} must be at least 1, got {number}")
-    return number
-
-
 def read_similarity(value: str | None) -> float:
     # cosine similarity of two normalised question embeddings, 1 means the same question
     similarity = float(value or "0.92")
@@ -72,9 +66,6 @@ def read_similarity(value: str | None) -> float:
 CACHE_SIMILARITY = read_similarity(os.environ.get("CACHE_SIMILARITY"))
 CACHE_TTL_HOURS = read_positive_int("CACHE_TTL_HOURS", os.environ.get("CACHE_TTL_HOURS"), 24)
 USER_LIMIT_PER_MINUTE = read_positive_int("USER_LIMIT_PER_MINUTE", os.environ.get("USER_LIMIT_PER_MINUTE"), 5)
-# below OpenRouter's free tier (20 per minute, 50 per day), counting every retry
-LLM_LIMIT_PER_MINUTE = read_positive_int("LLM_LIMIT_PER_MINUTE", os.environ.get("LLM_LIMIT_PER_MINUTE"), 15)
-LLM_LIMIT_PER_DAY = read_positive_int("LLM_LIMIT_PER_DAY", os.environ.get("LLM_LIMIT_PER_DAY"), 45)
 
 MIN_KEY_BITS = 2048
 
@@ -207,6 +198,13 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
         messages = build_messages(request.question, snippets)
         try:
             answer = ask(messages)
+        except LimitReached as e:
+            logger.warning("LLM budget exhausted correlationId=%s retry_after=%d", correlation_id, e.retry_after)
+            raise HTTPException(
+                status_code=503,
+                detail="LLM budget exhausted",
+                headers={"Retry-After": str(e.retry_after)},
+            )
         except (RuntimeError, ValueError) as e:
             logger.error("LLM failed correlationId=%s error=%s", correlation_id, e)
             raise HTTPException(status_code=502, detail="language model unavailable")

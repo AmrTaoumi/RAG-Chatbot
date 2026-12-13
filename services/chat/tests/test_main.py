@@ -2,6 +2,7 @@ import httpx
 import pytest
 from fastapi.testclient import TestClient
 
+import limits
 import main
 from prompt import FALLBACK_ANSWER
 from tests.fake_snippets import FAKE_SNIPPETS
@@ -143,8 +144,8 @@ def test_tier2_settings_default_to_the_design():
     assert main.CACHE_SIMILARITY == 0.92
     assert main.CACHE_TTL_HOURS == 24
     assert main.USER_LIMIT_PER_MINUTE == 5
-    assert main.LLM_LIMIT_PER_MINUTE == 15
-    assert main.LLM_LIMIT_PER_DAY == 45
+    assert limits.LLM_LIMIT_PER_MINUTE == 15
+    assert limits.LLM_LIMIT_PER_DAY == 45
 
 
 def test_cache_similarity_defaults_and_is_read_from_the_setting():

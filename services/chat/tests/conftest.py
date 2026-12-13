@@ -1,7 +1,20 @@
+from types import SimpleNamespace
+
 import pytest
 
+import limits
 import main
+from tests.fake_limits import NOW, FakeLimitsDb
 from tests.fake_store import STORE_FUNCTIONS, FakeStore
+
+
+@pytest.fixture
+def limits_db(monkeypatch):
+    fake = FakeLimitsDb()
+    monkeypatch.setattr(limits, "connect", lambda: fake)
+    # only the clock limits.py sees, so the login tokens stay valid
+    monkeypatch.setattr(limits, "time", SimpleNamespace(time=lambda: NOW))
+    return fake
 
 
 @pytest.fixture

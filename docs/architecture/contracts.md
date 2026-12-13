@@ -188,6 +188,7 @@ Errors:
 - `404` with `{"detail": "conversation not found"}` — `conversation_id` does not exist or belongs to another user. Nothing is saved and the LLM is not called.
 - `422` — `question` missing or empty.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
+- `503` with `{"detail": "LLM budget exhausted"}` and a `Retry-After` header — all users together used up the LLM calls for this minute or day (`LLM_LIMIT_PER_MINUTE`, `LLM_LIMIT_PER_DAY`), retries included. `Retry-After` is the number of seconds until the window resets. The other `503` has no `Retry-After`.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.
 
 **GET /conversations**

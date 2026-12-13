@@ -1,3 +1,5 @@
+from types import SimpleNamespace
+
 import httpx
 import pytest
 from fastapi.testclient import TestClient
@@ -98,3 +100,38 @@ def test_chat_returns_503_when_the_budget_is_used_up(db, limits_db, llm, monkeyp
     assert r.headers["Retry-After"] == retry_after
     assert len(calls) == 1  # only the first question reached the LLM
     assert len(db.messages) == 2  # and the refused one saved nothing
+
+
+def test_sixth_request_in_a_minute_is_429_and_other_users_are_not_affected(db, limits_db, monkeypatch):
+    searches = []
+    monkeypatch.setattr(main, "search", lambda q, cid: searches.append(q) or [])
+    monkeypatch.setattr(main, "publish_answer_generated", lambda *args: None)
+    alice = TestClient(main.app, headers=bearer(make_token(sub="alice")))
+    bob = TestClient(main.app, headers=bearer(make_token(sub="bob")))
+
+    for _ in range(5):
+        assert alice.post("/chat", json={"question": "hi"}).status_code == 200
+    r = alice.post("/chat", json={"question": "hi"})
+
+    assert r.status_code == 429
+    assert r.json() == {"detail": "rate limit exceeded"}
+    assert r.headers["Retry-After"] == "55"
+    assert len(searches) == 5  # the refused request stopped before retrieval
+    assert bob.post("/chat", json={"question": "hi"}).status_code == 200
+
+
+def test_user_can_ask_again_in_the_next_minute(db, limits_db, monkeypatch):
+    monkeypatch.setattr(limits, "USER_LIMIT_PER_MINUTE", 1)
+    monkeypatch.setattr(main, "search", lambda q, cid: [])
+    monkeypatch.setattr(main, "publish_answer_generated", lambda *args: None)
+    user = TestClient(main.app, headers=bearer(make_token()))
+
+    assert user.post("/chat", json={"question": "hi"}).status_code == 200
+    assert user.post("/chat", json={"question": "hi"}).status_code == 429
+    monkeypatch.setattr(limits, "time", SimpleNamespace(time=lambda: NOW + 55))
+    assert user.post("/chat", json={"question": "hi"}).status_code == 200
+
+
+def test_request_without_a_token_is_401_and_not_counted(db, limits_db):
+    assert TestClient(main.app).post("/chat", json={"question": "hi"}).status_code == 401
+    assert limits_db.counts == {}

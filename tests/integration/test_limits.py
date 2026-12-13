@@ -1,12 +1,14 @@
 """Chat's limits against the real Postgres: concurrent requests cannot share the last free slot."""
 
 import importlib.util
+import time
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 
+import httpx
 import pytest
 
-from helpers import DATABASE_URL, ROOT
+from helpers import CHAT_URL, DATABASE_URL, ROOT
 
 # a day in the past, so the tests never touch the running chat's own budget
 NOW = 1_700_006_400  # 2023-11-15 00:00:00 UTC
@@ -57,3 +59,30 @@ def test_concurrent_attempts_cannot_share_the_last_llm_slot(limits, monkeypatch,
     limits.spend_llm_attempt(NOW)
     limits.spend_llm_attempt(NOW)
     assert count_passed(limits, lambda: limits.spend_llm_attempt(NOW)) == 1
+
+
+def test_concurrent_requests_cannot_share_a_users_last_slot(limits, monkeypatch):
+    monkeypatch.setattr(limits, "USER_LIMIT_PER_MINUTE", 3)
+    limits.count_user_request("integration", NOW)
+    limits.count_user_request("integration", NOW)
+    assert count_passed(limits, lambda: limits.count_user_request("integration", NOW)) == 1
+
+
+def test_chat_returns_429_with_retry_after(user):
+    # an unknown conversation is counted but answers 404, so the test uses no LLM budget
+    def ask():
+        return httpx.post(
+            f"{CHAT_URL}/chat",
+            json={"question": "hi", "conversation_id": "does-not-exist"},
+            headers={"Authorization": f"Bearer {user['access_token']}"},
+            timeout=30,
+        )
+
+    # start early in a minute, so all six requests fall in the same window
+    if time.time() % 60 > 40:
+        time.sleep(61 - time.time() % 60)
+    assert [ask().status_code for _ in range(5)] == [404] * 5
+    response = ask()
+    assert response.status_code == 429
+    assert response.json() == {"detail": "rate limit exceeded"}
+    assert 1 <= int(response.headers["Retry-After"]) <= 60

@@ -143,7 +143,7 @@ def test_top_k_outside_what_retrieval_accepts_is_refused(value):
 def test_tier2_settings_default_to_the_design():
     assert main.CACHE_SIMILARITY == 0.92
     assert main.CACHE_TTL_HOURS == 24
-    assert main.USER_LIMIT_PER_MINUTE == 5
+    assert limits.USER_LIMIT_PER_MINUTE == 5
     assert limits.LLM_LIMIT_PER_MINUTE == 15
     assert limits.LLM_LIMIT_PER_DAY == 45
 

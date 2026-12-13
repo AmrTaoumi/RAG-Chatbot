@@ -18,7 +18,7 @@ def limits_db(monkeypatch):
 
 
 @pytest.fixture
-def db(monkeypatch):
+def db(monkeypatch, limits_db):  # /chat counts every request, so it needs both
     fake = FakeStore()
     for name in STORE_FUNCTIONS:
         monkeypatch.setattr(main.store, name, getattr(fake, name))

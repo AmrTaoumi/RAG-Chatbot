@@ -19,6 +19,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
 import embedder
+import limits
 import store
 from auth import get_user_id
 from client import ask
@@ -65,7 +66,6 @@ def read_similarity(value: str | None) -> float:
 # Tier 2 settings, defaults from docs/features/design-tier2-rate-limit-cache.md
 CACHE_SIMILARITY = read_similarity(os.environ.get("CACHE_SIMILARITY"))
 CACHE_TTL_HOURS = read_positive_int("CACHE_TTL_HOURS", os.environ.get("CACHE_TTL_HOURS"), 24)
-USER_LIMIT_PER_MINUTE = read_positive_int("USER_LIMIT_PER_MINUTE", os.environ.get("USER_LIMIT_PER_MINUTE"), 5)
 
 MIN_KEY_BITS = 2048
 
@@ -172,6 +172,17 @@ def index():
 def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
     correlation_id = str(uuid.uuid4())
     logger.info("chat request correlationId=%s user_id=%s", correlation_id, user_id)
+
+    # one user cannot use up the LLM budget for everyone else
+    try:
+        limits.count_user_request(user_id)
+    except LimitReached as e:
+        logger.warning("rate limit exceeded correlationId=%s retry_after=%d", correlation_id, e.retry_after)
+        raise HTTPException(
+            status_code=429,
+            detail="rate limit exceeded",
+            headers={"Retry-After": str(e.retry_after)},
+        )
 
     # 1 a follow-up must be in one of the user's own conversations
     conversation_id = request.conversation_id

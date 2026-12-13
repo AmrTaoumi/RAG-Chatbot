@@ -15,6 +15,7 @@ def read_positive_int(name: str, value: str | None, default: int) -> int:
     return number
 
 
+USER_LIMIT_PER_MINUTE = read_positive_int("USER_LIMIT_PER_MINUTE", os.environ.get("USER_LIMIT_PER_MINUTE"), 5)
 # below OpenRouter's free tier (20 per minute, 50 per day), counting every retry
 LLM_LIMIT_PER_MINUTE = read_positive_int("LLM_LIMIT_PER_MINUTE", os.environ.get("LLM_LIMIT_PER_MINUTE"), 15)
 LLM_LIMIT_PER_DAY = read_positive_int("LLM_LIMIT_PER_DAY", os.environ.get("LLM_LIMIT_PER_DAY"), 45)
@@ -50,6 +51,14 @@ def add_one(conn, key, seconds, now):
 def connect():
     # own connection with autocommit, so a counter is not locked while the LLM answers
     return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
+
+
+def count_user_request(user_id, now=None):
+    now = int(time.time() if now is None else now)
+    key = f"user:{user_id}"
+    with connect() as conn:
+        if add_one(conn, key, MINUTE, now) > USER_LIMIT_PER_MINUTE:
+            raise LimitReached(key, seconds_left(now, MINUTE))
 
 
 def spend_llm_attempt(now=None):

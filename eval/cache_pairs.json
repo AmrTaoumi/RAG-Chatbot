@@ -1,0 +1,30 @@
+{
+  "paraphrase": [
+    ["What is the penalty for submitting coursework late?", "How many marks do I lose if I hand in my coursework late?"],
+    ["How do I apply for an extension?", "What is the process for requesting an extension to a deadline?"],
+    ["What happens if I miss an exam?", "What are the consequences of missing an exam?"],
+    ["Can I appeal my exam result?", "Is it possible to appeal against my exam mark?"],
+    ["What counts as plagiarism?", "What is considered plagiarism?"],
+    ["How do I submit a mitigating circumstances claim?", "What is the process for applying for mitigating circumstances?"],
+    ["What is the pass mark for an undergraduate module?", "What mark do I need to pass an undergraduate module?"],
+    ["Can I resit a failed module?", "Am I allowed to retake a module I failed?"],
+    ["How is my degree classification calculated?", "How is the final degree class worked out?"],
+    ["What happens if I am caught cheating in an exam?", "What are the penalties for cheating in an examination?"],
+    ["Who do I contact about academic misconduct?", "Who should I talk to about an academic misconduct case?"],
+    ["How long do I have to submit an academic appeal?", "What is the deadline for submitting an academic appeal?"]
+  ],
+  "near_miss": [
+    ["What happens if I miss classes?", "What happens if I miss 5 classes?"],
+    ["What is the penalty for submitting coursework one day late?", "What is the penalty for submitting coursework five days late?"],
+    ["What is the pass mark for an undergraduate module?", "What is the pass mark for a postgraduate module?"],
+    ["Can I resit a failed exam?", "Can I resit an exam I passed?"],
+    ["How do I apply for an extension?", "How do I apply for a leave of absence?"],
+    ["What happens if I miss an exam?", "What happens if I am late for an exam?"],
+    ["Can I appeal my exam result?", "Can I appeal a plagiarism decision?"],
+    ["How is my degree classification calculated?", "How is my module mark calculated?"],
+    ["What is the deadline for an academic appeal?", "What is the deadline for a mitigating circumstances claim?"],
+    ["Is plagiarism allowed in group work?", "Is collaboration allowed in group work?"],
+    ["How many credits do I need to pass first year?", "How many credits do I need to graduate?"],
+    ["Can I submit coursework late with mitigating circumstances?", "Can I submit coursework late without mitigating circumstances?"]
+  ]
+}

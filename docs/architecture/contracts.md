@@ -12,6 +12,8 @@ Update 4: Auth publishes `UserLoggedIn` and `UserLoggedOut` (T1-8). 3rd of Decem
 
 Update 5: Ingestion stores each PDF's `Last-Modified` date and fetch time in `discovered_documents`; Compose health checks use `/health`. 6th of December, 2026.
 
+Update 6: Tier 1 docs (T1-10): auth service description, chat service description with conversations, and auth (flow C) in the architecture diagrams. 11th of December, 2026.
+
 See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events/event-catalogue.md` for the events and `docs/services/` for one description per service.
 
 ---
@@ -23,9 +25,9 @@ See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events
 | ingestion  | 8001  | Scrape MARP index page, discover and fetch PDFs       |
 | indexing   | 8002  | Consume events, chunk, embed, store                   |
 | retrieval  | 8003  | Vector search over pgvector                           |
-| chat       | 8004  | Score threshold, prompt + LLM, return answer + citations, serves the web UI |
+| chat       | 8004  | Score threshold, prompt + LLM, return answer + citations, conversations, serves the web UI |
 | extraction | 8005  | Extract per-page text from fetched PDFs               |
-| auth       | 8006  | Accounts and JWT issuing (Tier 1)                     |
+| auth       | 8006  | Accounts, login, JWT and refresh tokens (Tier 1)      |
 | postgres   | 5432  | pgvector store                                        |
 | rabbitmq   | 5672  | AMQP broker                                           |
 | rabbitmq   | 15672 | Management UI                                         |

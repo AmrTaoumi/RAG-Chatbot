@@ -17,15 +17,17 @@ A retrieval-augmented chatbot that answers questions using your own documents.
 
 Event-driven microservices. Services talk by REST (synchronous) and by RabbitMQ events (asynchronous, exchange `rag.topic`). PDFs move between services over a shared Docker volume, never through the broker. Full diagram, step-by-step flows and event schemas: [`docs/architecture/architecture-event-flow.md`](docs/architecture/architecture-event-flow.md), [`docs/events/event-catalogue.md`](docs/events/event-catalogue.md), [`docs/architecture/contracts.md`](docs/architecture/contracts.md).
 
-Two flows:
+Three flows:
 
 - **Flow B, load documents:** scrape MARP index page, download PDFs, extract text, chunk, embed, store in pgvector.
-- **Flow A, answer a question:** embed question, vector search, LLM prompt, answer with citations.
+- **Flow C, sign in:** register or log in with auth, get an access token (Tier 1).
+- **Flow A, answer a question:** with the access token, embed question, vector search, LLM prompt, answer with citations, saved in the user's conversation.
 
 ```mermaid
 flowchart LR
     OP([Operator])
     UI([Web UI<br/>browser, served by chat])
+    AUTH[auth-service]
     CHAT[chat-service]
     RET[retrieval-service]
     ING[ingestion-service]
@@ -37,12 +39,13 @@ flowchart LR
     MARP[MARP website<br/>index page + PDFs]
 
     %% A: answering a question
-    UI <-->|"A1: GET / page, POST /chat returns answer + citations"| CHAT
+    UI <-->|"A1: GET / page, POST /chat with access token returns answer + citations"| CHAT
     CHAT <-->|"A2: GET /search returns top-k chunks"| RET
     RET <-->|"A3: read nearest chunks"| DB
     RET -.->|"A4: RetrievalCompleted"| MQ
     CHAT <-->|"A5: prompt returns generated answer"| LLM
-    CHAT -.->|"A6: AnswerGenerated"| MQ
+    CHAT <-->|"A6: save question + answer in the user's conversation"| DB
+    CHAT -.->|"A7: AnswerGenerated"| MQ
 
     %% B: loading documents
     OP -->|"B1: POST /discover"| ING
@@ -58,16 +61,23 @@ flowchart LR
     IDX -->|"B10: write chunks + embeddings"| DB
     IDX -.->|"B11: ChunksIndexed"| MQ
 
-    linkStyle 0,1,2,3,4,5 stroke:#2563eb,stroke-width:2px
-    linkStyle 6,7,8,9,10,11,12,13,14,15,16,17 stroke:#16a34a,stroke-width:2px
+    %% C: signing in
+    UI <-->|"C1: register, login, refresh, logout"| AUTH
+    AUTH <-->|"C2: check and save users + refresh token hashes"| DB
+    AUTH -.->|"C3: UserLoggedIn, UserLoggedOut"| MQ
+    AUTH -->|"C4: JWT key pair, chat checks tokens with the public key"| CHAT
+
+    linkStyle 0,1,2,3,4,5,6 stroke:#2563eb,stroke-width:2px
+    linkStyle 7,8,9,10,11,12,13,14,15,16,17,18 stroke:#16a34a,stroke-width:2px
+    linkStyle 19,20,21,22 stroke:#ea580c,stroke-width:2px
 ```
 
 **Legend**
 
 - **Solid double arrow:** synchronous call (REST or SQL). The caller is the left-hand node and waits for the reply; the label says what is asked and what comes back.
-- **Solid one-way arrow:** a write with no meaningful reply, or a file on the shared `pdfs` volume (not a network call).
+- **Solid one-way arrow:** a write with no meaningful reply, or a file shared between services (the `pdfs` volume, or the JWT key pair as Docker secrets). Not a network call.
 - **Dotted arrow:** asynchronous event through RabbitMQ (exchange `rag.topic`). The publisher does not wait. Publishing and delivering an event share one step number.
-- **Colours:** blue = flow A, green = flow B.
+- **Colours:** blue = flow A, green = flow B, orange = flow C.
 
 ### Flow B — loading documents
 
@@ -85,12 +95,20 @@ flowchart LR
 
 ### Flow A — answering a question
 
-1. **A1** The browser loads the web UI from chat (`GET /`) and sends the user's question (`POST /chat`).
+1. **A1** The browser loads the web UI from chat (`GET /`) and sends the user's question (`POST /chat`) with the access token from flow C. Chat checks the token (C4) and answers `401` if it is missing, invalid or expired.
 2. **A2** Chat calls retrieval `GET /search` with the question and an `X-Correlation-ID` header.
 3. **A3** Retrieval embeds the question with the same model as indexing and returns the top-k nearest chunks by cosine similarity (chat asks for `k=TOP_K`, default 12), each with title, page and URL.
 4. **A4** Retrieval publishes `RetrievalCompleted`.
 5. **A5** If the best chunk scores below `SCORE_THRESHOLD` (default `0.58`), chat skips the LLM and returns the fallback `not certain / no source found` with no citations. Otherwise it builds a numbered prompt from the question and the chunks and sends it to the OpenRouter LLM. An answer that cites no valid source also becomes the fallback.
-6. **A6** Chat publishes `AnswerGenerated`, then returns the answer and citations (title, page, link) to the browser over the A1 connection.
+6. **A6** Chat saves the question and the answer (with its citations) as two messages in the user's conversation (`conversations`, `messages`). Without a `conversation_id` it starts a new conversation. The UI lists and reopens them with the `/conversations` endpoints.
+7. **A7** Chat publishes `AnswerGenerated`, then returns the answer, citations (title, page, link) and `conversation_id` to the browser over the A1 connection.
+
+### Flow C — signing in
+
+1. **C1** The browser registers (`POST /auth/register`) and logs in (`POST /auth/login`) with auth. Auth returns a 15-minute access token (JWT, RS256) and sets a 7-day refresh token in an `HttpOnly` cookie. The UI keeps the access token in memory only, gets a new one with `POST /auth/refresh`, and ends the session with `POST /auth/logout`. CORS lets only the chat origin (`CORS_ALLOWED_ORIGINS`) call auth from the browser.
+2. **C2** Auth checks and saves `users` (Argon2 password hashes) and `refresh_tokens` (SHA-256 hashes only). Every refresh rotates the refresh token; sending a revoked one again revokes all of that user's sessions.
+3. **C3** Auth publishes `UserLoggedIn` after a login and `UserLoggedOut` after a logout that revokes a token.
+4. **C4** Auth signs access tokens with its private key. Chat has the matching public key (both are Docker secrets from `keys/`) and checks every token itself, so it does not call auth for each question. The user ID comes only from the token's `sub` claim.
 
 ### Services
 
@@ -100,12 +118,12 @@ flowchart LR
 | extraction | 8005 | Extract per-page text from PDFs                             | running                    |
 | indexing   | 8002 | Chunk (~200 tokens, 40 overlap), embed, store               | running                    |
 | retrieval  | 8003 | Vector search over pgvector                                 | running                    |
-| chat       | 8004 | Prompt + LLM, citations, serves web UI                      | running                    |
-| auth       | 8006 | Accounts and JWT issuing (Tier 1, in progress)              | running                    |
+| chat       | 8004 | Prompt + LLM, citations, conversations, serves web UI       | running                    |
+| auth       | 8006 | Accounts, login, JWT and refresh tokens (Tier 1)            | running                    |
 | postgres   | 5432 | Postgres 16 + pgvector                                      | running                    |
 | rabbitmq   | 5672 / 15672 | AMQP broker / management UI                         | running                    |
 
-Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat). `ChunksIndexed`, `RetrievalCompleted` and `AnswerGenerated` have no consumer yet; RabbitMQ drops them until one binds a queue.
+Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat). `ChunksIndexed`, `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer yet; RabbitMQ drops them until one binds a queue.
 
 Per-service details: [`docs/services/`](docs/services/).
 

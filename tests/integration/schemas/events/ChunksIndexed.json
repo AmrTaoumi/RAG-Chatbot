@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ChunksIndexed payload",
+  "description": "Written from docs/events/event-catalogue.md, section ChunksIndexed.",
+  "type": "object",
+  "required": [
+    "doc_id",
+    "chunk_count"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "doc_id": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$",
+      "description": "MD5 of the URL"
+    },
+    "chunk_count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

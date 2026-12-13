@@ -1,4 +1,3 @@
-
 import json
 import logging
 import os
@@ -22,15 +21,19 @@ RETRY_DELAY = 5
 def setup(channel):
     channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
     channel.queue_declare(queue=EXTRACTED_QUEUE, durable=True)
-    channel.queue_bind(queue=EXTRACTED_QUEUE, exchange=EXCHANGE, routing_key=EXTRACTED_KEY) #put letters labelled document.extracted into indexing.documents.
+    channel.queue_bind(
+        queue=EXTRACTED_QUEUE, exchange=EXCHANGE, routing_key=EXTRACTED_KEY
+    )  # put letters labelled document.extracted into indexing.documents.
     channel.confirm_delivery()
     # one message at a time so a crash leaves at most one to be redelivered
     channel.basic_qos(prefetch_count=1)
 
 
-def on_message(channel, method, body, conn): #runs every time a letter arrives
+def on_message(channel, method, body, conn):  # runs every time a letter arrives
     try:
-        event = handler.handle_extracted(body, conn) # opens the letter (body is the raw JSON), then chunks, embeds and saves. It returns the ChunksIndexed letter to send
+        event = handler.handle_extracted(
+            body, conn
+        )  # opens the letter (body is the raw JSON), then chunks, embeds and saves. It returns the ChunksIndexed letter to send
     except (handler.Unreadable, psycopg.DataError, psycopg.IntegrityError) as e:
         # the data itself is bad, so retrying would fail the same way and block the queue;
         # connection errors are not caught here, they are retried
@@ -38,7 +41,7 @@ def on_message(channel, method, body, conn): #runs every time a letter arrives
         channel.basic_ack(delivery_tag=method.delivery_tag)
         return
     # chunksindexed has no consumer yet, so mandatory=False lets RabbitMQ drop it without an error
-    channel.basic_publish( # sends chunks indexed letter
+    channel.basic_publish(  # sends chunks indexed letter
         exchange=EXCHANGE,
         routing_key=INDEXED_KEY,
         mandatory=False,

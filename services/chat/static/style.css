@@ -1,4 +1,29 @@
-body { font-family: sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; }
-input { width: 70%; padding: 8px; }
-button { padding: 8px 12px; }
-#answer { white-space: pre-wrap; }
+body { font-family: sans-serif; max-width: 960px; margin: 40px auto; padding: 0 16px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+input { padding: 8px; }
+button { padding: 8px 12px; cursor: pointer; }
+[hidden] { display: none !important; }
+
+#auth-form { display: flex; flex-direction: column; gap: 8px; max-width: 320px; }
+
+#chat-view { display: flex; gap: 24px; }
+aside { width: 240px; flex-shrink: 0; }
+main { flex: 1; min-width: 0; }
+
+#conversations { list-style: none; padding: 0; }
+#conversations li { display: flex; gap: 4px; margin-bottom: 4px; }
+#conversations .open { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#conversations .active .open { font-weight: bold; }
+
+#messages { list-style: none; padding: 0; }
+#messages > li { margin-bottom: 16px; }
+#messages .user p { font-weight: bold; }
+#messages .assistant p { white-space: pre-wrap; }
+
+#ask-form { display: flex; gap: 8px; }
+#question { flex: 1; }
+
+@media (max-width: 640px) {
+  #chat-view { flex-direction: column; }
+  aside { width: auto; }
+}

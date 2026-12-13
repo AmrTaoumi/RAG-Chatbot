@@ -1,8 +1,8 @@
-'''
+"""
 on_message decides what happens to a letter when handling it fails:
 - bad data (unreadable, rejected by the database): log, ack, publish nothing, so it cannot block the queue
 - anything else (database down, ...): not acked, the error goes up so the consumer reconnects and retries
-'''
+"""
 
 from unittest.mock import MagicMock
 

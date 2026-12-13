@@ -1,13 +1,11 @@
-'''
+"""
 The 4 tests check, :
 - the outgoing letter has the right shape
 - every chunk gets its embedding
 -an empty page gives 0 chunks
 - 8 kinds of broken letter all raise Unreadable, and nothing gets saved
 
-'''
-
-
+"""
 
 import json
 import uuid

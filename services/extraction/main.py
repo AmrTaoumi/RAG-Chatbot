@@ -4,11 +4,12 @@ import sys
 import threading
 from contextlib import asynccontextmanager
 
-import consumer
 import psycopg
-import store
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
+import consumer
+import store
 
 logging.basicConfig(
     stream=sys.stdout,

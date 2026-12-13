@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GET /search response (retrieval)",
+  "description": "Written from docs/architecture/contracts.md, Retrieval.",
+  "type": "object",
+  "required": [
+    "query",
+    "results"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "doc_id",
+          "title",
+          "url",
+          "page",
+          "text",
+          "score"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}-p[0-9]+-c[0-9]+$",
+            "description": "{doc_id}-p{page}-c{index}"
+          },
+          "doc_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "MD5 of the URL"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "score": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

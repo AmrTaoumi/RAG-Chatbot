@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RetrievalCompleted payload",
+  "description": "Written from docs/events/event-catalogue.md, section RetrievalCompleted.",
+  "type": "object",
+  "required": [
+    "query",
+    "k",
+    "results"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "query": {
+      "type": "string",
+      "minLength": 1
+    },
+    "k": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 20
+    },
+    "results": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "chunk_id",
+          "doc_id",
+          "title",
+          "url",
+          "page",
+          "score"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "chunk_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}-p[0-9]+-c[0-9]+$",
+            "description": "{doc_id}-p{page}-c{index}"
+          },
+          "doc_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$",
+            "description": "MD5 of the URL"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "minLength": 1
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "score": {
+            "type": "number",
+            "minimum": -1,
+            "maximum": 1
+          }
+        }
+      }
+    }
+  }
+}

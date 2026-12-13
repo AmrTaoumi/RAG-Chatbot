@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UserLoggedIn payload",
+  "description": "Written from docs/events/event-catalogue.md, section UserLoggedIn.",
+  "type": "object",
+  "required": [
+    "user_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

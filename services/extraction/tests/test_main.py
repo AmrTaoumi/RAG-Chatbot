@@ -1,9 +1,9 @@
 from unittest.mock import MagicMock
 
 import psycopg
-import store
 from fastapi.testclient import TestClient
 
+import store
 from main import app
 
 client = TestClient(app)
@@ -45,7 +45,7 @@ def test_documents_returns_503_when_the_database_is_down(monkeypatch):
 
 
 def test_documents_creates_the_table_first(monkeypatch):
-    conn = fake_connection(monkeypatch)
+    fake_connection(monkeypatch)
     calls = []
     monkeypatch.setattr(store, "ensure_table", lambda c: calls.append("ensure_table"))
     monkeypatch.setattr(store, "list_documents", lambda c: calls.append("list_documents") or [])

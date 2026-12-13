@@ -3,8 +3,9 @@ import sys
 import threading
 from contextlib import asynccontextmanager
 
-import consumer
 from fastapi import FastAPI
+
+import consumer
 
 logging.basicConfig(
     stream=sys.stdout,

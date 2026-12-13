@@ -18,7 +18,7 @@ PAGES = [
 QUESTION = "How long can a chess club member borrow a tournament clock for?"
 
 
-def test_chat_answers_with_a_citation_and_publishes_events(index_pages, user, listen):
+def test_chat_answers_with_a_citation_and_publishes_events(empty_cache, index_pages, user, listen):
     doc = index_pages("Chess Club Rules (integration test)", PAGES)
     listener = listen("retrieval.completed", "answer.generated")
 

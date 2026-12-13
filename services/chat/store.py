@@ -117,3 +117,26 @@ def delete_conversation(conn, conversation_id, user_id):  # delete this conversa
         (conversation_id, user_id),
     ).fetchone()
     return row is not None
+
+
+def to_vector(embedding):  # pgvector accepts a vector written as text, like retrieval sends it
+    return "[" + ",".join(str(x) for x in embedding) + "]"
+
+
+def find_cached_answer(conn, embedding, min_similarity):  # the closest unexpired answer, if it is similar enough
+    row = conn.execute(
+        "SELECT answer, citations, 1 - (embedding <=> %(v)s::vector) AS similarity FROM semantic_cache "
+        "WHERE expires_at > now() ORDER BY embedding <=> %(v)s::vector LIMIT 1",
+        {"v": to_vector(embedding)},
+    ).fetchone()
+    if row is None or row["similarity"] < min_similarity:
+        return None
+    return {"answer": row["answer"], "citations": row["citations"]}
+
+
+def save_cached_answer(conn, question, embedding, result, ttl_hours):  # shared by all users, so no user data
+    conn.execute(
+        "INSERT INTO semantic_cache (id, question, embedding, answer, citations, expires_at) "
+        "VALUES (%s, %s, %s::vector, %s, %s, now() + %s * interval '1 hour')",
+        (str(uuid.uuid4()), question, to_vector(embedding), result["answer"], Jsonb(result["citations"]), ttl_hours),
+    )

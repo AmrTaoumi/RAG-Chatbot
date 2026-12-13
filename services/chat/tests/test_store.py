@@ -1,6 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from unittest.mock import MagicMock
 
+import pytest
 from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
 
@@ -169,3 +170,38 @@ def test_delete_conversation_checks_id_and_owner_together():
 
     conn.execute.return_value.fetchone.return_value = {"id": "c1"}
     assert store.delete_conversation(conn, "c1", "u123") is True
+
+
+def cache_conn(row):
+    conn = MagicMock()
+    conn.execute.return_value.fetchone.return_value = row
+    return conn
+
+
+def cached_row(similarity):
+    return {"answer": "Zero marks [1].", "citations": [{"title": "T", "url": "u", "page": 1}], "similarity": similarity}
+
+
+@pytest.mark.parametrize("similarity, hit", [(0.92, True), (0.9199, False), (0.99, True)])
+def test_similarity_at_the_threshold(similarity, hit):
+    result = store.find_cached_answer(cache_conn(cached_row(similarity)), [0.1] * 384, 0.92)
+    assert (result is not None) is hit
+
+
+def test_empty_cache_is_a_miss():
+    assert store.find_cached_answer(cache_conn(None), [0.1] * 384, 0.92) is None
+
+
+def test_expired_entries_are_not_looked_up():
+    conn = cache_conn(cached_row(1.0))
+    store.find_cached_answer(conn, [0.1] * 384, 0.92)
+    assert "WHERE expires_at > now()" in conn.execute.call_args.args[0]
+
+
+def test_saved_answer_expires_after_the_ttl():
+    conn = MagicMock()
+    store.save_cached_answer(conn, "q", [0.5, 0.25], {"answer": "Zero marks [1].", "citations": []}, 24)
+    sql, params = conn.execute.call_args.args
+    assert "now() + %s * interval '1 hour'" in sql
+    assert params[2] == "[0.5,0.25]"
+    assert params[-1] == 24

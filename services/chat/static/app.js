@@ -20,8 +20,14 @@ const status = document.getElementById("status");
 const ERRORS = {
   404: "That conversation no longer exists.",
   502: "The language model is unavailable.",
-  503: "The search service is unavailable.",
+  503: "The service is unavailable right now, please try again later.",
 };
+
+function waitTime(seconds) {
+  if (seconds <= 60) return `${seconds} seconds`;
+  if (seconds <= 3600) return `${Math.ceil(seconds / 60)} minutes`;
+  return `${Math.ceil(seconds / 3600)} hours`;
+}
 
 function chatError(response) {
   const seconds = response.headers.get("Retry-After");
@@ -30,7 +36,7 @@ function chatError(response) {
   }
   // a 503 without Retry-After means search is down, not that the budget is used up
   if (response.status === 503 && seconds) {
-    return `The assistant has reached its usage limit, try again in ${seconds} seconds.`;
+    return `The assistant has reached its usage limit, try again in ${waitTime(seconds)}.`;
   }
   return ERRORS[response.status] || `Error ${response.status}`;
 }

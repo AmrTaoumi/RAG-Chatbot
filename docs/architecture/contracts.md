@@ -195,7 +195,8 @@ Errors:
 - `422` — `question` missing or empty.
 - `429` with `{"detail": "rate limit exceeded"}` and a `Retry-After` header — the user sent more than `USER_LIMIT_PER_MINUTE` requests this minute. `Retry-After` is the number of seconds until the minute ends. Requests refused with `401` or `422` are not counted.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
-- `503` with `{"detail": "LLM budget exhausted"}` and a `Retry-After` header — all users together used up the LLM calls for this minute or day (`LLM_LIMIT_PER_MINUTE`, `LLM_LIMIT_PER_DAY`), retries included. `Retry-After` is the number of seconds until the window resets. The other `503` has no `Retry-After`.
+- `503` with `{"detail": "LLM budget exhausted"}` and a `Retry-After` header — all users together used up the LLM calls for this minute or day (`LLM_LIMIT_PER_MINUTE`, `LLM_LIMIT_PER_DAY`), retries included. `Retry-After` is the number of seconds until the window resets. The other `503` errors have no `Retry-After`.
+- `503` with `{"detail": "database unavailable"}` — chat cannot reach Postgres. The `/conversations` endpoints return it too.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.
 
 **GET /conversations**

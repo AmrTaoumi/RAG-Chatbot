@@ -1,3 +1,4 @@
+import importlib
 import json
 from unittest.mock import MagicMock
 
@@ -168,3 +169,28 @@ def test_start_runs_the_consumer_in_a_daemon_thread(monkeypatch):
     assert threads[0].target is consumer.run
     assert threads[0].daemon is True
     assert threads[0].started is True
+
+
+def test_reclear_delay_defaults_to_5_minutes(monkeypatch):
+    monkeypatch.delenv("RECLEAR_DELAY", raising=False)
+    assert importlib.reload(consumer).RECLEAR_DELAY == 300
+
+
+def test_reclear_delay_read_from_env(monkeypatch):
+    monkeypatch.setenv("RECLEAR_DELAY", "3600")
+    try:
+        assert importlib.reload(consumer).RECLEAR_DELAY == 3600
+    finally:
+        monkeypatch.delenv("RECLEAR_DELAY")
+        importlib.reload(consumer)
+
+
+@pytest.mark.parametrize("value", ["0", "-5"])
+def test_reclear_delay_must_be_positive(monkeypatch, value):
+    monkeypatch.setenv("RECLEAR_DELAY", value)
+    try:
+        with pytest.raises(RuntimeError, match="RECLEAR_DELAY must be at least 1"):
+            importlib.reload(consumer)
+    finally:
+        monkeypatch.delenv("RECLEAR_DELAY")
+        importlib.reload(consumer)

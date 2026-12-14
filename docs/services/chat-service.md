@@ -24,4 +24,4 @@ Communicates With:
   - postgres (SQL, reads and writes `conversations`, `messages` and `semantic_cache`; `DATABASE_URL`)
   - retrieval (REST, only on a cache miss, `GET /search` with `k=TOP_K` (default 12) and an `X-Correlation-ID` header; URL set by `RETRIEVAL_URL`)
   - OpenRouter LLM (REST, generates the answer from the prompt; model set by `OPENROUTER_MODEL`, default `nvidia/nemotron-3.5-super-vl:free`; URL set by `OPENROUTER_URL`, default OpenRouter's; up to 5 attempts with 1, 2, 4, 8 s backoff on network errors, 429 and 5xx)
-  - RabbitMQ (Events, publishes `AnswerGenerated`, which has no consumer yet; consumes `ChunksIndexed` from queue `chat.chunks-indexed` and deletes every `semantic_cache` row)
+  - RabbitMQ (Events, publishes `AnswerGenerated`, which has no consumer yet; consumes `ChunksIndexed` from queue `chat.chunks-indexed` and deletes every `semantic_cache` row, then again `RECLEAR_DELAY` seconds later (default 300))

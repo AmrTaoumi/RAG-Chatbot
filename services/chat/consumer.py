@@ -17,7 +17,9 @@ INDEXED_KEY = "chunks.indexed"
 
 RETRY_DELAY = 5
 # longer than the slowest chat request: 30 s retrieval + 5 LLM tries of 30 s + 15 s backoff = 195 s
-RECLEAR_DELAY = 300
+RECLEAR_DELAY = int(os.environ.get("RECLEAR_DELAY") or 300)
+if RECLEAR_DELAY < 1:
+    raise RuntimeError(f"RECLEAR_DELAY must be at least 1, got {RECLEAR_DELAY}")
 
 
 def setup(channel):

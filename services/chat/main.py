@@ -23,6 +23,7 @@ import embedder
 import limits
 import store
 from auth import get_user_id
+from cache_guard import same_details
 from client import ask
 from limits import LimitReached, read_positive_int
 from prompt import FALLBACK_ANSWER, build_messages, build_response
@@ -242,10 +243,12 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
 
     # 2 answer from the cache when a similar question was answered before (Tier 2)
     embedding = embed(request.question)
-    result = store.find_cached_answer(conn, embedding, CACHE_SIMILARITY)
-    cached = result is not None
+    hit = store.find_cached_answer(conn, embedding, CACHE_SIMILARITY)
+    # the embedding blurs numbers, negations and opposites, so a close question that differs in them is a miss
+    cached = hit is not None and same_details(request.question, hit["question"])
     if cached:
         logger.info("cache hit correlationId=%s", correlation_id)
+        result = {"answer": hit["answer"], "citations": hit["citations"]}
     else:
         # 3 otherwise find the sources and ask the LLM
         result = answer_question(request.question, correlation_id)

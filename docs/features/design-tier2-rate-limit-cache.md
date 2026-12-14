@@ -15,7 +15,7 @@
    - Chat makes at most 15 LLM requests per minute and 45 per day, counting every retry.
    - When this budget is used up, cache hits still get 200 and cache misses get 503 with `Retry-After`.
 3. As a student, I want the chatbot to stay available when another user sends many questions.
-   - A user (JWT `sub`, or IP if not logged in) sending more than 5 requests per minute gets 429 with `Retry-After`.
+   - A logged-in user (JWT `sub`) sending more than 5 requests per minute gets 429 with `Retry-After`. Requests without a valid token get 401 before this check.
    - Other users are not affected and still get 200.
 
 ## B. Where it fits
@@ -97,7 +97,7 @@ Chat binds queue `chat.chunks-indexed` to `chunks.indexed`, making it the first 
 
 **Data model.** Both tables are owned by chat and created on startup.
 - `semantic_cache(id, question, embedding vector(384), answer, citations JSONB, created_at, expires_at)`. `expires_at` is `created_at` + 24 hours; expired rows are ignored.
-- `rate_limits(key, window_start, count)`, where `key` is `user:<sub>`, `ip:<address>`, `llm:minute` or `llm:day`. Rows older than a day are deleted, so IP addresses are not kept.
+- `rate_limits(key, window_start, count)`, where `key` is `user:<sub>`, `llm:minute` or `llm:day`. Rows older than a day are deleted.
 
 ## D. How
 

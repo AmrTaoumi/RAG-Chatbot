@@ -13,16 +13,18 @@ import psycopg
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
 import consumer
 import embedder
+import limits
 import store
 from auth import get_user_id
 from client import ask
+from limits import LimitReached, read_positive_int
 from prompt import FALLBACK_ANSWER, build_messages, build_response
 
 logging.basicConfig(
@@ -54,13 +56,6 @@ STATIC_DIR = Path(__file__).parent / "static"
 SCORE_THRESHOLD = float(os.environ.get("SCORE_THRESHOLD") or "0.58")
 
 
-def read_positive_int(name: str, value: str | None, default: int) -> int:
-    number = int(value or default)
-    if number < 1:
-        raise RuntimeError(f"{name} must be at least 1, got {number}")
-    return number
-
-
 def read_similarity(value: str | None) -> float:
     # cosine similarity of two normalised question embeddings, 1 means the same question
     similarity = float(value or "0.92")
@@ -72,10 +67,6 @@ def read_similarity(value: str | None) -> float:
 # Tier 2 settings, defaults from docs/features/design-tier2-rate-limit-cache.md
 CACHE_SIMILARITY = read_similarity(os.environ.get("CACHE_SIMILARITY"))
 CACHE_TTL_HOURS = read_positive_int("CACHE_TTL_HOURS", os.environ.get("CACHE_TTL_HOURS"), 24)
-USER_LIMIT_PER_MINUTE = read_positive_int("USER_LIMIT_PER_MINUTE", os.environ.get("USER_LIMIT_PER_MINUTE"), 5)
-# below OpenRouter's free tier (20 per minute, 50 per day), counting every retry
-LLM_LIMIT_PER_MINUTE = read_positive_int("LLM_LIMIT_PER_MINUTE", os.environ.get("LLM_LIMIT_PER_MINUTE"), 15)
-LLM_LIMIT_PER_DAY = read_positive_int("LLM_LIMIT_PER_DAY", os.environ.get("LLM_LIMIT_PER_DAY"), 45)
 
 MIN_KEY_BITS = 2048
 
@@ -119,6 +110,13 @@ def get_conn():
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(psycopg.OperationalError)
+def database_unavailable(request, error):
+    logger.error("database unavailable error=%s", error)
+    return JSONResponse(status_code=503, content={"detail": "database unavailable"})
+
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
@@ -208,6 +206,13 @@ def answer_question(question, correlation_id):
     messages = build_messages(question, snippets)
     try:
         answer = ask(messages)
+    except LimitReached as e:
+        logger.warning("LLM budget exhausted correlationId=%s retry_after=%d", correlation_id, e.retry_after)
+        raise HTTPException(
+            status_code=503,
+            detail="LLM budget exhausted",
+            headers={"Retry-After": str(e.retry_after)},
+        )
     except (RuntimeError, ValueError) as e:
         logger.error("LLM failed correlationId=%s error=%s", correlation_id, e)
         raise HTTPException(status_code=502, detail="language model unavailable")
@@ -218,6 +223,17 @@ def answer_question(question, correlation_id):
 def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends(get_conn)):
     correlation_id = str(uuid.uuid4())
     logger.info("chat request correlationId=%s user_id=%s", correlation_id, user_id)
+
+    # one user cannot use up the LLM budget for everyone else
+    try:
+        limits.count_user_request(user_id)
+    except LimitReached as e:
+        logger.warning("rate limit exceeded correlationId=%s retry_after=%d", correlation_id, e.retry_after)
+        raise HTTPException(
+            status_code=429,
+            detail="rate limit exceeded",
+            headers={"Retry-After": str(e.retry_after)},
+        )
 
     # 1 a follow-up must be in one of the user's own conversations
     conversation_id = request.conversation_id

@@ -158,6 +158,8 @@ The run labels them retrieval (P5, V1, A1) and threshold (P1): none is an LLM pr
 
 **Quota.** The free OpenRouter model allows 20 requests a minute and 50 a day, counting chat's retries. `--core` (16 questions, about 14 LLM calls because out-of-scope questions stop before the LLM) fits several runs a day; the full set (about 49 calls) uses a whole day. `--delay` (default 4 s) spaces the calls. `--ids F1,P2` and `--categories table,paraphrase` pick other subsets.
 
+**Chat's own limits.** Chat also stops at 5 requests a minute per user (429) and 45 LLM calls a day (503), so a full run can be cut short. Before a `--chat` run, set `USER_LIMIT_PER_MINUTE=100` and `LLM_LIMIT_PER_DAY=50` in `.env` and run `docker compose up -d chat`. Put the old values back afterwards. OpenRouter's own limits still apply.
+
 ## Result files
 
 Results are filed by question set, then by the code the stack ran:

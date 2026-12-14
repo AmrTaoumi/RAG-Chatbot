@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 import cleanup
 import limits
 import main
+import store
 from tests.fake_limits import MIDNIGHT, NOW
 from tests.tokens import TEST_KEY
 
@@ -23,19 +24,27 @@ def test_old_windows_cutoff_is_one_day_before_now():
     assert cutoff < datetime.fromtimestamp(MIDNIGHT, timezone.utc)
 
 
-def test_run_once_deletes_old_windows_with_its_own_autocommit_connection(monkeypatch):
+def test_expired_cache_answers_are_deleted():
+    conn = MagicMock()
+    conn.execute.return_value.rowcount = 2
+    assert store.delete_expired_cache(conn) == 2
+    assert conn.execute.call_args.args == ("DELETE FROM semantic_cache WHERE expires_at < now()",)
+
+
+def test_run_once_deletes_both_with_its_own_autocommit_connection(monkeypatch):
     monkeypatch.setenv("DATABASE_URL", "postgresql://test")
     connect = MagicMock()
     monkeypatch.setattr(cleanup.psycopg, "connect", connect)
     conn = connect.return_value.__enter__.return_value
     calls = []
     monkeypatch.setattr(cleanup.limits, "delete_old_windows", lambda c: calls.append(("windows", c)) or 4)
+    monkeypatch.setattr(cleanup.store, "delete_expired_cache", lambda c: calls.append(("cache", c)) or 1)
 
     cleanup.run_once()
 
     assert connect.call_args.args == ("postgresql://test",)
     assert connect.call_args.kwargs["autocommit"] is True
-    assert calls == [("windows", conn)]
+    assert calls == [("windows", conn), ("cache", conn)]
 
 
 def test_run_once_logs_a_db_error_instead_of_raising(monkeypatch, caplog):

@@ -5,6 +5,7 @@ import threading
 import psycopg
 
 import limits
+import store
 from limits import read_positive_int
 
 logger = logging.getLogger(__name__)
@@ -18,7 +19,8 @@ def run_once():
     try:
         with psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, connect_timeout=10) as conn:
             windows = limits.delete_old_windows(conn)
-        logger.info("cleanup deleted %d old rate_limits rows", windows)
+            answers = store.delete_expired_cache(conn)
+        logger.info("cleanup deleted %d old rate_limits rows and %d expired cached answers", windows, answers)
     except Exception as e:
         logger.error("cleanup failed, retrying in %ds: %r", INTERVAL, e)
 

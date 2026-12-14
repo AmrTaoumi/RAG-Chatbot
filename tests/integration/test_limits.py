@@ -109,3 +109,17 @@ def test_cleanup_deletes_only_rows_older_than_a_day(db, limits):
         assert sorted(key for (key,) in rows) == ["cleanup-test:23h", "cleanup-test:now"]
     finally:
         db.execute("DELETE FROM rate_limits WHERE key LIKE 'cleanup-test:%'")
+
+
+def test_cleanup_deletes_expired_cache_answers_only(db, empty_cache):
+    store = load_chat_module("store")
+    vector = "[" + ",".join(["0"] * 383 + ["1"]) + "]"
+    for question, expires in [("expired", "now() - interval '1 minute'"), ("fresh", "now() + interval '1 hour'")]:
+        db.execute(
+            "INSERT INTO semantic_cache (id, question, embedding, answer, expires_at) "
+            f"VALUES (%s, %s, %s::vector, 'answer', {expires})",
+            (question, question, vector),
+        )
+    assert store.delete_expired_cache(db) == 1
+    assert db.execute("SELECT question FROM semantic_cache").fetchall() == [("fresh",)]
+    db.execute("DELETE FROM semantic_cache")

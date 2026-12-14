@@ -11,3 +11,8 @@ def test_health(url):
     response = httpx.get(f"{url}/health", timeout=10)
     assert response.status_code == 200
     check_response("health", response.json())
+
+
+def test_chat_health_shows_the_consumer_connected():
+    response = httpx.get(f"{CHAT_URL}/health", timeout=10)
+    assert response.json()["consumer"] == "connected"

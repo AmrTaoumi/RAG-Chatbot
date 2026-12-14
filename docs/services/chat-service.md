@@ -11,7 +11,7 @@ Data Owned:
   - All tables are created on startup with `CREATE TABLE IF NOT EXISTS`
 
 API Endpoints:
-  - [GET] /health - liveness check
+  - [GET] /health - liveness check; `consumer` is `connected` while the `ChunksIndexed` consumer listens, `reconnecting` otherwise (still `200`)
   - [GET] / - serves the web UI (static page bundled with this service, assets under `/static/`; it calls `POST /chat` and the `/conversations` endpoints on the same origin, and logs in through auth)
   - [POST] /chat - needs `Authorization: Bearer <access token>`. Answer a `question`, with an optional `conversation_id` to continue a conversation; returns `answer` plus `citations` (title, url, page), `conversation_id` and `cached` (true when answered from the semantic cache), or "not certain / no source found" with empty citations. Errors: `401` no token or invalid or expired token, `404` conversation not found or belongs to another user, `422` empty question, `503` retrieval unavailable, `502` language model unavailable
   - [GET] /conversations - needs a token. The user's own conversations, newest first
@@ -24,4 +24,4 @@ Communicates With:
   - postgres (SQL, reads and writes `conversations`, `messages` and `semantic_cache`; `DATABASE_URL`)
   - retrieval (REST, only on a cache miss, `GET /search` with `k=TOP_K` (default 15) and an `X-Correlation-ID` header; URL set by `RETRIEVAL_URL`)
   - OpenRouter LLM (REST, generates the answer from the prompt; model set by `OPENROUTER_MODEL`, default `nvidia/nemotron-3.5-super-vl:free`; URL set by `OPENROUTER_URL`, default OpenRouter's; up to 5 attempts with 1, 2, 4, 8 s backoff on network errors, 429 and 5xx)
-  - RabbitMQ (Events, publishes `AnswerGenerated`; no consumer yet)
+  - RabbitMQ (Events, publishes `AnswerGenerated`, which has no consumer yet; consumes `ChunksIndexed` from queue `chat.chunks-indexed` and deletes every `semantic_cache` row, then again `RECLEAR_DELAY` seconds later (default 300))

@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 EXCHANGE = "rag.topic"
 EXTRACTED_QUEUE = "indexing.documents"
 EXTRACTED_KEY = "document.extracted"
+INDEXED_QUEUE = "chat.chunks-indexed"
 INDEXED_KEY = "chunks.indexed"
 
 RETRY_DELAY = 5
@@ -24,6 +25,8 @@ def setup(channel):
     channel.queue_bind(
         queue=EXTRACTED_QUEUE, exchange=EXCHANGE, routing_key=EXTRACTED_KEY
     )  # put letters labelled document.extracted into indexing.documents.
+    channel.queue_declare(queue=INDEXED_QUEUE, durable=True)
+    channel.queue_bind(queue=INDEXED_QUEUE, exchange=EXCHANGE, routing_key=INDEXED_KEY)
     channel.confirm_delivery()
     # one message at a time so a crash leaves at most one to be redelivered
     channel.basic_qos(prefetch_count=1)
@@ -40,11 +43,11 @@ def on_message(channel, method, body, conn):  # runs every time a letter arrives
         logger.error("discarding message: %s", e)
         channel.basic_ack(delivery_tag=method.delivery_tag)
         return
-    # chunksindexed has no consumer yet, so mandatory=False lets RabbitMQ drop it without an error
+    # mandatory now that chat consumes it: a failed publish raises before the ack, so it's retried
     channel.basic_publish(  # sends chunks indexed letter
         exchange=EXCHANGE,
         routing_key=INDEXED_KEY,
-        mandatory=False,
+        mandatory=True,
         body=json.dumps(event),
         properties=pika.BasicProperties(delivery_mode=2, content_type="application/json"),
     )

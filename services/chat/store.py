@@ -60,6 +60,10 @@ def ensure_tables(conn):
         conn.execute(sql)
 
 
+def clear_cache(conn):
+    return conn.execute("DELETE FROM semantic_cache").rowcount
+
+
 def create_conversation(conn, user_id, title):  # start a new chat
     conversation_id = str(uuid.uuid4())
     conn.execute(

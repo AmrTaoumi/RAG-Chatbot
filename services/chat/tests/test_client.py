@@ -16,7 +16,7 @@ def capture_body(monkeypatch):
     return sent
 
 
-def test_ask_sends_no_reasoning_setting_by_default(monkeypatch):
+def test_ask_sends_no_reasoning_setting_by_default(monkeypatch, limits_db):
     monkeypatch.delenv("OPENROUTER_REASONING_EFFORT", raising=False)
     sent = capture_body(monkeypatch)
 
@@ -25,7 +25,7 @@ def test_ask_sends_no_reasoning_setting_by_default(monkeypatch):
     assert "reasoning" not in sent
 
 
-def test_ask_sends_reasoning_effort_from_the_environment(monkeypatch):
+def test_ask_sends_reasoning_effort_from_the_environment(monkeypatch, limits_db):
     monkeypatch.setenv("OPENROUTER_REASONING_EFFORT", "high")
     sent = capture_body(monkeypatch)
 

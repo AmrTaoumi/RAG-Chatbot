@@ -186,6 +186,8 @@ results/
     prompt-v3-topk15/    prompt-v3 with TOP_K 15, chat's default since 2026-12-11
       smoke.json/.md
       full-chat.json/.md
+    ef-search/           prompt-v3-topk15 with hnsw.ef_search 100 in retrieval, on a freshly indexed database
+      retrieval.json
   holdout/               questions-holdout.json
     develop/
       retrieval.json

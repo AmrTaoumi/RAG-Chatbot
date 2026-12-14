@@ -192,7 +192,7 @@ The first build takes several minutes. After start-up, give indexing and retriev
 curl localhost:8001/health      # ingestion  -> {"status":"ok"}
 curl localhost:8002/health      # indexing   -> {"status":"ok"}
 curl localhost:8003/health      # retrieval  -> {"status":"ok"}
-curl localhost:8004/health      # chat       -> {"status":"ok"}
+curl localhost:8004/health      # chat       -> {"status":"ok","consumer":"connected"}
 curl localhost:8005/health      # extraction -> {"status":"ok"}
 curl localhost:8006/health      # auth       -> {"status":"ok"}
 ```

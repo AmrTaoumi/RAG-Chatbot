@@ -11,7 +11,7 @@ Data Owned:
   - All tables are created on startup with `CREATE TABLE IF NOT EXISTS`
 
 API Endpoints:
-  - [GET] /health - liveness check
+  - [GET] /health - liveness check; `consumer` is `connected` while the `ChunksIndexed` consumer listens, `reconnecting` otherwise (still `200`)
   - [GET] / - serves the web UI (static page bundled with this service, assets under `/static/`; it calls `POST /chat` and the `/conversations` endpoints on the same origin, and logs in through auth)
   - [POST] /chat - needs `Authorization: Bearer <access token>`. Answer a `question`, with an optional `conversation_id` to continue a conversation; returns `answer` plus `citations` (title, url, page), `conversation_id` and `cached` (true when answered from the semantic cache), or "not certain / no source found" with empty citations. Errors: `401` no token or invalid or expired token, `404` conversation not found or belongs to another user, `422` empty question, `503` retrieval unavailable, `502` language model unavailable
   - [GET] /conversations - needs a token. The user's own conversations, newest first

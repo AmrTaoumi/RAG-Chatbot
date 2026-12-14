@@ -7,7 +7,8 @@ Data Owned:
   - `conversations` table (`id`, `user_id`, `title` = first 100 characters of the first question, `created_at`; one row per conversation)
   - `messages` table (`conversation_id`, `role` user or assistant, `content`, `citations`, `created_at`; the question and the answer are saved as two messages)
   - `semantic_cache` table (Tier 2, `docs/features/design-tier2-rate-limit-cache.md`; `question`, `embedding`, `answer`, `citations`, `expires_at`). Shared by all users and holds no user data. LLM answers are kept for `CACHE_TTL_HOURS` (default 24); fallback answers are never saved
-  - `rate_limits` table (Tier 2). Created on startup but not used yet
+  - `rate_limits` table (Tier 2; `key` = `user:<sub>`, `llm:minute` or `llm:day`, `window_start`, `count`). One counter per key and fixed window
+  - Cleanup: a background thread deletes `rate_limits` rows whose window started more than 24 hours ago, and expired `semantic_cache` rows, once at startup and then every `CLEANUP_INTERVAL_SECONDS` (default 3600). It uses its own connection and only touches old rows, so `/chat` never waits on it; a failed run is logged and tried again next time
   - All tables are created on startup with `CREATE TABLE IF NOT EXISTS`
 
 API Endpoints:
@@ -21,7 +22,7 @@ API Endpoints:
 Communicates With:
   - Web UI (REST, the browser loads `GET /` and calls `POST /chat` and the `/conversations` endpoints with the access token)
   - auth (no network call; chat checks every access token with auth's public key, Docker secret `jwt_public_key` mounted at `JWT_PUBLIC_KEY_PATH`. The user ID comes only from the token's `sub` claim)
-  - postgres (SQL, reads and writes `conversations`, `messages` and `semantic_cache`; `DATABASE_URL`)
+  - postgres (SQL, reads and writes `conversations`, `messages`, `semantic_cache` and `rate_limits`; `DATABASE_URL`)
   - retrieval (REST, only on a cache miss, `GET /search` with `k=TOP_K` (default 12) and an `X-Correlation-ID` header; URL set by `RETRIEVAL_URL`)
   - OpenRouter LLM (REST, generates the answer from the prompt; model set by `OPENROUTER_MODEL`, default `nvidia/nemotron-3.5-super-vl:free`; URL set by `OPENROUTER_URL`, default OpenRouter's; up to 5 attempts with 1, 2, 4, 8 s backoff on network errors, 429 and 5xx)
   - RabbitMQ (Events, publishes `AnswerGenerated`; no consumer yet)

@@ -1,10 +1,12 @@
 # Answer review: holdout-pr88-fallback
 
-2026-12-10T05:57:20, commit 29c595c-dirty. Automatic verdicts come from the patterns in `eval/questions.json`; a pattern can miss a correct answer that is worded differently, so check every answer that is not `correct` and write your verdict under it.
+2026-12-10T05:57:20, commit 29c595c-dirty. Chat settings: `SCORE_THRESHOLD` 0.58, `TOP_K` 8.
+
+Automatic verdicts come from the patterns in `eval/questions-holdout.json`; a pattern can miss a correct answer that is worded differently, so check every answer that is not `correct` and write your verdict under it.
 
 ## HO1 (out_of_scope): Can I appeal a parking fine I got on campus?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -16,7 +18,7 @@
 
 ## HO2 (out_of_scope): What happens if I return my library books late?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -28,7 +30,7 @@
 
 ## HO3 (out_of_scope): How do I get an extension on my accommodation contract?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -40,7 +42,7 @@
 
 ## HO4 (out_of_scope): How do I apply for a room in university halls?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -52,7 +54,7 @@
 
 ## HO5 (out_of_scope): How do I reset my university IT account password?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -64,7 +66,7 @@
 
 ## HO6 (out_of_scope): How many guest tickets can I get for my graduation ceremony?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -76,7 +78,7 @@
 
 ## HO7 (out_of_scope): How do I book an appointment with the university counselling service?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -88,7 +90,7 @@
 
 ## HO8 (out_of_scope): How do I join a student society?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -100,7 +102,7 @@
 
 ## HO9 (out_of_scope): What are the opening hours of the sports centre?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -112,7 +114,7 @@
 
 ## HO10 (out_of_scope): Can I keep a pet in my student accommodation?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -124,7 +126,7 @@
 
 ## HO11 (out_of_scope): How do I register with a doctor near campus?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -136,7 +138,7 @@
 
 ## HO12 (out_of_scope): Which bus goes from the city centre to campus?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -148,7 +150,7 @@
 
 ## HO13 (out_of_scope): How do I get a council tax exemption letter as a student?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -160,7 +162,7 @@
 
 ## HO14 (out_of_scope): What is the penalty for smoking on campus?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -172,7 +174,7 @@
 
 ## HO15 (out_of_scope): How much does it cost to print a page in the library?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 
@@ -184,7 +186,7 @@
 
 ## HO16 (out_of_scope): Can I get a refund for my gym membership if I leave the university?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 0 cited pages)
 
 **Expected:** `not certain / no source found`
 

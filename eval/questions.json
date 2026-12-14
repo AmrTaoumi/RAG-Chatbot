@@ -1238,7 +1238,7 @@
         {
           "text": "Compensation replaced condonation",
           "match": [
-            "compensation[^.]{0,80}(replac|instead|introduc)|replac[^.]{0,80}condonation"
+            "compensation[^.]{0,80}(replac|instead|introduc)|replac[^.]{0,80}condonation|condonation[^.]{0,80}replac[^.]{0,40}compensation"
           ]
         }
       ]

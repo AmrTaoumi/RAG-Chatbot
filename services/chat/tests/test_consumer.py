@@ -128,6 +128,35 @@ def test_consume_sets_up_the_channel_and_waits_for_messages(monkeypatch):
     connection.close.assert_called_once()
 
 
+def test_consume_is_connected_only_while_listening(monkeypatch):
+    conn = MagicMock()
+    conn.__enter__.return_value = conn
+    connection = MagicMock()
+    seen = []
+    connection.channel.return_value.start_consuming.side_effect = lambda: seen.append(consumer.connected)
+    monkeypatch.setattr(psycopg, "connect", lambda *a, **kw: conn)
+    monkeypatch.setattr(pika, "BlockingConnection", lambda params: connection)
+
+    consumer.consume("amqp://x", "postgresql://x")
+
+    assert seen == [True]
+    assert consumer.connected is False
+
+
+def test_consume_is_not_connected_after_a_failure(monkeypatch):
+    conn = MagicMock()
+    conn.__enter__.return_value = conn
+    connection = MagicMock()
+    connection.channel.return_value.start_consuming.side_effect = pika.exceptions.AMQPConnectionError("lost")
+    monkeypatch.setattr(psycopg, "connect", lambda *a, **kw: conn)
+    monkeypatch.setattr(pika, "BlockingConnection", lambda params: connection)
+
+    with pytest.raises(pika.exceptions.AMQPConnectionError):
+        consumer.consume("amqp://x", "postgresql://x")
+
+    assert consumer.connected is False
+
+
 def test_run_retries_after_a_failure(monkeypatch):
     calls = []
 

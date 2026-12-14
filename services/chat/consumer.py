@@ -16,6 +16,8 @@ INDEXED_QUEUE = "chat.chunks-indexed"
 INDEXED_KEY = "chunks.indexed"
 
 RETRY_DELAY = 5
+# True while listening on the queue, False while reconnecting
+connected = False
 # longer than the slowest chat request: 30 s retrieval + 5 LLM tries of 30 s + 15 s backoff = 195 s
 RECLEAR_DELAY = int(os.environ.get("RECLEAR_DELAY") or 300)
 if RECLEAR_DELAY < 1:
@@ -54,6 +56,7 @@ def reclear(conn):
 
 
 def consume(rabbitmq_url, database_url):
+    global connected
     with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
         connection = pika.BlockingConnection(pika.URLParameters(rabbitmq_url))
         try:
@@ -64,8 +67,10 @@ def consume(rabbitmq_url, database_url):
                 on_message_callback=lambda ch, method, properties, body: on_message(ch, method, body, conn),
             )
             logger.info("waiting for ChunksIndexed events on %s", INDEXED_QUEUE)
+            connected = True
             channel.start_consuming()
         finally:
+            connected = False
             if connection.is_open:
                 connection.close()
 

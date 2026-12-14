@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 MAX_ATTEMPTS = 5  # 4 waits of 1+2+4+8 = 15s max, so a user never waits much longer than 15s plus request time
 BASE_DELAY = 1  # seconds; doubles each retry (exponential backoff) to give rate limits time to reset
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}  # temporary errors
-MAX_TOKENS = 4000  # reasoning models used all 400 tokens on thinking and returned no answer. 4000 tokens is the max alloted by OPENROUTER
+MAX_TOKENS = 8000  # thinking used up 4000 on some questions, leaving no answer, so i increased it
 TIMEOUT_SECONDS = 30
 
 
@@ -51,6 +51,10 @@ def ask(messages, temperature=0.2):
         "temperature": temperature,
         "messages": messages,
     }
+    # OPENROUTER_REASONING_EFFORT (low, medium or high) sets how hard the model thinks; unset uses the model's default
+    effort = os.environ.get("OPENROUTER_REASONING_EFFORT")
+    if effort:
+        body["reasoning"] = {"effort": effort}
 
     logger.debug("OpenRouter request model=%s max_tokens=%d", model, body["max_tokens"])
     start = time.monotonic()
@@ -85,8 +89,9 @@ def ask(messages, temperature=0.2):
 
             usage = data.get("usage", {})
             logger.info(
-                "OpenRouter success model=%s attempt=%d elapsed=%.2fs prompt_tokens=%s completion_tokens=%s",
+                "OpenRouter success model=%s effort=%s attempt=%d elapsed=%.2fs prompt_tokens=%s completion_tokens=%s",
                 model,
+                effort or "default",
                 attempt,
                 time.monotonic() - start,
                 usage.get("prompt_tokens"),

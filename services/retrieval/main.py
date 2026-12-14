@@ -44,6 +44,9 @@ SEARCH_SQL = """
     LIMIT %(k)s
 """
 MAX_MERGED = 3  # at most 3 neighbouring chunks (about 520 tokens) joined into one snippet
+# the HNSW index looks at ef_search candidates (pgvector default 40), but the query asks for
+# k * 3 rows, up to 60, so a lower value would silently return fewer rows than asked
+EF_SEARCH = 100
 
 
 def chunk_index(result):
@@ -65,6 +68,7 @@ def run_search(vector, k):  # finds the closest chunks in the database
     # pgvector accepts a vector written as text
     v = "[" + ",".join(str(x) for x in vector) + "]"
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as conn:
+        conn.execute(f"SET hnsw.ef_search = {EF_SEARCH}")
         rows = conn.execute(SEARCH_SQL, {"v": v, "k": k * 3}).fetchall()  # executes the SQL query
     results = [
         {

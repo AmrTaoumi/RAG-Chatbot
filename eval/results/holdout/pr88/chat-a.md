@@ -1,10 +1,12 @@
 # Answer review: holdout-pr88-chat-a
 
-2026-12-10T05:34:55, commit 29c595c-dirty. Automatic verdicts come from the patterns in `eval/questions.json`; a pattern can miss a correct answer that is worded differently, so check every answer that is not `correct` and write your verdict under it.
+2026-12-10T05:34:55, commit 29c595c-dirty. Chat settings: `SCORE_THRESHOLD` 0.58, `TOP_K` 8.
+
+Automatic verdicts come from the patterns in `eval/questions-holdout.json`; a pattern can miss a correct answer that is worded differently, so check every answer that is not `correct` and write your verdict under it.
 
 ## H1 (fact): What is the maximum period of registration for a part-time MPhil?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] 60 months (five years)
@@ -23,7 +25,7 @@
 
 **Likely cause:** retrieval: the expected page was at rank 10, and chat only gives the LLM the top 8; the answer is still right, so if a cited page holds the same rule, add it to expected in questions.json
 
-**Automatic:** fail (answer correct, cited expected page no)
+**Automatic:** fail (answer correct, cited expected page no, 3 cited pages)
 
 **Expected points:**
 - [x] No: exam boards cannot reconsider or change the committee's decisions
@@ -40,7 +42,7 @@
 
 ## H3 (fact): Can a research student appeal against the academic judgement of the examiners?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] No right of appeal against the examiners' academic judgement
@@ -57,7 +59,7 @@
 
 ## H4 (paraphrase): Will I be able to get the recording of my PhD confirmation panel?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] Only in case of an appeal
@@ -74,7 +76,7 @@
 
 ## H5 (fact): Where can Physics students find the grouped module options for condonation?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] On the ASK Portal
@@ -91,7 +93,7 @@
 
 ## H6 (paraphrase): I want to do my undergrad degree part-time, do I apply through UCAS?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] No: part-time applications go direct to the Admissions Office
@@ -108,7 +110,7 @@
 
 ## H7 (fact): When can a student on an integrated PhD programme be confirmed as a PhD candidate?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] Normally after at least 24 months
@@ -127,7 +129,7 @@
 
 **Likely cause:** retrieval: the expected page was not in the top 20, and chat only gives the LLM the top 8; the answer is still right, so if a cited page holds the same rule, add it to expected in questions.json
 
-**Automatic:** fail (answer correct, cited expected page no)
+**Automatic:** fail (answer correct, cited expected page no, 5 cited pages)
 
 **Expected points:**
 - [x] In MARP (the Manual of Academic Regulations and Procedures) and its regulations
@@ -154,7 +156,7 @@
 
 ## H9 (fact): Within what time must external examiners submit their annual reports?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] Within four weeks of the final exam board
@@ -171,7 +173,7 @@
 
 ## H10 (paraphrase): Who looks at the external examiner reports for the regional partner colleges?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] They go to the Regional Partnerships Teaching Committee (RPTC)
@@ -188,7 +190,7 @@
 
 ## H11 (fact): At what stage must the risk of a proposed collaborative partnership be evaluated?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] During the initial evaluation
@@ -205,7 +207,7 @@
 
 ## H12 (paraphrase): Do I actually have to turn up to teaching and placements on the medicine course?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] Yes: attendance is mandatory
@@ -222,7 +224,7 @@
 
 ## H13 (fact): What must the University establish about a proposed partner's legal powers?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] That the partner has the legal powers to do what it undertakes to do
@@ -239,7 +241,7 @@
 
 ## H14 (paraphrase): What makes something count as an exam rather than coursework?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] It is timed and controlled (invigilated)
@@ -256,7 +258,7 @@
 
 ## H15 (fact): What are the criteria for progression from Year 3 to Year 4 on an Integrated Masters degree?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 2 cited pages)
 
 **Expected points:**
 - [x] A 2(i) standard, or Year 2 average 12.0 and Year 3 average 15.0 (from 2021-22)
@@ -285,7 +287,7 @@
 
 ## H16 (paraphrase): What happens if the two people marking my work give it really different marks?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] A third internal marker adjudicates
@@ -302,7 +304,7 @@
 
 ## H17 (fact): Is a student entitled to a second oral examination when a resubmitted PhD thesis is examined?
 
-**Automatic:** pass (answer correct, cited expected page yes)
+**Automatic:** pass (answer correct, cited expected page yes, 1 cited pages)
 
 **Expected points:**
 - [x] No: a second oral is at the examiners' discretion
@@ -321,7 +323,7 @@
 
 **Likely cause:** retrieval: the expected page was not in the top 20, and chat only gives the LLM the top 8
 
-**Automatic:** fail (answer wrong, cited expected page no)
+**Automatic:** fail (answer wrong, cited expected page no, 1 cited pages)
 
 **Expected points:**
 - [ ] The department (its RPL Assessment Panel)

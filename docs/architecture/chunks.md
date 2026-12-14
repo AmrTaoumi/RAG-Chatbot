@@ -9,7 +9,7 @@ Each chunk is at most 200 tokens, counted with tiktoken. Our embedding model, `B
 
 The two tokenizers count differently. On our test page (`services/indexing/tests/fixtures/sample_page.txt`), 200 tiktoken tokens are 311 WordPiece tokens, so a 200-token chunk stays well under 512.
 
-We keep chunks well below the limit so that each one covers a single point of a regulation. Citations then point to a focused passage, and the prompt stays short when chat sends `TOP_K` (12) chunks to the LLM. `SCORE_THRESHOLD` (0.58) was tuned on these chunks, so changing the size means re-indexing and re-tuning it.
+We keep chunks well below the limit so that each one covers a single point of a regulation. Citations then point to a focused passage, and the prompt stays short when chat sends `TOP_K` (15) chunks to the LLM. `SCORE_THRESHOLD` (0.58) was tuned on these chunks, so changing the size means re-indexing and re-tuning it.
 
 History: 200 was first chosen for `all-MiniLM-L6-v2`, which reads only 256 tokens. Measured later, 200 tiktoken tokens come to about 311 for MiniLM's tokenizer, so MiniLM cut off the end of most chunks. Switching to bge on 8 Nov removed that problem.
 

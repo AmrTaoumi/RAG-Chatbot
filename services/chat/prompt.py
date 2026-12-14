@@ -7,8 +7,14 @@ FALLBACK_ANSWER = "not certain / no source found"
 
 SYSTEM_PROMPT = (
     "Answer ONLY using the numbered context provided. "
+    "Each source starts with its number, then its document and page in brackets. "
     "Cite every fact with its source number in square brackets, like [1] or [2][3]. "
     "Only use numbers that appear in the context. "
+    "Support the answer with at least two sources from different pages, for example the rule and its "
+    "conditions, exceptions or procedure, but cite a source only for what it actually says. "
+    "If two versions of the same regulations disagree, follow the most recent year and cite it. "
+    "State the exact figures, marks, grades and time limits the context gives for each part of the question. "
+    "When the context shows worked examples of a rule, apply the rule the same way as the examples. "
     "Do not give personal advice or recommendations; only state what the regulations say. "
     "If the context covers the topic but not the exact detail asked (for example a specific number "
     "or time period), state what the context does say and note that it does not give that detail. "
@@ -21,7 +27,7 @@ def build_messages(question, snippets):
     lines = []
 
     for number, snippet in enumerate(snippets, start=1):
-        lines.append(f"[{number}] {snippet['text']}")
+        lines.append(f"[{number}] ({snippet['title']}, page {snippet['page']}) {snippet['text']}")
 
     context = "\n".join(lines)
 

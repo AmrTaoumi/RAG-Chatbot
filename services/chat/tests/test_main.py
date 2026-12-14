@@ -124,9 +124,9 @@ def test_static_css_and_js_are_served():
     assert client.get("/static/app.js").status_code == 200
 
 
-def test_top_k_defaults_to_12():
-    assert main.read_top_k(None) == 12
-    assert main.read_top_k("") == 12
+def test_top_k_defaults_to_15():
+    assert main.read_top_k(None) == 15
+    assert main.read_top_k("") == 15
 
 
 def test_top_k_is_read_from_the_setting():

@@ -60,6 +60,15 @@ def test_search_uses_cosine_operator_and_k(monkeypatch, published):
     assert params["k"] == 21
 
 
+def test_search_raises_ef_search_above_rows_asked(monkeypatch, published):
+    conn = fake_conn([])
+    monkeypatch.setattr(main.psycopg, "connect", lambda *a, **kw: conn)
+    client.get("/search", params={"q": "x", "k": 20})
+    first_sql = conn.execute.call_args_list[0].args[0]
+    assert first_sql == f"SET hnsw.ef_search = {main.EF_SEARCH}"
+    assert main.EF_SEARCH >= 20 * 3
+
+
 @pytest.mark.parametrize("params", [{}, {"q": ""}, {"q": "x", "k": 0}, {"q": "x", "k": 21}])
 def test_search_rejects_bad_params(params):
     assert client.get("/search", params=params).status_code == 422

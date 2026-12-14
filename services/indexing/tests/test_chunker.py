@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import pytest
@@ -6,8 +5,8 @@ import tiktoken
 
 from chunker import chunk_pages
 
-
 enc = tiktoken.get_encoding("cl100k_base")
+
 
 def make_page(text, page_number=1):
     return {"page": page_number, "text": text}
@@ -53,10 +52,7 @@ def test_long_page_gives_several_chunks_within_size():
 
 
 def test_chunks_have_correct_overlap():
-    text = " ".join(
-        ["red", "blue", "green", "yellow", "orange",
-         "purple", "black", "white", "pink", "brown"]
-    )
+    text = " ".join(["red", "blue", "green", "yellow", "orange", "purple", "black", "white", "pink", "brown"])
 
     overlap = 2
     chunks = make_chunks(text, chunk_size=5, overlap=overlap)
@@ -103,9 +99,7 @@ def test_chunks_do_not_mix_pages():
 def test_every_chunk_has_six_correct_fields():
     chunks = make_chunks("hello world", page_number=7)
 
-    expected_fields = {
-        "chunk_id", "doc_id", "title", "url", "page", "text"
-    }
+    expected_fields = {"chunk_id", "doc_id", "title", "url", "page", "text"}
 
     assert chunks
 
@@ -158,9 +152,7 @@ def test_overlap_equal_to_or_greater_than_chunk_size_raises_value_error():
 
 
 def test_sample_page_chunks_without_errors():
-    fixture_path = (
-        Path(__file__).parent / "fixtures" / "sample_page.txt"
-    )
+    fixture_path = Path(__file__).parent / "fixtures" / "sample_page.txt"
     text = fixture_path.read_text(encoding="utf-8")
 
     chunks = make_chunks(text, chunk_size=100, overlap=10)

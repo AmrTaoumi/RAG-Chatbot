@@ -1,0 +1,965 @@
+{
+  "label": "prompt-v3-topk15-smoke",
+  "time": "2026-12-11T11:23:55",
+  "git": "6178b1a-dirty",
+  "fingerprints": {
+    "questions": "b11d02aa491c",
+    "answer_checks": "257329c23bb5"
+  },
+  "config": {
+    "search_url": "http://localhost:8003",
+    "k": 20,
+    "threshold": 0.58,
+    "top_k": 15,
+    "chat": true,
+    "expect_uncached": false,
+    "questions": "eval/questions.json",
+    "filters": {
+      "core": false,
+      "ids": "F17,P6,P5,M2,M3",
+      "categories": null
+    }
+  },
+  "records": [
+    {
+      "id": "F17",
+      "category": "fact",
+      "expect": "answer",
+      "question": "When can a failed undergraduate module be compensated?",
+      "retrieved": [
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 14,
+          "score": 0.8021
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 7,
+          "score": 0.7904
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.7818
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.7799
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.769
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 29,
+          "score": 0.7649
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 13,
+          "score": 0.7585
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7583
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 30,
+          "score": 0.7524
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "score": 0.7519
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 6,
+          "score": 0.7502
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 31,
+          "score": 0.7478
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 15,
+          "score": 0.746
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 6,
+          "score": 0.7422
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 15,
+          "score": 0.7392
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 31,
+          "score": 0.7287
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 9,
+          "score": 0.727
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 14,
+          "score": 0.7254
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 21,
+          "score": 0.7222
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.7211
+        }
+      ],
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 15,
+          "evidence": "an aggregation score of between 7 and 9 for level 4, 5, and 6 modules"
+        }
+      ],
+      "rank": 13,
+      "top_score": 0.8021,
+      "chat": {
+        "status": 200,
+        "seconds": 32.48,
+        "answer": "A failed undergraduate module can be compensated only when it meets the eligibility criteria and, depending on the module level, at the specified stage:\n\n- **General rule:** Compensation is the award of credit for a failed module that meets the eligibility criteria. Where allowable and subject to the learning outcomes for the programme being met, compensation must be granted unless the Board of Examiners believes there is good reason not to do so; any such reason must be described and justified in the minutes, and the final decision is taken by the body or officer with delegated authority from Senate [1] page 14; [2] page 15.\n\n- **Timing by level:**\n  - **Level 4, Level 5 and Level 6 (Integrated Masters only) modules:** compensation may only be applied *after* the reassessment opportunity has been taken [2] page 15 (UG 7.1.4). Compensation is likewise not considered until after reassessment in Year 1 and in non-final classifiable credit years [3] page 13 (UG 6.1.1, UG 6.2.1).\n  - **Level 6 (finalist) modules and Level 7 modules:** compensation may be applied *following the initial assessment attempt* [2] page 15 (UG 7.1.5). If the student wishes to undertake reassessment instead, they must apply within **five working days** of results being made available [4] page 16.\n\n- **Eligibility conditions:**\n  - The module must not be designated as \u2018non-compensable\u2019 in the syllabus rules and on the programme map [2] page 15.\n  - The student must have attempted all elements of assessment during the initial assessment attempt [2] page 15.\n  - The student must have achieved a marginal fail after any required resits: an aggregation score of **between 7 and 9** for Level 4, 5 and 6 modules, or a mark of **between 40.0% and 49.9%** for Level 7 modules (including Integrated Masters) [2] page 15. The standard undergraduate pass mark is **9.0** unless otherwise stipulated [5] page 6.\n  - Credit limits apply: for Bachelors degrees, Level 3 has no compensation available; Level 4 up to **20 credits**; Level 5 up to **20 credits**; Level 6 up to **20 credits** [2] page 15. For Integrated Masters, a maximum total of **60 credits** across all levels may be compensated, with Level 3 no compensation and Levels 4\u20137 up to **20 credits** each [2] page 15.\n\n- **Exceptions:**\n  - For a Pass Degree, Boards should normally compensate an additional 40 credits to a total of **60 credits maximum** at Level 5 and Level 6 combined, where each compensated module\u2019s aggregation score is between **7 and 9**; no module may be compensated with a score below **7** [4] page 16 (UG 7.1.6).\n  - Where reassessment in Years 2, 3 (and Year 4 for Integrated Masters) is not available before the end of the academic year, the Board may compensate even where the aggregation score is below the compensable threshold; for non-final-year students failing more than **30 but not more than 45 credits**, **15 credits** may be set aside [4] page 16 (UG 7.2.2).\n  - A mark of zero applied as a penalty for academic malpractice may be exceptionally compensated provided it does not push the student over the permitted number of compensated credits [4] page 16 (UG 7.2.3).",
+        "citations": [
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 14
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 15
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 13
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 16
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 6
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "Marginal fail of 7 to 9 after required resits",
+            "ok": true
+          },
+          {
+            "text": "Up to 20 credits per level",
+            "ok": true
+          },
+          {
+            "text": "All assessment elements attempted at first attempt",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "P5",
+      "category": "paraphrase",
+      "expect": "answer",
+      "question": "Can I use ChatGPT to write my essay?",
+      "retrieved": [
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.608
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 32,
+          "score": 0.6075
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 45,
+          "score": 0.6052
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 7,
+          "score": 0.5865
+        },
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.5822
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 55,
+          "score": 0.576
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 39,
+          "score": 0.575
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 38,
+          "score": 0.5735
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.5698
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 6,
+          "score": 0.5686
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 3,
+          "score": 0.5673
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 15,
+          "score": 0.5668
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 28,
+          "score": 0.5658
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 18,
+          "score": 0.5643
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 50,
+          "score": 0.5635
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 31,
+          "score": 0.5634
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 11,
+          "score": 0.5629
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 56,
+          "score": 0.5628
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 18,
+          "score": 0.5625
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 34,
+          "score": 0.5624
+        }
+      ],
+      "expected": [
+        {
+          "doc": "Academic Integrity Regulations",
+          "page": 6,
+          "evidence": "generated and/or improved by language model software"
+        }
+      ],
+      "rank": 10,
+      "top_score": 0.608,
+      "chat": {
+        "status": 200,
+        "seconds": 13.01,
+        "answer": "The provided regulations do not explicitly state whether students may use ChatGPT or other generative AI tools to write an essay.\n\nRelated rules in the Academic Integrity Regulations state that proofreaders must not actively edit or create content in a student\u2019s draft work, and that it is the student\u2019s responsibility to ensure proofreading does not involve academic malpractice [1][2]. Separately, students must not submit or upload assessment submissions to external detection software or platforms designed to inspect for academic malpractice or artificial intelligence usage unless express permission is received in advance [1].\n\nThe context does not give a specific rule permitting or prohibiting the use of ChatGPT to produce essay content.",
+        "citations": [
+          {
+            "title": "Academic Integrity Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
+            "page": 7
+          },
+          {
+            "title": "Academic Integrity Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
+            "page": 6
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "wrong",
+        "points": [
+          {
+            "text": "Undeclared AI-generated or improved work is False Authorship",
+            "ok": false
+          },
+          {
+            "text": "The rule is about undeclared use",
+            "ok": false
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "fail",
+        "cause": {
+          "stage": "llm",
+          "detail": "the expected page was in the context (at rank 10) but the answer misses points or says something it should not"
+        }
+      }
+    },
+    {
+      "id": "P6",
+      "category": "paraphrase",
+      "expect": "answer",
+      "question": "My friend and I wrote our assignments together and handed them in separately, is that allowed?",
+      "retrieved": [
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 5,
+          "score": 0.6553
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 6,
+          "score": 0.653
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.647
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.6303
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 12,
+          "score": 0.6286
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 7,
+          "score": 0.6277
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 8,
+          "score": 0.626
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 20,
+          "score": 0.6226
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.6197
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 15,
+          "score": 0.6181
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 16,
+          "score": 0.6163
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 4,
+          "score": 0.6148
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 36,
+          "score": 0.6134
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 6,
+          "score": 0.6132
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 7,
+          "score": 0.613
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 4,
+          "score": 0.612
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 33,
+          "score": 0.6115
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 19,
+          "score": 0.6111
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 7,
+          "score": 0.608
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 5,
+          "score": 0.6067
+        }
+      ],
+      "expected": [
+        {
+          "doc": "Academic Integrity Regulations",
+          "page": 6,
+          "evidence": "collusion occurs where a piece of work prepared by a group is represented as if it were the student"
+        }
+      ],
+      "rank": 2,
+      "top_score": 0.6553,
+      "chat": {
+        "status": 200,
+        "seconds": 21.78,
+        "answer": "No. The Academic Integrity Regulations state that collusion occurs where a piece of work prepared by a group is represented as if it were the student\u2019s own, and this includes providing material or performing all or part of an assigned task so that another student may obtain academic credit to which they are not entitled [1]. Writing assignments together with a friend and submitting them separately as your own individual work would fall under this definition [1]. The regulations also prohibit copying, or attempting to copy, from a fellow student in assessments [1].",
+        "citations": [
+          {
+            "title": "Academic Integrity Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
+            "page": 6
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "This is collusion",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "M2",
+      "category": "multi",
+      "expect": "answer",
+      "question": "What do I need to pass first year, and can a failed module be compensated?",
+      "retrieved": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 7,
+          "score": 0.7597
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7504
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.7458
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.7419
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 14,
+          "score": 0.7333
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 6,
+          "score": 0.7332
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "score": 0.732
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 17,
+          "score": 0.7286
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 29,
+          "score": 0.7197
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 31,
+          "score": 0.7195
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 16,
+          "score": 0.7194
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 13,
+          "score": 0.7183
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7178
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 6,
+          "score": 0.7165
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 14,
+          "score": 0.7164
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 30,
+          "score": 0.7136
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.7129
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 18,
+          "score": 0.7122
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 31,
+          "score": 0.7113
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "score": 0.7104
+        }
+      ],
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "evidence": "an overall aggregation score of 9.0 is required"
+        },
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "evidence": "failure of up to 20 credits may be compensated"
+        }
+      ],
+      "rank": 7,
+      "top_score": 0.7597,
+      "chat": {
+        "status": 200,
+        "seconds": 16.42,
+        "answer": "To pass first year (Level 4) and progress to the second year:\n\n- The pass mark for undergraduate honours degrees is an aggregation score of 9.0; credit for a module is awarded when the overall mark is 9.0 or greater, or the module has been compensated [1].\n- If you initially fail one or more subjects in your first year, you will be offered an opportunity to resit them [2].\n- After resits, you qualify to progress to the second year only if you pass all subjects with the required aggregation score [3]. If you fail a Level 4 module you must undertake reassessment for it to be considered for progression, and compensation is not considered until after reassessment [4].\n\nCan a failed module be compensated?\n\n- Yes, but only within limits: failure of up to 20 credits may be compensated where the aggregation score is at least 7.0 in the failed module(s); failures below 7.0 cannot normally be compensated [3]. For Level 4 modules (pass mark 9.0), no module may be compensated with a pass mark below 7.0 [5]. Where the criteria are met, compensation must be granted unless the Board of Examiners has a good reason, which must be described and justified in its minutes [6].",
+        "citations": [
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 6
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 7
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 8
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 13
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 28
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 14
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "Overall 9.0 and 9.0 in each module",
+            "ok": true
+          },
+          {
+            "text": "Up to 20 credits compensated after resits",
+            "ok": true
+          },
+          {
+            "text": "Failed score at least 7.0",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "M3",
+      "category": "multi",
+      "expect": "answer",
+      "question": "What can I do if I am unhappy with the outcome of my academic appeal?",
+      "retrieved": [
+        {
+          "title": "Academic Appeals",
+          "page": 3,
+          "score": 0.7457
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 4,
+          "score": 0.7266
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 5,
+          "score": 0.7264
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 6,
+          "score": 0.7153
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 9,
+          "score": 0.7123
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 8,
+          "score": 0.7113
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 15,
+          "score": 0.7073
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 5,
+          "score": 0.6955
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 53,
+          "score": 0.6934
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 7,
+          "score": 0.6917
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 10,
+          "score": 0.6878
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.6867
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 20,
+          "score": 0.6862
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 7,
+          "score": 0.6851
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 17,
+          "score": 0.6847
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 14,
+          "score": 0.6841
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 25,
+          "score": 0.684
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 25,
+          "score": 0.6831
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.6811
+        },
+        {
+          "title": "Study Regulations",
+          "page": 18,
+          "score": 0.6667
+        }
+      ],
+      "expected": [
+        {
+          "doc": "Academic Appeals",
+          "page": 9,
+          "evidence": "within two weeks of the stage 1 written decision"
+        },
+        {
+          "doc": "Academic Appeals",
+          "page": 10,
+          "evidence": "within 12 months of the issue of the completion of procedures letter"
+        }
+      ],
+      "rank": 11,
+      "top_score": 0.7457,
+      "chat": {
+        "status": 200,
+        "seconds": 7.3,
+        "answer": "If you are unhappy with the Stage 1 outcome, the written decision will advise you of your right to refer the matter to Stage 2 \u2013 the Student Casework Review Stage \u2013 and describe how to do so [1]. At Stage 2, you have the right to request a review of the judgement [2]. You should normally complete all internal appeals procedures before making a complaint to the Office of the Independent Adjudicator (OIA) [3]. If your appeal is not upheld, the University will automatically issue a Completion of Procedures letter; if it is upheld or partially upheld, you can request one [3]. Your application to the OIA must be made within 12 months of the issue of the Completion of Procedures letter [4].",
+        "citations": [
+          {
+            "title": "Academic Appeals",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+            "page": 9
+          },
+          {
+            "title": "Academic Appeals",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+            "page": 8
+          },
+          {
+            "title": "Academic Appeals",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+            "page": 7
+          },
+          {
+            "title": "Academic Appeals",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Appeals.pdf",
+            "page": 10
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "partly",
+        "points": [
+          {
+            "text": "Stage 2 review within two weeks",
+            "ok": false
+          },
+          {
+            "text": "Then the Office of the Independent Adjudicator",
+            "ok": true
+          },
+          {
+            "text": "OIA within 12 months",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "fail",
+        "cause": {
+          "stage": "llm",
+          "detail": "the expected page was in the context (at rank 11) but the answer misses points or says something it should not"
+        }
+      }
+    }
+  ],
+  "summary": {
+    "retrieval": {
+      "n": 5,
+      "hit@1": 0.0,
+      "hit@3": 0.2,
+      "hit@8": 0.4,
+      "hit@15": 1.0,
+      "mrr": 0.182
+    },
+    "by_category": {
+      "fact": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@8": 0.0,
+        "hit@15": 1.0,
+        "mrr": 0.077
+      },
+      "multi": {
+        "n": 2,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@8": 0.5,
+        "hit@15": 1.0,
+        "mrr": 0.117
+      },
+      "paraphrase": {
+        "n": 2,
+        "hit@1": 0.0,
+        "hit@3": 0.5,
+        "hit@8": 0.5,
+        "hit@15": 1.0,
+        "mrr": 0.3
+      }
+    },
+    "stale_ranked_above_current": [],
+    "threshold": 0.58,
+    "top_k": 15,
+    "sweep": [
+      {
+        "threshold": 0.45,
+        "in_scope_reach_llm": 5,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.5,
+        "in_scope_reach_llm": 5,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.55,
+        "in_scope_reach_llm": 5,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.58,
+        "in_scope_reach_llm": 5,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.6,
+        "in_scope_reach_llm": 5,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.65,
+        "in_scope_reach_llm": 4,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.7,
+        "in_scope_reach_llm": 3,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.75,
+        "in_scope_reach_llm": 2,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.8,
+        "in_scope_reach_llm": 1,
+        "in_scope_total": 5,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      }
+    ],
+    "lowest_in_scope_top_score": 0.608,
+    "highest_out_of_scope_top_score": null,
+    "chat": {
+      "asked": 5,
+      "errors": 0,
+      "answer_accuracy": 0.6,
+      "points_found": 0.75,
+      "citation_accuracy": 1.0,
+      "two_citations": 0.8,
+      "under_two_citations": [
+        "P6"
+      ],
+      "pass": 3,
+      "fail": 2,
+      "manual": 0,
+      "answers": {
+        "correct": 3,
+        "partly": 1,
+        "wrong": 1
+      },
+      "cached": 0,
+      "failures_by_cause": {
+        "llm": 2
+      }
+    }
+  }
+}

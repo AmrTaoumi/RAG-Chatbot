@@ -85,6 +85,7 @@ def test_save_refresh_token_stores_the_hash_it_is_given():
     assert "INSERT INTO refresh_tokens" in sql
     assert values[1:] == ("u123", "token-hash", "2026-12-01")
 
+
 def test_rotate_revokes_only_an_active_token_and_saves_the_new_one():
     conn = MagicMock()
     conn.execute.return_value.fetchone.return_value = {"user_id": "u123"}

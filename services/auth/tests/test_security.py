@@ -109,15 +109,19 @@ def test_key_id_is_the_same_for_the_same_key_and_different_for_another(key):
     assert security.key_id(key.public_key()) != security.key_id(other.public_key())
     assert len(security.key_id(key.public_key())) == 16
 
+
 def test_verify_returns_false_for_a_broken_stored_hash():
     assert security.verify_password("not-an-argon2-hash", "correct horse") is False
 
 
-@pytest.mark.parametrize("raw, expected", [
-    ("Student@Lancaster.AC.UK", "student@lancaster.ac.uk"),
-    ("Á@example.com", "á@example.com"),  # é typed as two code points
-    ("Á@example.com", "á@example.com"),   # same letter as one code point
-])
+@pytest.mark.parametrize(
+    "raw, expected",
+    [
+        ("Student@Lancaster.AC.UK", "student@lancaster.ac.uk"),
+        ("Á@example.com", "á@example.com"),  # é typed as two code points
+        ("Á@example.com", "á@example.com"),  # same letter as one code point
+    ],
+)
 def test_normalize_email_gives_one_form_per_address(raw, expected):
     assert security.normalize_email(raw) == expected
 

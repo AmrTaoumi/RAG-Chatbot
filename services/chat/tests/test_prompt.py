@@ -17,18 +17,19 @@ FALLBACK_RESPONSE = {"answer": FALLBACK_ANSWER, "citations": []}
 
 # --- build_messages ------------------------------------------------------
 
+
 def test_build_messages_returns_system_then_user():
     messages = build_messages("What happens if I miss an exam?", FAKE_SNIPPETS)
 
     assert [m["role"] for m in messages] == ["system", "user"]
 
 
-def test_build_messages_numbers_snippets_in_order():
+def test_build_messages_numbers_snippets_in_order_with_document_and_page():
     messages = build_messages("What happens if I miss an exam?", FAKE_SNIPPETS)
     user_content = messages[1]["content"]
 
     for number, snippet in enumerate(FAKE_SNIPPETS, start=1):
-        assert f"[{number}] {snippet['text']}" in user_content
+        assert f"[{number}] ({snippet['title']}, page {snippet['page']}) {snippet['text']}" in user_content
     assert "Question: What happens if I miss an exam?" in user_content
 
 
@@ -39,7 +40,22 @@ def test_system_prompt_restricts_citations_and_has_fallback():
     assert FALLBACK_ANSWER in system_content
 
 
+def test_system_prompt_asks_for_two_pages_and_the_newest_version():
+    system_content = build_messages("q", FAKE_SNIPPETS)[0]["content"]
+
+    assert "at least two sources from different pages" in system_content
+    assert "follow the most recent year" in system_content
+
+
+def test_system_prompt_asks_for_exact_figures_and_to_follow_worked_examples():
+    system_content = build_messages("q", FAKE_SNIPPETS)[0]["content"]
+
+    assert "State the exact figures" in system_content
+    assert "apply the rule the same way as the examples" in system_content
+
+
 # --- extract_citations ---------------------------------------------------
+
 
 def test_extract_citations_maps_number_to_right_metadata():
     assert extract_citations("Report it in time [3].", FAKE_SNIPPETS) == [GENERAL_PAGE_5]
@@ -65,6 +81,7 @@ def test_extract_citations_logs_invented_numbers(caplog):
 
 # --- build_response ------------------------------------------------------
 
+
 def test_build_response_removes_invalid_markers_and_keeps_valid():
     response = build_response("Zero marks [1][7].", FAKE_SNIPPETS)
 
@@ -81,6 +98,7 @@ def test_build_response_falls_back_when_answer_has_no_citations():
 
 def test_build_response_falls_back_on_fallback_reply():
     assert build_response(FALLBACK_ANSWER, FAKE_SNIPPETS) == FALLBACK_RESPONSE
+
 
 def test_build_response_renumbers_markers_to_match_sources():
     response = build_response("Report it [3]. Zero marks [1].", FAKE_SNIPPETS)

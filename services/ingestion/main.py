@@ -3,10 +3,11 @@ import sys
 import threading
 from contextlib import asynccontextmanager
 
-import consumer
-import discovery
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
+
+import consumer
+import discovery
 
 logging.basicConfig(
     stream=sys.stdout,

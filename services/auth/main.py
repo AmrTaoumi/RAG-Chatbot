@@ -3,17 +3,17 @@ import os
 import sys
 from contextlib import asynccontextmanager
 
+import jwt
 import psycopg
-import jwt 
-
-from psycopg.rows import dict_row
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from pydantic import BaseModel, Field, field_validator
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from psycopg.rows import dict_row
+from pydantic import BaseModel, Field, field_validator
 
+import events
 import security
 import store
 
@@ -22,6 +22,7 @@ logging.basicConfig(
     level=logging.INFO,
     format='{"time": "%(asctime)s", "level": "%(levelname)s", "message": "%(message)s"}',
 )
+logging.getLogger("pika").setLevel(logging.WARNING)
 logger = logging.getLogger(__name__)
 
 
@@ -67,7 +68,7 @@ async def lifespan(app):
     yield
 
 
-class RegisterRequest(BaseModel): # request model 
+class RegisterRequest(BaseModel):  # request model
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=128)
 
@@ -80,13 +81,15 @@ class RegisterRequest(BaseModel): # request model
         return email
 
 
-class LoginRequest(BaseModel): #  bad login always gets 401
+class LoginRequest(BaseModel):  #  bad login always gets 401
     email: str = Field(max_length=254)
     password: str = Field(max_length=128)
 
-def get_conn(): # connection to database 
+
+def get_conn():  # connection to database
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
         yield conn
+
 
 app = FastAPI(lifespan=lifespan)
 
@@ -102,6 +105,7 @@ app.add_middleware(
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
 @app.post("/auth/register", status_code=201)
 def register(body: RegisterRequest, conn=Depends(get_conn)):  # get_conn gives this function the database connection
@@ -138,30 +142,31 @@ def token_response(user):
         "expires_in": security.ACCESS_TOKEN_SECONDS,
     }
 
-#httpbearer means token reader 
-bearer = HTTPBearer(auto_error= False)
+
+# httpbearer means token reader
+bearer = HTTPBearer(auto_error=False)
+
 
 def unauthorized(detail):
-    return HTTPException(401,detail, headers={"WWW-Authenticate" : "Bearer"})
+    return HTTPException(401, detail, headers={"WWW-Authenticate": "Bearer"})
 
 
-@app.get ("/auth/me")
-def me (credentials: HTTPAuthorizationCredentials | None = Depends (bearer) , conn= Depends (get_conn)):
-    #  1 no tokens sent 
-    if credentials is  None:
+@app.get("/auth/me")
+def me(credentials: HTTPAuthorizationCredentials | None = Depends(bearer), conn=Depends(get_conn)):
+    #  1 no tokens sent
+    if credentials is None:
         raise unauthorized("not authorized")
- #   2 check the stamp , the expiry and the required fields 
+    #   2 check the stamp , the expiry and the required fields
     try:
         claims = security.decode_access_token(app.state.private_key.public_key(), credentials.credentials)
     except jwt.InvalidTokenError:
-            raise unauthorized("invalid token")
+        raise unauthorized("invalid token")
 
     # 3 find the user the token belongs to
     user = store.get_user_by_id(conn, claims["sub"])
     if user is None:
         raise unauthorized("invalid token")
     return {"user_id": user["id"], "email": user["email"]}
-
 
 
 @app.post("/auth/login")
@@ -177,11 +182,16 @@ def login(body: LoginRequest, response: Response, conn=Depends(get_conn)):
     # 2 make the refresh token, save only its hash
     refresh_token, refresh_hash = security.new_refresh_token()
     store.save_refresh_token(conn, user["id"], refresh_hash, security.refresh_expiry())
+    conn.commit()  # save before publishing the event
 
     # 3 give the refresh token to the browser in a cookie, the access token in the body
     set_refresh_cookie(response, refresh_token)
+    tokens = token_response(user)
     logger.info(f"user logged in: {user['id']}")
-    return token_response(user)
+
+    # 4 publish the event last
+    events.publish_user_event(events.USER_LOGGED_IN, user["id"])
+    return tokens
 
 
 @app.post("/auth/refresh")
@@ -223,8 +233,11 @@ def logout(
 
     if refresh_token:
         user_id = store.revoke_refresh_token(conn, security.hash_refresh_token(refresh_token))
+        # None means nothing was revoked
         if user_id is not None:
+            conn.commit()
             logger.info(f"user logged out: {user_id}")
+            events.publish_user_event(events.USER_LOGGED_OUT, user_id)
     response.delete_cookie(
         key=REFRESH_COOKIE,
         httponly=True,

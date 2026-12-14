@@ -1,0 +1,11 @@
+# Runs ruff on the staged Python files before each commit, so lint and format problems
+# are fixed before CI sees them. Set up once: pip install pre-commit && pre-commit install
+# The version matches ruff in requirements-dev.txt; mypy runs in CI only.
+repos:
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.6
+    hooks:
+      - id: ruff-check
+        args: [--fix]
+      - id: ruff-format
+        types_or: [python, pyi]

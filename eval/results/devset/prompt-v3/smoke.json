@@ -1,0 +1,1701 @@
+{
+  "label": "prompt-v3-default-smoke",
+  "time": "2026-12-11T11:16:19",
+  "git": "6178b1a-dirty",
+  "fingerprints": {
+    "questions": "7abf0d62754e",
+    "answer_checks": "98c6e02b2ce1"
+  },
+  "config": {
+    "search_url": "http://localhost:8003",
+    "k": 20,
+    "threshold": 0.58,
+    "top_k": 12,
+    "chat": true,
+    "expect_uncached": false,
+    "questions": "eval/questions.json",
+    "filters": {
+      "core": false,
+      "ids": "T2,M2,N2,P6,T1,T8,M1,N1,N3,V1",
+      "categories": null
+    }
+  },
+  "records": [
+    {
+      "id": "P6",
+      "category": "paraphrase",
+      "expect": "answer",
+      "question": "My friend and I wrote our assignments together and handed them in separately, is that allowed?",
+      "retrieved": [
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 5,
+          "score": 0.6553
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 6,
+          "score": 0.653
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.647
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.6303
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 12,
+          "score": 0.6286
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 7,
+          "score": 0.6277
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 8,
+          "score": 0.626
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 20,
+          "score": 0.6226
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.6197
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 15,
+          "score": 0.6181
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 16,
+          "score": 0.6163
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 4,
+          "score": 0.6148
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 36,
+          "score": 0.6134
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 6,
+          "score": 0.6132
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 7,
+          "score": 0.613
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 4,
+          "score": 0.612
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 33,
+          "score": 0.6115
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 19,
+          "score": 0.6111
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 7,
+          "score": 0.608
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 5,
+          "score": 0.6067
+        }
+      ],
+      "expected": [
+        {
+          "doc": "Academic Integrity Regulations",
+          "page": 6,
+          "evidence": "collusion occurs where a piece of work prepared by a group is represented as if it were the student"
+        }
+      ],
+      "rank": 2,
+      "top_score": 0.6553,
+      "chat": {
+        "status": 200,
+        "seconds": 11.35,
+        "answer": "No. The Academic Integrity Regulations prohibit communicating with anyone about the content of an assessment, including another student, and also prohibit copying or attempting to copy from a fellow student [1]. Writing assignments together and submitting them separately would fall under these prohibited actions.",
+        "citations": [
+          {
+            "title": "Academic Integrity Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Academic-Integrity-Regs.pdf",
+            "page": 6
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "wrong",
+        "points": [
+          {
+            "text": "This is collusion",
+            "ok": false
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "fail",
+        "cause": {
+          "stage": "llm",
+          "detail": "the expected page was in the context (at rank 2) but the answer misses points or says something it should not"
+        }
+      }
+    },
+    {
+      "id": "T1",
+      "category": "table",
+      "expect": "answer",
+      "question": "Under undergraduate percentage marking, what does a mark of 78% become after a late submission penalty?",
+      "retrieved": [
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 9,
+          "score": 0.7941
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.7939
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 5,
+          "score": 0.7679
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 22,
+          "score": 0.7654
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7534
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 25,
+          "score": 0.752
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 10,
+          "score": 0.7483
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.7353
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 6,
+          "score": 0.7321
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 14,
+          "score": 0.7302
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 14,
+          "score": 0.729
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 15,
+          "score": 0.7252
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 24,
+          "score": 0.721
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.7182
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 6,
+          "score": 0.7173
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 15,
+          "score": 0.7153
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.7117
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 6,
+          "score": 0.7104
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 7,
+          "score": 0.7099
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 13,
+          "score": 0.7097
+        }
+      ],
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 8,
+          "evidence": "74-86 | 65"
+        }
+      ],
+      "rank": 2,
+      "top_score": 0.7941,
+      "chat": {
+        "status": 200,
+        "seconds": 29.92,
+        "answer": "Under GR 2.3.6 for undergraduate work assessed using percentages, a mark of 78% falls in the \u201c74\u201386\u201d band, which is reduced to 65% [1]. The same regulation continues on page 9, confirming Saturdays and Sundays count as days and that if the third day falls on a weekend the deadline moves to 10.00 a.m. on Monday [2].",
+        "citations": [
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 8
+          },
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 9
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "65%",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "T2",
+      "category": "table",
+      "expect": "answer",
+      "question": "What happens to a B+ grade if undergraduate work is handed in one day late?",
+      "retrieved": [
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 9,
+          "score": 0.6988
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.6896
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.6873
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.6665
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.6603
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 9,
+          "score": 0.6584
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.6553
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 5,
+          "score": 0.6541
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 6,
+          "score": 0.6533
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 17,
+          "score": 0.6471
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 9,
+          "score": 0.6464
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 27,
+          "score": 0.6461
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 13,
+          "score": 0.6438
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 24,
+          "score": 0.6399
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.6398
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.6381
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.6373
+        },
+        {
+          "title": "Study Regulations",
+          "page": 15,
+          "score": 0.6358
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 14,
+          "score": 0.6352
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 10,
+          "score": 0.6347
+        }
+      ],
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 8,
+          "evidence": "a- becomes b-, c+ becomes d+"
+        }
+      ],
+      "rank": 2,
+      "top_score": 0.6988,
+      "chat": {
+        "status": 200,
+        "seconds": 51.3,
+        "answer": "Under GR 2.3.6, for undergraduate work assessed using letter grades, work submitted up to three days late without an agreed extension receives a penalty of one full grade, and zero (non-submission) thereafter; the examples given are A- becoming B- and C+ becoming D+ [1]. One day late falls within the three-day window, so the one-full-grade penalty applies rather than non-submission. Applying the same one-letter-band drop while keeping the sign (as in the examples), a B+ becomes C+ [1]. Related conditions in the same regulation: Saturdays and Sundays count as days; if the third day falls on a weekend, the student has until 10.00 a.m. on Monday to hand in without further penalty; and if the late penalty results in a Fail mark, the work is treated under the standard failed-work procedures [2].",
+        "citations": [
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 8
+          },
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 9
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "C+",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "T8",
+      "category": "table",
+      "expect": "answer",
+      "question": "How much is a postgraduate assignment penalised if it is handed in late?",
+      "retrieved": [
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 9,
+          "score": 0.7817
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 5,
+          "score": 0.747
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.74
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.738
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 22,
+          "score": 0.7313
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 9,
+          "score": 0.7281
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 12,
+          "score": 0.7262
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.7228
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 7,
+          "score": 0.7223
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 9,
+          "score": 0.7222
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 3,
+          "score": 0.7217
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 3,
+          "score": 0.7183
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 7,
+          "score": 0.7173
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.7157
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.7107
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 7,
+          "score": 0.7099
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7092
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 4,
+          "score": 0.7088
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.7068
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 6,
+          "score": 0.7067
+        }
+      ],
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 9,
+          "evidence": "will receive a penalty of 10 percentage points"
+        }
+      ],
+      "rank": 1,
+      "top_score": 0.7817,
+      "chat": {
+        "status": 200,
+        "seconds": 9.49,
+        "answer": "For general postgraduate assessment, work submitted up to three days late without an agreed extension receives a penalty of 10 percentage points (for example, a mark of 62% becomes 52%); after three days it is recorded as zero (non-submission). Saturdays and Sundays count as days, but if the third day falls on a weekend the student has until 10.00 a.m. on Monday to hand in without further penalty. If the penalty results in a Fail mark, the assessment is treated under the standard procedures for failed work.[1]\n\nFor Medical Degree programmes specifically, work submitted up to three days late without an agreed extension receives a deduction of one grade and one ranking point.[2]\n\nThe context does not state a single universal late penalty covering every type of postgraduate assignment; it gives the 10-percentage-point rule for general postgraduate assessment and the one-grade/one-ranking-point rule for Medical Degree coursework.",
+        "citations": [
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 9
+          },
+          {
+            "title": "Medical Degree Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
+            "page": 5
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "10 percentage points",
+            "ok": true
+          },
+          {
+            "text": "Within three days, zero after",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "M1",
+      "category": "multi",
+      "expect": "answer",
+      "question": "What is the late submission penalty?",
+      "retrieved": [
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 9,
+          "score": 0.796
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 5,
+          "score": 0.76
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.7485
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.7452
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 10,
+          "score": 0.7034
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 22,
+          "score": 0.6877
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.6877
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.6752
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.6697
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.6664
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.6603
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 9,
+          "score": 0.6583
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.6576
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 6,
+          "score": 0.654
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 7,
+          "score": 0.6503
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 31,
+          "score": 0.6481
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 13,
+          "score": 0.647
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 13,
+          "score": 0.6461
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 6,
+          "score": 0.6453
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 11,
+          "score": 0.6441
+        }
+      ],
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 8,
+          "evidence": "will receive a penalty of one full grade"
+        },
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 9,
+          "evidence": "will receive a penalty of 10 percentage points"
+        }
+      ],
+      "rank": 3,
+      "top_score": 0.796,
+      "chat": {
+        "status": 200,
+        "seconds": 41.57,
+        "answer": "The late submission penalty varies by programme and assessment type:\n\n- **Undergraduate coursework (General Regulations GR 2.3.6):** Work submitted up to three days late without an agreed extension receives a penalty of one full grade for letter-graded work, and zero (non-submission) thereafter [1]. For example, A- becomes B- and C+ becomes D+ [1]. A D grade (D+/D/D-) is reduced to F1, and F1 becomes F2, F2 becomes F3, and F3 becomes F4 [1]. For percentage-marked undergraduate work, marks between 50% and 69% are reduced by ten percentage points (e.g., 62% becomes 52%) [1]. Other marks are reduced according to the table: 87\u2013100 \u2192 68; 74\u201386 \u2192 65; 70\u201373 \u2192 62; 40\u201349 \u2192 31; 31\u201339 \u2192 18; 18\u201330 \u2192 9; 0\u201317 \u2192 0 [1].\n\n- **Postgraduate assessment (General Regulations GR 2.3.7):** Work submitted up to three days late without an agreed extension receives a penalty of 10 percentage points (e.g., 62% becomes 52%) and zero (non-submission) thereafter [2]. Saturdays and Sundays count as days; if the third day falls on a Saturday or Sunday, students have until 10.00 a.m. on Monday [2]. If the penalty results in a Fail mark, the assessment is treated under the standard procedures for failed work [2].\n\n- **Medical Degree coursework (MD 3.1):** Work submitted up to three days late without an agreed extension receives a deduction of one grade and one ranking point [3]. Where the penalty would take the mark below the grade of \u2018pass\u2019, the penalised mark is recorded as \u2018pass\u2019 [3].\n\n- **Remote examination papers (postgraduate):** Without \u2018good cause\u2019, late or non-submission by the deadline results in a mark of F4 (0% for PG students) [2]. Where good cause is established, the F4 is set aside and the paper is marked on merit, or a further assessment is allowed [4].\n\nDepartments may also set their own penalties for work given a set number of marks (e.g., out of 30) if the system is consistent, faculty-approved, and students are informed in advance [2], and may shorten the three-day period for early-release components [2].",
+        "citations": [
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 8
+          },
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 9
+          },
+          {
+            "title": "Medical Degree Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
+            "page": 5
+          },
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 10
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "UG: one full grade or the percentage table",
+            "ok": true
+          },
+          {
+            "text": "PG: 10 percentage points",
+            "ok": true
+          },
+          {
+            "text": "Within three days",
+            "ok": true
+          },
+          {
+            "text": "Zero after three days",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "M2",
+      "category": "multi",
+      "expect": "answer",
+      "question": "What do I need to pass first year, and can a failed module be compensated?",
+      "retrieved": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 7,
+          "score": 0.7597
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7504
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.7458
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.7419
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 14,
+          "score": 0.7333
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 6,
+          "score": 0.7332
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "score": 0.732
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 17,
+          "score": 0.7286
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 29,
+          "score": 0.7197
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 31,
+          "score": 0.7195
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 16,
+          "score": 0.7194
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 13,
+          "score": 0.7183
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7178
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 6,
+          "score": 0.7165
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 14,
+          "score": 0.7164
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 30,
+          "score": 0.7136
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.7129
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 18,
+          "score": 0.7122
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 31,
+          "score": 0.7113
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "score": 0.7104
+        }
+      ],
+      "expected": [
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "evidence": "an overall aggregation score of 9.0 is required"
+        },
+        {
+          "doc": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "evidence": "failure of up to 20 credits may be compensated"
+        }
+      ],
+      "rank": 7,
+      "top_score": 0.7597,
+      "chat": {
+        "status": 200,
+        "seconds": 8.65,
+        "answer": "To progress from first year to the second year, you must pass all subjects with the required aggregation score after taking any required resits [1]. If you initially fail one or more subjects in your first year, you will be offered an opportunity to resit the failed subjects [2].\n\nA failed first-year module can be compensated only in limited circumstances: failure of up to 20 credits may be compensated where the aggregation score is at least 7.0 in the failed module(s); failures below 7.0 cannot normally be compensated [1]. Compensation is not considered until after reassessment [3].",
+        "citations": [
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 8
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 7
+          },
+          {
+            "title": "Undergraduate Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/UG-Assess-Regs.pdf",
+            "page": 13
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "partly",
+        "points": [
+          {
+            "text": "Overall 9.0 and 9.0 in each module",
+            "ok": false
+          },
+          {
+            "text": "Up to 20 credits compensated after resits",
+            "ok": true
+          },
+          {
+            "text": "Failed score at least 7.0",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "fail",
+        "cause": {
+          "stage": "llm",
+          "detail": "the expected page was in the context (at rank 7) but the answer misses points or says something it should not"
+        }
+      }
+    },
+    {
+      "id": "V1",
+      "category": "version",
+      "expect": "answer",
+      "question": "How many credits can be compensated on a taught Masters degree?",
+      "retrieved": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 4,
+          "score": 0.7629
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 4,
+          "score": 0.7603
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 6,
+          "score": 0.7514
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 15,
+          "score": 0.75
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.745
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 7,
+          "score": 0.735
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 7,
+          "score": 0.7274
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 7,
+          "score": 0.7209
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7112
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 10,
+          "score": 0.709
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 3,
+          "score": 0.7088
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 3,
+          "score": 0.7054
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 3,
+          "score": 0.7052
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 3,
+          "score": 0.7051
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 18,
+          "score": 0.7043
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7019
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 3,
+          "score": 0.6994
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 12,
+          "score": 0.6973
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 17,
+          "score": 0.6937
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 12,
+          "score": 0.6905
+        }
+      ],
+      "expected": [
+        {
+          "doc": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 7,
+          "evidence": "pgt - maximum 30 credits of compensation"
+        }
+      ],
+      "rank": 8,
+      "top_score": 0.7629,
+      "stale_rank": 7,
+      "chat": {
+        "status": 200,
+        "seconds": 18.75,
+        "answer": "A taught Masters degree is a Level 7 postgraduate taught award [1]. Under the Postgraduate Taught Assessment Regulations 2026-27, the compensation limit for a Level 7 PG Masters programme is up to 30 credits [2]. Compensation may only be applied where the module is not designated as non-compensable, the student attempted all assessment elements, and the result after any required resits is a marginal fail of 40.0%\u201349.9% for Level 7 modules [2].",
+        "citations": [
+          {
+            "title": "Postgraduate Taught Assessment Regulations 2026-27",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
+            "page": 3
+          },
+          {
+            "title": "Postgraduate Taught Assessment Regulations 2026-27",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/PGT-Assess-Regs.pdf",
+            "page": 7
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "Up to 30 credits (2026-27)",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "N1",
+      "category": "partial",
+      "expect": "partial",
+      "question": "How many days of extension can I get on my coursework?",
+      "retrieved": [
+        {
+          "title": "Study Regulations",
+          "page": 7,
+          "score": 0.7353
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.7171
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.7153
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 6,
+          "score": 0.7054
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.7041
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 23,
+          "score": 0.6996
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 9,
+          "score": 0.6807
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.6805
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 16,
+          "score": 0.6725
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 13,
+          "score": 0.6722
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 6,
+          "score": 0.6684
+        },
+        {
+          "title": "Study Regulations",
+          "page": 13,
+          "score": 0.6655
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.6643
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 7,
+          "score": 0.6637
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 25,
+          "score": 0.6586
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 6,
+          "score": 0.6564
+        },
+        {
+          "title": "Study Regulations",
+          "page": 6,
+          "score": 0.656
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 3,
+          "score": 0.6505
+        },
+        {
+          "title": "Study Regulations",
+          "page": 8,
+          "score": 0.6489
+        },
+        {
+          "title": "Study Regulations",
+          "page": 18,
+          "score": 0.6489
+        }
+      ],
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 8,
+          "evidence": "process of applying for deadline extensions"
+        },
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 17,
+          "evidence": "agreed arrangements and procedures for deadline extension"
+        }
+      ],
+      "rank": 3,
+      "top_score": 0.7353,
+      "chat": {
+        "status": 200,
+        "seconds": 14.54,
+        "answer": "The context does not specify a fixed number of days for a coursework extension. It states that clear guidelines will be provided for applying for deadline extensions and what generally constitutes fair and reasonable cause [1]. For work handed in late *without* an agreed extension, the regulations set a three\u2011day window: undergraduate letter\u2011graded work receives a one\u2011full\u2011grade penalty up to three days late and zero (non\u2011submission) thereafter [2]; postgraduate work receives a 10\u2011percentage\u2011point penalty up to three days late and zero thereafter [2]; and medical work submitted more than three days late without an agreed extension is not marked [3]. The length of any agreed extension itself is not given in the provided context.",
+        "citations": [
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 8
+          },
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 9
+          },
+          {
+            "title": "Medical Degree Assessment Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Medical-Assess-Regs.pdf",
+            "page": 6
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "Points to the published extension guidelines or department procedure",
+            "ok": true
+          },
+          {
+            "text": "Says MARP does not give the exact detail",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "N2",
+      "category": "partial",
+      "expect": "partial",
+      "question": "What is the late penalty for an assignment that is marked out of 30?",
+      "retrieved": [
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 9,
+          "score": 0.78
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 5,
+          "score": 0.7693
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.7353
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.7339
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 22,
+          "score": 0.7269
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 10,
+          "score": 0.7198
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.7126
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.7117
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 7,
+          "score": 0.6988
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.6946
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.6929
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 9,
+          "score": 0.6915
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 6,
+          "score": 0.6865
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.6849
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.6831
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.6786
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 12,
+          "score": 0.6769
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 13,
+          "score": 0.6764
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 13,
+          "score": 0.6752
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 13,
+          "score": 0.6743
+        }
+      ],
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 9,
+          "evidence": "for pieces of work given a set number of marks, e.g. out of 30"
+        }
+      ],
+      "rank": 1,
+      "top_score": 0.78,
+      "chat": {
+        "status": 200,
+        "seconds": 34.85,
+        "answer": "For work given a set number of marks (e.g., out of 30), the regulations do not set a fixed penalty. Under GR 2.3.9, departments determine their own penalties to be applied to the grade/percentage mark, provided that: (a) the system is consistent with and informed by the principles underpinning the late coursework regulation; (b) it is agreed by faculty committees as part of individual module approval; and (c) students are informed in advance in the module or programme-specific information [1]. The context gives no specific penalty figure or mark reduction for an assignment marked out of 30; that is left to the department under those conditions. (The fixed late\u2011penalty tables in GR 2.3.6 \u2014 one full grade then zero for letter\u2011graded undergraduate work, or a ten\u2011point reduction/table for percentage\u2011marked undergraduate work \u2014 apply to letter\u2011grade and percentage assessment, not to set\u2011mark work [2].)",
+        "citations": [
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 9
+          },
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 8
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "Departments set their own penalties",
+            "ok": true
+          },
+          {
+            "text": "Says MARP does not give the exact detail",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "N3",
+      "category": "partial",
+      "expect": "partial",
+      "question": "How long does a department have to return my marked dissertation?",
+      "retrieved": [
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 22,
+          "score": 0.7241
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.7231
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 39,
+          "score": 0.7216
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 37,
+          "score": 0.7164
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.7087
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 50,
+          "score": 0.7084
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 7,
+          "score": 0.7032
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 38,
+          "score": 0.7005
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 12,
+          "score": 0.6946
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 36,
+          "score": 0.6914
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 36,
+          "score": 0.6895
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 10,
+          "score": 0.6888
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 12,
+          "score": 0.6887
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 25,
+          "score": 0.6846
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 24,
+          "score": 0.6844
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.6839
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 4,
+          "score": 0.6827
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 18,
+          "score": 0.6821
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 34,
+          "score": 0.6801
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 7,
+          "score": 0.6794
+        }
+      ],
+      "expected": [
+        {
+          "doc": "General Regulations for Assessment & Award",
+          "page": 16,
+          "evidence": "dissertations and extended projects are longer and more complex"
+        }
+      ],
+      "rank": 2,
+      "top_score": 0.7241,
+      "chat": {
+        "status": 200,
+        "seconds": 14.56,
+        "answer": "The context does not give a specific time limit for a department to return a marked dissertation.  \n\n- GR 2.5.1 requires full feedback (including a mark or grade) on coursework to be available within no more than four weeks, excluding University closure periods, for all undergraduate and taught postgraduate work [1].  \n- GR 2.5.2 explicitly states that dissertations and extended projects are **not** subject to this four-week requirement because they are longer and more complex; instead, the expected time must be explicitly stated by the department in its published information for students at the start of the academic year [1].  \n- Separately, GR 5.3.7 requires that examination scripts and other assessed work not returned to the student be retained by the department for three years (36 months) after the mark has been confirmed [2], but this is a retention rule, not a return deadline.  \n\nTherefore, no exact deadline is provided for dissertations; the department must publish its own expected timeframe [1].",
+        "citations": [
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 16
+          },
+          {
+            "title": "General Regulations for Assessment & Award",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/General-Regs.pdf",
+            "page": 29
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [
+          {
+            "text": "Dissertations are outside the four-week rule",
+            "ok": true
+          },
+          {
+            "text": "The department states the expected time",
+            "ok": true
+          },
+          {
+            "text": "Says MARP does not give the exact detail",
+            "ok": true
+          }
+        ],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    }
+  ],
+  "summary": {
+    "retrieval": {
+      "n": 10,
+      "hit@1": 0.2,
+      "hit@3": 0.8,
+      "hit@8": 1.0,
+      "hit@12": 1.0,
+      "mrr": 0.493
+    },
+    "by_category": {
+      "multi": {
+        "n": 2,
+        "hit@1": 0.0,
+        "hit@3": 0.5,
+        "hit@8": 1.0,
+        "hit@12": 1.0,
+        "mrr": 0.238
+      },
+      "paraphrase": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 1.0,
+        "hit@8": 1.0,
+        "hit@12": 1.0,
+        "mrr": 0.5
+      },
+      "partial": {
+        "n": 3,
+        "hit@1": 0.333,
+        "hit@3": 1.0,
+        "hit@8": 1.0,
+        "hit@12": 1.0,
+        "mrr": 0.611
+      },
+      "table": {
+        "n": 3,
+        "hit@1": 0.333,
+        "hit@3": 1.0,
+        "hit@8": 1.0,
+        "hit@12": 1.0,
+        "mrr": 0.667
+      },
+      "version": {
+        "n": 1,
+        "hit@1": 0.0,
+        "hit@3": 0.0,
+        "hit@8": 1.0,
+        "hit@12": 1.0,
+        "mrr": 0.125
+      }
+    },
+    "stale_ranked_above_current": [
+      "V1"
+    ],
+    "threshold": 0.58,
+    "top_k": 12,
+    "sweep": [
+      {
+        "threshold": 0.45,
+        "in_scope_reach_llm": 10,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.5,
+        "in_scope_reach_llm": 10,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.55,
+        "in_scope_reach_llm": 10,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.58,
+        "in_scope_reach_llm": 10,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.6,
+        "in_scope_reach_llm": 10,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.65,
+        "in_scope_reach_llm": 10,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.7,
+        "in_scope_reach_llm": 8,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.75,
+        "in_scope_reach_llm": 6,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      },
+      {
+        "threshold": 0.8,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 10,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 0
+      }
+    ],
+    "lowest_in_scope_top_score": 0.6553,
+    "highest_out_of_scope_top_score": null,
+    "chat": {
+      "asked": 10,
+      "errors": 0,
+      "answer_accuracy": 0.8,
+      "points_found": 0.9,
+      "citation_accuracy": 1.0,
+      "two_citations": 0.9,
+      "under_two_citations": [
+        "P6"
+      ],
+      "pass": 8,
+      "fail": 2,
+      "manual": 0,
+      "answers": {
+        "correct": 8,
+        "partly": 1,
+        "wrong": 1
+      },
+      "cached": 0,
+      "failures_by_cause": {
+        "llm": 2
+      }
+    }
+  }
+}

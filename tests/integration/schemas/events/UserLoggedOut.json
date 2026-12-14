@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "UserLoggedOut payload",
+  "description": "Written from docs/events/event-catalogue.md, section UserLoggedOut.",
+  "type": "object",
+  "required": [
+    "user_id"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

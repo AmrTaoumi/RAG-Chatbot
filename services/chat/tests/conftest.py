@@ -10,7 +10,7 @@ from tests.fake_store import STORE_FUNCTIONS, FakeStore
 def consumer_starts(monkeypatch):
     # the real consumer needs RabbitMQ
     starts = []
-    monkeypatch.setattr(main, "consumer", SimpleNamespace(start=lambda: starts.append("consumer")))
+    monkeypatch.setattr(main, "consumer", SimpleNamespace(start=lambda: starts.append("consumer"), connected=False))
     return starts
 
 

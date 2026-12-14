@@ -178,7 +178,8 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    # still 200 while reconnecting: chat answers questions, only cache clearing is paused
+    return {"status": "ok", "consumer": "connected" if consumer.connected else "reconnecting"}
 
 
 @app.get("/")

@@ -101,4 +101,5 @@ flowchart LR
 - Chat also owns the Tier 2 tables `semantic_cache` (steps A1 and A6) and `rate_limits` (created but not used yet), see [`design-tier2-rate-limit-cache.md`](../features/design-tier2-rate-limit-cache.md).
 - The web UI is a static page served by chat, not a separate service.
 - There are five core services: ingestion, extraction, indexing, retrieval and chat, plus auth for Tier 1.
+- RabbitMQ restarts automatically after a crash and keeps durable queues and persistent messages on the `rabbitmq_data` volume, see [`rabbitmq-resilience.md`](../features/rabbitmq-resilience.md).
 

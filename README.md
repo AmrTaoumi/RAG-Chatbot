@@ -197,7 +197,7 @@ curl localhost:8005/health      # extraction -> {"status":"ok"}
 curl localhost:8006/health      # auth       -> {"status":"ok"}
 ```
 
-Optional: watch queues and events in the RabbitMQ UI at http://localhost:15672 (login from `.env`, default `guest` / `guest`).
+Optional: watch queues and events in the RabbitMQ UI at http://localhost:15672 (login from `.env`, default `guest` / `guest`). The login is set when the `rabbitmq_data` volume is first created; to change it later, remove that volume.
 
 Load documents:
 
@@ -214,7 +214,7 @@ curl -X POST localhost:8004/chat -H 'Content-Type: application/json' \
   -d '{"question": "what is the late submission penalty?"}'
 ```
 
-Stop: `docker compose down` (add `-v` to also wipe the database and downloaded PDFs).
+Stop: `docker compose down` (add `-v` to also wipe the database, downloaded PDFs and queued RabbitMQ messages).
 
 ### Tests
 

@@ -12,7 +12,7 @@ RabbitMQ had no restart policy and no volume. After a crash it stayed down, and 
 
 Our queues are declared durable and events are published with `delivery_mode=2`, so they are written to the volume. Consumers ack only after their work is saved, so a message being processed during a crash is delivered again.
 
-## Tests (run on <date>)
+## Tests (run on 14 Dec 2026)
 
 | Test | Before | After |
 |---|---|---|

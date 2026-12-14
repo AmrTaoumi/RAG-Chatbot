@@ -69,3 +69,9 @@ def spend_llm_attempt(now=None):
             raise LimitReached("llm:minute", seconds_left(now, MINUTE))
         if add_one(conn, "llm:day", DAY, now) > LLM_LIMIT_PER_DAY:
             raise LimitReached("llm:day", seconds_left(now, DAY))
+
+
+def delete_old_windows(conn, now=None):
+    now = int(time.time() if now is None else now)
+    cutoff = datetime.fromtimestamp(now - DAY, timezone.utc)
+    return conn.execute("DELETE FROM rate_limits WHERE window_start < %s", (cutoff,)).rowcount

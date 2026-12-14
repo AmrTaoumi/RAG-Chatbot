@@ -15,12 +15,17 @@ NOW = 1_700_006_400  # 2023-11-15 00:00:00 UTC
 REQUESTS = 10
 
 
-@pytest.fixture
-def limits(db, monkeypatch):
-    """Chat's limits.py, loaded from its file because the services are not packages."""
-    spec = importlib.util.spec_from_file_location("chat_limits", ROOT / "services/chat/limits.py")
+def load_chat_module(name):
+    """One of chat's modules, loaded from its file because the services are not packages."""
+    spec = importlib.util.spec_from_file_location(f"chat_{name}", ROOT / f"services/chat/{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+@pytest.fixture
+def limits(db, monkeypatch):
+    module = load_chat_module("limits")
     monkeypatch.setenv("DATABASE_URL", DATABASE_URL)
     old_rows = "DELETE FROM rate_limits WHERE window_start = to_timestamp(%s)"
     db.execute(old_rows, (NOW,))
@@ -86,3 +91,21 @@ def test_chat_returns_429_with_retry_after(user):
     assert response.status_code == 429
     assert response.json() == {"detail": "rate limit exceeded"}
     assert 1 <= int(response.headers["Retry-After"]) <= 60
+
+
+def test_cleanup_deletes_only_rows_older_than_a_day(db, limits):
+    # NOW is midnight, so its day window and its minute window both start at NOW
+    starts = {"cleanup-test:25h": NOW - 25 * 3600, "cleanup-test:23h": NOW - 23 * 3600, "cleanup-test:now": NOW}
+    for key, start in starts.items():
+        db.execute(
+            "INSERT INTO rate_limits (key, window_start, count) VALUES (%s, to_timestamp(%s), 1)",
+            (key, start),
+        )
+    try:
+        with limits.connect() as conn:
+            # a minute and a bit later, inside the same day
+            assert limits.delete_old_windows(conn, NOW + 65) >= 1
+        rows = db.execute("SELECT key FROM rate_limits WHERE key LIKE 'cleanup-test:%'").fetchall()
+        assert sorted(key for (key,) in rows) == ["cleanup-test:23h", "cleanup-test:now"]
+    finally:
+        db.execute("DELETE FROM rate_limits WHERE key LIKE 'cleanup-test:%'")

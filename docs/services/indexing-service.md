@@ -13,5 +13,5 @@ Communicates With:
   - extraction (Events, consumes `DocumentExtracted` from queue `indexing.documents`)
   - postgres (SQL, writes chunks and embeddings; idempotent on `doc_id`)
   - embedding model (local, indexing loads `BAAI/bge-small-en-v1.5` itself; same model as retrieval, so scores are comparable)
-  - RabbitMQ (Events, publishes `ChunksIndexed`; no consumer yet)
+  - RabbitMQ (Events, publishes `ChunksIndexed` with `mandatory=True` and publisher confirms; chat consumes it from queue `chat.chunks-indexed`, which indexing also declares)
   - retrieval (indirect, via the shared `chunks` table that retrieval reads)

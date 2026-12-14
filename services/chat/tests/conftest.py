@@ -8,6 +8,14 @@ from tests.fake_limits import NOW, FakeLimitsDb
 from tests.fake_store import STORE_FUNCTIONS, FakeStore
 
 
+@pytest.fixture(autouse=True)
+def consumer_starts(monkeypatch):
+    # the real consumer needs RabbitMQ
+    starts = []
+    monkeypatch.setattr(main, "consumer", SimpleNamespace(start=lambda: starts.append("consumer"), connected=False))
+    return starts
+
+
 @pytest.fixture
 def limits_db(monkeypatch):
     fake = FakeLimitsDb()

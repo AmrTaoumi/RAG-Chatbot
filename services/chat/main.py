@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
+import consumer
 import embedder
 import limits
 import store
@@ -97,6 +98,9 @@ async def lifespan(app):
     # loaded once here, not per request, because loading takes a few seconds
     app.state.embedding_model = embedder.load_model()
     logger.info("embedding model loaded")
+    # after ensure_tables, so semantic_cache exists
+    consumer.start()
+    logger.info("ChunksIndexed consumer started")
     yield
 
 
@@ -172,7 +176,8 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
 
 @app.get("/health")
 def health():
-    return {"status": "ok"}
+    # still 200 while reconnecting: chat answers questions, only cache clearing is paused
+    return {"status": "ok", "consumer": "connected" if consumer.connected else "reconnecting"}
 
 
 @app.get("/")

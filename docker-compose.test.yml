@@ -46,6 +46,8 @@ services:
       OPENROUTER_API_KEY: stub-key
       # not the default, so the chat test proves chat reads TOP_K
       TOP_K: "6"
+      # longer than the test run so a second clear can't wipe a later test's cache
+      RECLEAR_DELAY: "3600"
     depends_on:
       stub-llm:
         condition: service_healthy

@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 
 import main
 import store
+from tests.tokens import TEST_KEY
 
 
 def executed_sql(conn):
@@ -89,6 +90,26 @@ def test_startup_creates_tables(monkeypatch):
 
     assert connect.call_args.args == ("postgresql://test",)
     assert calls == [connect.return_value.__enter__.return_value]
+
+
+def test_startup_starts_the_consumer_after_the_tables_exist(monkeypatch, consumer_starts):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://test")
+    monkeypatch.setattr(main.psycopg, "connect", MagicMock())
+    monkeypatch.setattr(main.store, "ensure_tables", lambda conn: consumer_starts.append("tables"))
+    monkeypatch.setattr(main, "load_public_key", lambda path: TEST_KEY.public_key())
+    monkeypatch.setattr(main.embedder, "load_model", object)
+
+    with TestClient(main.app):
+        pass
+
+    assert consumer_starts == ["tables", "consumer"]
+
+
+def test_clear_cache_deletes_every_row_and_returns_the_count():
+    conn = MagicMock()
+    conn.execute.return_value.rowcount = 3
+    assert store.clear_cache(conn) == 3
+    assert executed_sql(conn) == ["DELETE FROM semantic_cache"]
 
 
 def test_create_conversation_saves_owner_and_short_title():

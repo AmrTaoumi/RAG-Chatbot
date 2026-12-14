@@ -23,8 +23,18 @@ def published(monkeypatch):
     return calls
 
 
-def test_health():
-    assert client.get("/health").json() == {"status": "ok"}
+def test_health_shows_the_consumer_connected(monkeypatch):
+    monkeypatch.setattr(main.consumer, "connected", True)
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "consumer": "connected"}
+
+
+def test_health_stays_ok_while_the_consumer_reconnects(monkeypatch):
+    monkeypatch.setattr(main.consumer, "connected", False)
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok", "consumer": "reconnecting"}
 
 
 def test_chat_returns_answer_and_citations(monkeypatch, published):

@@ -123,7 +123,7 @@ flowchart LR
 | postgres   | 5432 | Postgres 16 + pgvector                                      | running                    |
 | rabbitmq   | 5672 / 15672 | AMQP broker / management UI                         | running                    |
 
-Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat). `ChunksIndexed`, `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer yet; RabbitMQ drops them until one binds a queue.
+Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat). Chat consumes `ChunksIndexed` to clear its semantic cache. `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer yet; RabbitMQ drops them until one binds a queue.
 
 Per-service details: [`docs/services/`](docs/services/).
 
@@ -192,7 +192,7 @@ The first build takes several minutes. After start-up, give indexing and retriev
 curl localhost:8001/health      # ingestion  -> {"status":"ok"}
 curl localhost:8002/health      # indexing   -> {"status":"ok"}
 curl localhost:8003/health      # retrieval  -> {"status":"ok"}
-curl localhost:8004/health      # chat       -> {"status":"ok"}
+curl localhost:8004/health      # chat       -> {"status":"ok","consumer":"connected"}
 curl localhost:8005/health      # extraction -> {"status":"ok"}
 curl localhost:8006/health      # auth       -> {"status":"ok"}
 ```

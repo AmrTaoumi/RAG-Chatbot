@@ -32,7 +32,7 @@ See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events
 | rabbitmq   | 5672  | AMQP broker                                           |
 | rabbitmq   | 15672 | Management UI                                         |
 
-All backend services expose `GET /health → {"status": "ok"}`. Compose uses it as each app container's health check, and chat waits for retrieval to be healthy before it starts.
+All backend services expose `GET /health → {"status": "ok"}`. Chat adds `"consumer": "connected"` or `"reconnecting"` for its `ChunksIndexed` consumer, and still answers `200` while it reconnects. Compose uses it as each app container's health check, and chat waits for retrieval to be healthy before it starts.
 
 ---
 

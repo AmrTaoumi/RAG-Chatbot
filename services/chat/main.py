@@ -13,7 +13,7 @@ import psycopg
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
@@ -106,6 +106,13 @@ def get_conn():
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(psycopg.OperationalError)
+def database_unavailable(request, error):
+    logger.error("database unavailable error=%s", error)
+    return JSONResponse(status_code=503, content={"detail": "database unavailable"})
+
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 

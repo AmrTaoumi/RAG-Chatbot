@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 
 import httpx
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
@@ -135,3 +136,16 @@ def test_user_can_ask_again_in_the_next_minute(db, limits_db, monkeypatch):
 def test_request_without_a_token_is_401_and_not_counted(db, limits_db):
     assert TestClient(main.app).post("/chat", json={"question": "hi"}).status_code == 401
     assert limits_db.counts == {}
+
+
+def test_database_down_is_503(monkeypatch):
+    def refuse(*args, **kwargs):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setenv("DATABASE_URL", "postgresql://test")
+    monkeypatch.setattr(psycopg, "connect", refuse)
+    user = TestClient(main.app, headers=bearer(make_token()))
+    r = user.post("/chat", json={"question": "hi"})
+
+    assert r.status_code == 503
+    assert r.json() == {"detail": "database unavailable"}

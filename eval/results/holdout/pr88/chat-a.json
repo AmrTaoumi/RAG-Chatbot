@@ -2678,6 +2678,7 @@
       "H2"
     ],
     "threshold": 0.58,
+    "top_k": 8,
     "sweep": [
       {
         "threshold": 0.45,
@@ -2751,6 +2752,19 @@
       "answer_accuracy": 0.944,
       "points_found": 0.944,
       "citation_accuracy": 0.833,
+      "two_citations": 0.444,
+      "under_two_citations": [
+        "H1",
+        "H4",
+        "H5",
+        "H6",
+        "H7",
+        "H13",
+        "H14",
+        "H16",
+        "H17",
+        "H18"
+      ],
       "pass": 15,
       "fail": 3,
       "manual": 0,

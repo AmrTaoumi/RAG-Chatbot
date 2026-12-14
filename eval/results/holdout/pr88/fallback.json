@@ -1995,6 +1995,7 @@
     "by_category": {},
     "stale_ranked_above_current": [],
     "threshold": 0.58,
+    "top_k": 8,
     "sweep": [
       {
         "threshold": 0.45,
@@ -2068,6 +2069,8 @@
       "answer_accuracy": 1.0,
       "points_found": null,
       "citation_accuracy": 1.0,
+      "two_citations": null,
+      "under_two_citations": [],
       "pass": 16,
       "fail": 0,
       "manual": 0,

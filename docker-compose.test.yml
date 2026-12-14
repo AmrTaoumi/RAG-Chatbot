@@ -44,7 +44,7 @@ services:
       OPENROUTER_URL: http://stub-llm:8000/api/v1/chat/completions
       # not a secret: the stub only checks that a key is sent
       OPENROUTER_API_KEY: stub-key
-      # not the default 12, so the chat test proves chat reads TOP_K
+      # not the default, so the chat test proves chat reads TOP_K
       TOP_K: "6"
     depends_on:
       stub-llm:

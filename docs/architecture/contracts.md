@@ -32,7 +32,7 @@ See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events
 | rabbitmq   | 5672  | AMQP broker                                           |
 | rabbitmq   | 15672 | Management UI                                         |
 
-All backend services expose `GET /health → {"status": "ok"}`. Compose uses it as each app container's health check, and chat waits for retrieval to be healthy before it starts.
+All backend services expose `GET /health → {"status": "ok"}`. Chat adds `"consumer": "connected"` or `"reconnecting"` for its `ChunksIndexed` consumer, and still answers `200` while it reconnects. Compose uses it as each app container's health check, and chat waits for retrieval to be healthy before it starts.
 
 ---
 
@@ -186,14 +186,17 @@ Chat returns the fallback without calling the LLM when retrieval returns no resu
 
 Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too.
 
-`cached` is `true` when the answer came from the semantic cache (Tier 2): a question with cosine similarity of at least `CACHE_SIMILARITY` (default `0.92`) to an unexpired cached question gets the stored answer and citations without calling retrieval or the LLM. Answers from the LLM are cached for `CACHE_TTL_HOURS` (default 24). Fallback answers are never cached. A cached answer is still saved in the asking user's conversation.
+`cached` is `true` when the answer came from the semantic cache (Tier 2): a question with cosine similarity of at least `CACHE_SIMILARITY` (default `0.92`) to an unexpired cached question, with the same numbers, negation and opposite words (`services/chat/cache_guard.py`), gets the stored answer and citations without calling retrieval or the LLM. Answers from the LLM are cached for `CACHE_TTL_HOURS` (default 24). Fallback answers are never cached. A cached answer is still saved in the asking user's conversation.
 
 Errors:
 - `401` with `{"detail": "not authenticated"}` and the `WWW-Authenticate: Bearer` header — no `Authorization` header, or a scheme other than `Bearer`.
 - `401` with `{"detail": "invalid or expired token"}` and the `WWW-Authenticate: Bearer` header — the token fails the checks above.
 - `404` with `{"detail": "conversation not found"}` — `conversation_id` does not exist or belongs to another user. Nothing is saved and the LLM is not called.
 - `422` — `question` missing or empty.
+- `429` with `{"detail": "rate limit exceeded"}` and a `Retry-After` header — the user sent more than `USER_LIMIT_PER_MINUTE` requests this minute. `Retry-After` is the number of seconds until the minute ends. Requests refused with `401` or `422` are not counted.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
+- `503` with `{"detail": "LLM budget exhausted"}` and a `Retry-After` header — all users together used up the LLM calls for this minute or day (`LLM_LIMIT_PER_MINUTE`, `LLM_LIMIT_PER_DAY`), retries included. `Retry-After` is the number of seconds until the window resets. The other `503` errors have no `Retry-After`.
+- `503` with `{"detail": "database unavailable"}` — chat cannot reach Postgres. The `/conversations` endpoints return it too.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.
 
 **GET /conversations**
@@ -344,7 +347,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `TOP_K`              | chat       | Chunks chat asks retrieval for and sends to the LLM, 1–20, default `15` |
 | `CACHE_SIMILARITY`   | chat       | Tier 2. Minimum cosine similarity to a cached question for a cache hit, above 0 and at most 1, default `0.92` |
 | `CACHE_TTL_HOURS`    | chat       | Tier 2. Hours a cached answer is used before it expires, default `24` |
-| `USER_LIMIT_PER_MINUTE` | chat    | Tier 2. `/chat` requests one user (JWT `sub`, or IP) may send per minute before 429, default `5` |
+| `USER_LIMIT_PER_MINUTE` | chat    | Tier 2. `/chat` requests one user (JWT `sub`) may send per minute before 429, default `5` |
 | `LLM_LIMIT_PER_MINUTE` | chat     | Tier 2. LLM calls per minute for all users together, retries included, before 503, default `15` |
 | `LLM_LIMIT_PER_DAY`  | chat       | Tier 2. LLM calls per day for all users together, retries included, before 503, default `45` |
 | `RETRIEVAL_URL`      | chat       | Set by compose to `http://retrieval:8000`          |

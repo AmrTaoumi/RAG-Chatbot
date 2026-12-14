@@ -5,6 +5,8 @@ import time
 
 import httpx
 
+import limits
+
 # OpenRouter client for the chat service.
 # Reads OPENROUTER_API_KEY and OPENROUTER_MODEL from the environment (.env via docker compose).
 # OPENROUTER_URL can point chat at another server with the same API, like the stub LLM in the integration tests.
@@ -61,6 +63,9 @@ def ask(messages, temperature=0.2):
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
         is_last_attempt = attempt == MAX_ATTEMPTS
+
+        # OpenRouter counts every attempt, so each retry has to fit in the budget too
+        limits.spend_llm_attempt()
 
         try:
             response = httpx.post(OPENROUTER_URL, headers=headers, json=body, timeout=TIMEOUT_SECONDS)

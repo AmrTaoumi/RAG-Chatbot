@@ -52,7 +52,7 @@ class FakeStore:
         # the vectors are normalised, so the dot product is the cosine similarity
         for entry in self.cache:
             if sum(a * b for a, b in zip(entry["embedding"], embedding)) >= min_similarity:
-                return {"answer": entry["answer"], "citations": entry["citations"]}
+                return {"question": entry["question"], "answer": entry["answer"], "citations": entry["citations"]}
         return None
 
     def save_cached_answer(self, conn, question, embedding, result, ttl_hours):

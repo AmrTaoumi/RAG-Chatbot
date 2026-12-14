@@ -10,6 +10,10 @@
   "properties": {
     "status": {
       "const": "ok"
+    },
+    "consumer": {
+      "description": "chat only: whether the ChunksIndexed consumer is listening",
+      "enum": ["connected", "reconnecting"]
     }
   }
 }

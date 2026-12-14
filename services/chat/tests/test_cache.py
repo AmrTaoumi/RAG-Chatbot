@@ -51,6 +51,8 @@ def test_same_question_twice_calls_the_llm_once(llm, published):
     assert (second["answer"], second["citations"]) == (first["answer"], first["citations"])
     # AnswerGenerated says whether the answer came from the cache
     assert [call[-1] for call in published] == [False, True]
+    # the cached question is only for the guard, it is not sent back
+    assert set(second) == {"answer", "citations", "conversation_id", "cached"}
 
 
 def test_different_question_is_a_miss(llm, published):
@@ -110,3 +112,20 @@ def test_llm_error_is_not_cached(monkeypatch, db, published):
     monkeypatch.setattr(main, "ask", broken)
     assert client.post("/chat", json={"question": QUESTION}).status_code == 502
     assert db.cache == []
+
+
+def test_close_question_with_a_different_number_is_a_miss(llm, monkeypatch, published):
+    # the same vector for every question, like two questions the embedding can't tell apart
+    monkeypatch.setattr(main, "embed", lambda question: [1.0] + [0.0] * 383)
+    client.post("/chat", json={"question": "What happens if I miss classes?"})
+    r = client.post("/chat", json={"question": "What happens if I miss 5 classes?"})
+    assert r.json()["cached"] is False
+    assert llm["ask"] == 2
+
+
+def test_close_question_with_the_same_details_is_a_hit(llm, monkeypatch, published):
+    monkeypatch.setattr(main, "embed", lambda question: [1.0] + [0.0] * 383)
+    client.post("/chat", json={"question": "What counts as plagiarism?"})
+    r = client.post("/chat", json={"question": "What is considered plagiarism?"})
+    assert r.json()["cached"] is True
+    assert llm["ask"] == 1

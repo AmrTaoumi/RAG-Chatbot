@@ -60,6 +60,10 @@ def ensure_tables(conn):
         conn.execute(sql)
 
 
+def clear_cache(conn):
+    return conn.execute("DELETE FROM semantic_cache").rowcount
+
+
 def create_conversation(conn, user_id, title):  # start a new chat
     conversation_id = str(uuid.uuid4())
     conn.execute(
@@ -125,13 +129,13 @@ def to_vector(embedding):  # pgvector accepts a vector written as text, like ret
 
 def find_cached_answer(conn, embedding, min_similarity):  # the closest unexpired answer, if it is similar enough
     row = conn.execute(
-        "SELECT answer, citations, 1 - (embedding <=> %(v)s::vector) AS similarity FROM semantic_cache "
+        "SELECT question, answer, citations, 1 - (embedding <=> %(v)s::vector) AS similarity FROM semantic_cache "
         "WHERE expires_at > now() ORDER BY embedding <=> %(v)s::vector LIMIT 1",
         {"v": to_vector(embedding)},
     ).fetchone()
     if row is None or row["similarity"] < min_similarity:
         return None
-    return {"answer": row["answer"], "citations": row["citations"]}
+    return {"question": row["question"], "answer": row["answer"], "citations": row["citations"]}
 
 
 def save_cached_answer(conn, question, embedding, result, ttl_hours):  # shared by all users, so no user data

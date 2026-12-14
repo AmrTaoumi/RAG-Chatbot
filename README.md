@@ -123,7 +123,7 @@ flowchart LR
 | postgres   | 5432 | Postgres 16 + pgvector                                      | running                    |
 | rabbitmq   | 5672 / 15672 | AMQP broker / management UI                         | running                    |
 
-Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat). `ChunksIndexed`, `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer yet; RabbitMQ drops them until one binds a queue.
+Each table has one owning service: `discovered_documents` (ingestion), `documents` (extraction), `chunks` (indexing, read-only for retrieval), `users` and `refresh_tokens` (auth), `conversations` and `messages` (chat). Chat consumes `ChunksIndexed` to clear its semantic cache. `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer yet; RabbitMQ drops them until one binds a queue.
 
 Per-service details: [`docs/services/`](docs/services/).
 
@@ -192,12 +192,12 @@ The first build takes several minutes. After start-up, give indexing and retriev
 curl localhost:8001/health      # ingestion  -> {"status":"ok"}
 curl localhost:8002/health      # indexing   -> {"status":"ok"}
 curl localhost:8003/health      # retrieval  -> {"status":"ok"}
-curl localhost:8004/health      # chat       -> {"status":"ok"}
+curl localhost:8004/health      # chat       -> {"status":"ok","consumer":"connected"}
 curl localhost:8005/health      # extraction -> {"status":"ok"}
 curl localhost:8006/health      # auth       -> {"status":"ok"}
 ```
 
-Optional: watch queues and events in the RabbitMQ UI at http://localhost:15672 (login from `.env`, default `guest` / `guest`).
+Optional: watch queues and events in the RabbitMQ UI at http://localhost:15672 (login from `.env`, default `guest` / `guest`). The login is set when the `rabbitmq_data` volume is first created; to change it later, remove that volume.
 
 Load documents:
 
@@ -214,7 +214,7 @@ curl -X POST localhost:8004/chat -H 'Content-Type: application/json' \
   -d '{"question": "what is the late submission penalty?"}'
 ```
 
-Stop: `docker compose down` (add `-v` to also wipe the database and downloaded PDFs).
+Stop: `docker compose down` (add `-v` to also wipe the database, downloaded PDFs and queued RabbitMQ messages).
 
 ### Tests
 

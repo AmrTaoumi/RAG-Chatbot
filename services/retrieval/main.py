@@ -6,14 +6,14 @@ let other services know that retrieval has finished
 """
 
 import json
-import logging  # lets application record messages about what is happening
+import logging
 import os
 import sys
 import uuid
 from datetime import datetime, timezone
 
-import pika  # communicating with rabbitmq
-import psycopg  # to communicate with PostgreSQL databases
+import pika
+import psycopg
 from fastapi import FastAPI, Header, HTTPException, Query
 from sentence_transformers import SentenceTransformer
 
@@ -69,7 +69,7 @@ def run_search(vector, k):  # finds the closest chunks in the database
     v = "[" + ",".join(str(x) for x in vector) + "]"
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as conn:
         conn.execute(f"SET hnsw.ef_search = {EF_SEARCH}")
-        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k * 3}).fetchall()  # executes the SQL query
+        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k * 3}).fetchall()
     results = [
         {
             "chunk_id": r[0],
@@ -103,8 +103,8 @@ def run_search(vector, k):  # finds the closest chunks in the database
     return picked
 
 
-EXCHANGE = "rag.topic"  # the exchange receives messages and routes them to matching queues
-ROUTING_KEY = "retrieval.completed"  # the routing key identifies the type of event being published
+EXCHANGE = "rag.topic"
+ROUTING_KEY = "retrieval.completed"
 
 
 def publish_retrieval_completed(query, k, results, correlation_id):
@@ -133,7 +133,7 @@ def publish_retrieval_completed(query, k, results, correlation_id):
     try:
         connection = pika.BlockingConnection(pika.URLParameters(os.environ["RABBITMQ_URL"]))
         try:
-            channel = connection.channel()  # opens a channel for communicating with RabbitMQ
+            channel = connection.channel()
             channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
             channel.basic_publish(
                 exchange=EXCHANGE,
@@ -158,7 +158,7 @@ def search(
     k: int = Query(5, ge=1, le=20),
     x_correlation_id: str | None = Header(None),
 ):
-    # chat sends its correlation ID ,if it is missing this search starts a new one
+    # chat sends its correlation ID; if it is missing, this search starts a new one
     correlation_id = x_correlation_id or str(uuid.uuid4())
     try:
         results = run_search(embed(q), k)

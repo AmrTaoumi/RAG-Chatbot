@@ -100,16 +100,3 @@ def build_response(answer, snippets):
 
     cleaned = renumber_markers(answer, snippets, citations)
     return {"answer": cleaned, "citations": citations}
-
-
-if __name__ == "__main__":
-    import sys
-
-    from client import ask
-    from tests.fake_snippets import FAKE_SNIPPETS
-
-    logging.basicConfig(stream=sys.stdout, level=logging.INFO)
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-
-    messages = build_messages("What happens if I miss an exam?", FAKE_SNIPPETS)
-    print(build_response(ask(messages), FAKE_SNIPPETS))

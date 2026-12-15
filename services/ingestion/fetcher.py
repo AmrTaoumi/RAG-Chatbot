@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 
 PDF_DIR = Path(os.environ.get("PDF_DIR", "/data/pdfs"))
 REQUIRED = ("url", "title")
-RETRY_STATUSES = {408, 429}  # a 4xx that may pass meaning every other 4xx is final
+RETRY_STATUSES = {408, 429}  # the only 4xx worth retrying; every other 4xx is final
 
 # robots.txt per site
 robots_cache: dict[str, RobotFileParser] = {}

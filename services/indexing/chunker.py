@@ -17,17 +17,17 @@ def chunk_pages(pages, doc_id, title, url, chunk_size=200, overlap=40):
     enc = tiktoken.get_encoding("cl100k_base")
     chunks = []
 
-    for page in pages:  # pages is a list of dictionaries
+    for page in pages:
         page_number = page["page"]
         page_text = page["text"]
         if not page_text.strip():
             continue
-        ids = enc.encode(page_text)  # returns a list of token ids
+        ids = enc.encode(page_text)
 
         step = chunk_size - overlap
         index = 0
 
-        for start in range(0, len(ids), step):  # It produces the starting positions for the chunks
+        for start in range(0, len(ids), step):
             window = ids[start : start + chunk_size]
             chunk_text = enc.decode(window)
 

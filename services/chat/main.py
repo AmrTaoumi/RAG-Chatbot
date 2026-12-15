@@ -128,7 +128,7 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 class ChatRequest(BaseModel):
-    question: str = Field(min_length=1)  # empty question FastAPI returns 422
+    question: str = Field(min_length=1)  # FastAPI returns 422 for an empty question
     conversation_id: str | None = None
 
 

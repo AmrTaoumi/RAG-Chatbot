@@ -68,7 +68,7 @@ async def lifespan(app):
     yield
 
 
-class RegisterRequest(BaseModel):  # request model
+class RegisterRequest(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=128)
 
@@ -81,12 +81,12 @@ class RegisterRequest(BaseModel):  # request model
         return email
 
 
-class LoginRequest(BaseModel):  #  bad login always gets 401
+class LoginRequest(BaseModel):  # a bad login always gets 401
     email: str = Field(max_length=254)
     password: str = Field(max_length=128)
 
 
-def get_conn():  # connection to database
+def get_conn():
     with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
         yield conn
 
@@ -108,7 +108,7 @@ def health():
 
 
 @app.post("/auth/register", status_code=201)
-def register(body: RegisterRequest, conn=Depends(get_conn)):  # get_conn gives this function the database connection
+def register(body: RegisterRequest, conn=Depends(get_conn)):
     email = body.email
     user_id = store.create_user(conn, email, security.hash_password(body.password))
     if user_id is None:
@@ -143,7 +143,6 @@ def token_response(user):
     }
 
 
-# httpbearer means token reader
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -153,10 +152,10 @@ def unauthorized(detail):
 
 @app.get("/auth/me")
 def me(credentials: HTTPAuthorizationCredentials | None = Depends(bearer), conn=Depends(get_conn)):
-    #  1 no tokens sent
+    # 1 no token sent
     if credentials is None:
         raise unauthorized("not authorized")
-    #   2 check the stamp , the expiry and the required fields
+    # 2 check the signature, the expiry and the required fields
     try:
         claims = security.decode_access_token(app.state.private_key.public_key(), credentials.credentials)
     except jwt.InvalidTokenError:

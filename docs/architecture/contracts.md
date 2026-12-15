@@ -186,7 +186,7 @@ Chat returns the fallback without calling the LLM when retrieval returns no resu
 
 Without `conversation_id`, chat creates a new conversation for the user, titled with the first 100 characters of the question. With one, it adds to that conversation if it belongs to the user. Chat saves the question and the answer (with its citations) as two messages after the answer is ready, so nothing is saved when retrieval or the LLM fails. Fallback answers are saved too.
 
-`cached` is `true` when the answer came from the semantic cache (Tier 2): a question with cosine similarity of at least `CACHE_SIMILARITY` (default `0.92`) to an unexpired cached question gets the stored answer and citations without calling retrieval or the LLM. Answers from the LLM are cached for `CACHE_TTL_HOURS` (default 24). Fallback answers are never cached. A cached answer is still saved in the asking user's conversation.
+`cached` is `true` when the answer came from the semantic cache (Tier 2): a question with cosine similarity of at least `CACHE_SIMILARITY` (default `0.92`) to an unexpired cached question, with the same numbers, negation and opposite words (`services/chat/cache_guard.py`), gets the stored answer and citations without calling retrieval or the LLM. Answers from the LLM are cached for `CACHE_TTL_HOURS` (default 24). Fallback answers are never cached. A cached answer is still saved in the asking user's conversation.
 
 Errors:
 - `401` with `{"detail": "not authenticated"}` and the `WWW-Authenticate: Bearer` header — no `Authorization` header, or a scheme other than `Bearer`.
@@ -195,7 +195,8 @@ Errors:
 - `422` — `question` missing or empty.
 - `429` with `{"detail": "rate limit exceeded"}` and a `Retry-After` header — the user sent more than `USER_LIMIT_PER_MINUTE` requests this minute. `Retry-After` is the number of seconds until the minute ends. Requests refused with `401` or `422` are not counted.
 - `503` with `{"detail": "retrieval unavailable"}` — the call to retrieval failed or returned an error.
-- `503` with `{"detail": "LLM budget exhausted"}` and a `Retry-After` header — all users together used up the LLM calls for this minute or day (`LLM_LIMIT_PER_MINUTE`, `LLM_LIMIT_PER_DAY`), retries included. `Retry-After` is the number of seconds until the window resets. The other `503` has no `Retry-After`.
+- `503` with `{"detail": "LLM budget exhausted"}` and a `Retry-After` header — all users together used up the LLM calls for this minute or day (`LLM_LIMIT_PER_MINUTE`, `LLM_LIMIT_PER_DAY`), retries included. `Retry-After` is the number of seconds until the window resets. The other `503` errors have no `Retry-After`.
+- `503` with `{"detail": "database unavailable"}` — chat cannot reach Postgres. The `/conversations` endpoints return it too.
 - `502` with `{"detail": "language model unavailable"}` — OpenRouter failed after retries, returned an empty answer, or `OPENROUTER_API_KEY` is not set.
 
 **GET /conversations**

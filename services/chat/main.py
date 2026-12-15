@@ -13,7 +13,7 @@ import psycopg
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
@@ -24,6 +24,7 @@ import embedder
 import limits
 import store
 from auth import get_user_id
+from cache_guard import same_details
 from client import ask
 from limits import LimitReached, read_positive_int
 from prompt import FALLBACK_ANSWER, build_messages, build_response
@@ -115,6 +116,13 @@ def get_conn():
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(psycopg.OperationalError)
+def database_unavailable(request, error):
+    logger.error("database unavailable error=%s", error)
+    return JSONResponse(status_code=503, content={"detail": "database unavailable"})
+
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
@@ -240,10 +248,12 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
 
     # 2 answer from the cache when a similar question was answered before (Tier 2)
     embedding = embed(request.question)
-    result = store.find_cached_answer(conn, embedding, CACHE_SIMILARITY)
-    cached = result is not None
+    hit = store.find_cached_answer(conn, embedding, CACHE_SIMILARITY)
+    # the embedding blurs numbers, negations and opposites, so a close question that differs in them is a miss
+    cached = hit is not None and same_details(request.question, hit["question"])
     if cached:
         logger.info("cache hit correlationId=%s", correlation_id)
+        result = {"answer": hit["answer"], "citations": hit["citations"]}
     else:
         # 3 otherwise find the sources and ask the LLM
         result = answer_question(request.question, correlation_id)

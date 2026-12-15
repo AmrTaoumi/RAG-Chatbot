@@ -200,7 +200,12 @@ def cache_conn(row):
 
 
 def cached_row(similarity):
-    return {"answer": "Zero marks [1].", "citations": [{"title": "T", "url": "u", "page": 1}], "similarity": similarity}
+    return {
+        "question": "What if I miss an exam?",
+        "answer": "Zero marks [1].",
+        "citations": [{"title": "T", "url": "u", "page": 1}],
+        "similarity": similarity,
+    }
 
 
 @pytest.mark.parametrize("similarity, hit", [(0.92, True), (0.9199, False), (0.99, True)])

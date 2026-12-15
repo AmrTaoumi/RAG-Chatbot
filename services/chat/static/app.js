@@ -20,8 +20,26 @@ const status = document.getElementById("status");
 const ERRORS = {
   404: "That conversation no longer exists.",
   502: "The language model is unavailable.",
-  503: "The search service is unavailable.",
+  503: "The service is unavailable right now, please try again later.",
 };
+
+function waitTime(seconds) {
+  if (seconds <= 60) return `${seconds} seconds`;
+  if (seconds <= 3600) return `${Math.ceil(seconds / 60)} minutes`;
+  return `${Math.ceil(seconds / 3600)} hours`;
+}
+
+function chatError(response) {
+  const seconds = response.headers.get("Retry-After");
+  if (response.status === 429) {
+    return `You're sending messages too fast, try again in ${seconds || "a few"} seconds.`;
+  }
+  // a 503 without Retry-After means search is down, not that the budget is used up
+  if (response.status === 503 && seconds) {
+    return `The assistant has reached its usage limit, try again in ${waitTime(seconds)}.`;
+  }
+  return ERRORS[response.status] || `Error ${response.status}`;
+}
 
 // the access token lives only in this variable, never in localStorage
 let accessToken = null;
@@ -241,8 +259,6 @@ form.addEventListener("submit", async (event) => {
 
   button.disabled = true;               // no double clicks: each one would spend LLM quota
   status.textContent = "Searching...";
-  addMessage("user", question);
-  input.value = "";
 
   try {
     const response = await chatFetch("/chat", {
@@ -250,10 +266,13 @@ form.addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, conversation_id: conversationId }),
     });
-    if (!response.ok) throw new Error(ERRORS[response.status] || `Error ${response.status}`);
+    // on an error the question stays in the input box so it can be sent again
+    if (!response.ok) throw new Error(chatError(response));
 
     const data = await response.json();
     status.textContent = "";
+    if (input.value.trim() === question) input.value = "";
+    addMessage("user", question);
     addMessage("assistant", data.answer, data.citations);
 
     const isNew = conversationId === null;

@@ -190,6 +190,9 @@ results/
       full-chat.json/.md
     ef-search/           prompt-v3-topk15 with hnsw.ef_search 100 in retrieval, on a freshly indexed database
       retrieval.json
+    e2e/                 end-to-end run on develop with all Tier 2 PRs and T2-6 (a84173f), fresh stack and index, 2026-12-15
+      retrieval.json
+      full-chat.json/.md
   holdout/               questions-holdout.json
     develop/
       retrieval.json
@@ -206,6 +209,11 @@ results/
       h1.json/.md
       fallback.json/.md
     prompt-v3-topk15/    as devset/prompt-v3-topk15
+      chat-a.json/.md
+      chat-b.json/.md
+      fallback.json/.md
+    e2e/                 as devset/e2e
+      retrieval.json
       chat-a.json/.md
       chat-b.json/.md
       fallback.json/.md
@@ -259,6 +267,11 @@ The `git` field in a result is the commit the runner ran from, not the code of t
 | `holdout/prompt-v3-topk15/chat-a.json` | 17/18 correct, citation 0.889, 2 pages 0.833, no errors |
 | `holdout/prompt-v3-topk15/chat-b.json` | 19/19 correct, citation 1.0, 2 pages 0.684, no errors |
 | `holdout/prompt-v3-topk15/fallback.json` | 16/16 fall back |
+| `devset/e2e/retrieval.json` | hit@8 0.792, hit@15 0.979, MRR 0.563 |
+| `devset/e2e/full-chat.json` | accuracy 0.909 (50/55; A2 falls back), citation 0.927, 2 pages 0.833, no errors |
+| `holdout/e2e/retrieval.json` | hit@1 0.622, hit@8 0.946, MRR 0.736 |
+| `holdout/e2e/chat-a` + `chat-b` | 36/37 correct, 35/37 cite the expected page, 2 pages 30/37, no errors |
+| `holdout/e2e/fallback.json` | 16/16 fall back |
 
 ### Reading and comparing them
 

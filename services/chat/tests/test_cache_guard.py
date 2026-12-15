@@ -11,6 +11,8 @@ from cache_guard import same_details
         ("What is the penalty for late coursework?", "How many marks do I lose for late coursework?"),
         ("Can't I resit this?", "Can I not resit this?"),
         ("What happens if I miss 5 classes?", "What happens if I miss 5 lectures?"),
+        ("How long is a full-time PhD?", "How long is a full time PhD?"),
+        ("Can I resit an exam?", "Can I retake an examination?"),
     ],
 )
 def test_same_details_can_be_a_hit(question, cached_question):
@@ -29,6 +31,10 @@ def test_same_details_can_be_a_hit(question, cached_question):
         ("Can undergraduate students get extensions?", "Can postgraduate students get extensions?"),
         ("Can I appeal before the exam board?", "Can I appeal after the exam board?"),
         ("Can I submit coursework early?", "Can I submit coursework late?"),
+        ("How long is a full-time PhD?", "How long is a part-time PhD?"),
+        ("What is the pass mark for a taught Masters module?", "What is the pass mark for a research Masters module?"),
+        ("How long can I be registered for a PhD?", "How long can I be registered for an MPhil?"),
+        ("Can I get an extension for my exam?", "Can I get an extension for my coursework?"),
     ],
 )
 def test_different_details_are_a_miss(question, cached_question):

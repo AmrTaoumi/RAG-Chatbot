@@ -18,7 +18,7 @@
 | tuning | near_miss | Can I resit a failed exam? | Can I resit an exam I passed? | 0.9212 | False | miss |
 | tuning | near_miss | How do I apply for an extension? | How do I apply for a leave of absence? | 0.7113 | True | miss |
 | tuning | near_miss | What happens if I miss an exam? | What happens if I am late for an exam? | 0.8845 | False | miss |
-| tuning | near_miss | Can I appeal my exam result? | Can I appeal a plagiarism decision? | 0.8480 | True | miss |
+| tuning | near_miss | Can I appeal my exam result? | Can I appeal a plagiarism decision? | 0.8480 | False | miss |
 | tuning | near_miss | How is my degree classification calculated? | How is my module mark calculated? | 0.6884 | True | miss |
 | tuning | near_miss | What is the deadline for an academic appeal? | What is the deadline for a mitigating circumstances claim? | 0.7048 | True | miss |
 | tuning | near_miss | Is plagiarism allowed in group work? | Is collaboration allowed in group work? | 0.8663 | True | miss |
@@ -48,15 +48,15 @@
 | holdout | paraphrase | How long are exam results kept? | For how long does the university keep exam results? | 0.8953 | True | miss (wrong) |
 | holdout | paraphrase | What happens at an academic misconduct hearing? | What should I expect at a misconduct panel meeting? | 0.7289 | True | miss (wrong) |
 | holdout | paraphrase | When are exam results published? | When will I get my exam results? | 0.8577 | True | miss (wrong) |
-| holdout | near_miss | Can I resit an exam? | Can I resit a piece of coursework? | 0.8419 | True | miss |
-| holdout | near_miss | What is the penalty for plagiarism in coursework? | What is the penalty for plagiarism in a dissertation? | 0.8904 | True | miss |
-| holdout | near_miss | How many times can I resit an exam? | How many times can I resit a module? | 0.8361 | True | miss |
-| holdout | near_miss | Can I use AI tools in my coursework? | Can I use AI tools in my exam? | 0.9054 | True | miss |
+| holdout | near_miss | Can I resit an exam? | Can I resit a piece of coursework? | 0.8419 | False | miss |
+| holdout | near_miss | What is the penalty for plagiarism in coursework? | What is the penalty for plagiarism in a dissertation? | 0.8904 | False | miss |
+| holdout | near_miss | How many times can I resit an exam? | How many times can I resit a module? | 0.8361 | False | miss |
+| holdout | near_miss | Can I use AI tools in my coursework? | Can I use AI tools in my exam? | 0.9054 | False | miss |
 | holdout | near_miss | What happens if I fail one module? | What happens if I fail two modules? | 0.9565 | False | miss |
 | holdout | near_miss | What is the pass mark for first year? | What is the pass mark for third year? | 0.8561 | False | miss |
 | holdout | near_miss | Can I submit coursework early? | Can I submit coursework late? | 0.9063 | False | miss |
 | holdout | near_miss | Do I need medical evidence for an extension? | Do I need medical evidence for a resit? | 0.8348 | True | miss |
-| holdout | near_miss | Is attendance compulsory for lectures? | Is attendance compulsory for exams? | 0.8852 | True | miss |
+| holdout | near_miss | Is attendance compulsory for lectures? | Is attendance compulsory for exams? | 0.8852 | False | miss |
 | holdout | near_miss | Can I appeal before the exam board meets? | Can I appeal after the exam board meets? | 0.9135 | False | miss |
 | holdout | near_miss | Can I change my module in first year? | Can I change my degree in first year? | 0.8598 | True | miss |
 | holdout | near_miss | What is the maximum extension for coursework? | What is the minimum extension for coursework? | 0.8947 | True | miss |
@@ -65,15 +65,27 @@
 | holdout | near_miss | Can postgraduate students get extensions? | Can undergraduate students get extensions? | 0.8771 | False | miss |
 | holdout | near_miss | Is it plagiarism to quote a source with a reference? | Is it plagiarism to quote a source without a reference? | 0.9683 | False | miss |
 | holdout | near_miss | Can I take exams at home? | Can I take exams abroad? | 0.8158 | True | miss |
-| holdout | near_miss | How are marks calculated for part-time students? | How are marks calculated for full-time students? | 0.9129 | True | hit (wrong) |
+| holdout | near_miss | How are marks calculated for part-time students? | How are marks calculated for full-time students? | 0.9129 | False | miss |
 | holdout | near_miss | What happens if I am ill during an exam? | What happens if I am ill before an exam? | 0.9618 | False | miss |
-| holdout | near_miss | Can I get my tuition fees refunded if I withdraw? | Can I get my coursework extended if I withdraw? | 0.7870 | True | miss |
-| holdout | near_miss | Does a resit mark get capped? | Does a coursework mark get capped? | 0.8345 | True | miss |
-| holdout | near_miss | What is the deadline for submitting mitigating circumstances? | What is the deadline for submitting coursework? | 0.8004 | True | miss |
+| holdout | near_miss | Can I get my tuition fees refunded if I withdraw? | Can I get my coursework extended if I withdraw? | 0.7870 | False | miss |
+| holdout | near_miss | Does a resit mark get capped? | Does a coursework mark get capped? | 0.8345 | False | miss |
+| holdout | near_miss | What is the deadline for submitting mitigating circumstances? | What is the deadline for submitting coursework? | 0.8004 | False | miss |
 | holdout | near_miss | Can my supervisor see my exam results? | Can my parents see my exam results? | 0.8061 | True | miss |
 | holdout | near_miss | Is the penalty for late submission 10 marks? | Is the penalty for late submission 5 marks? | 0.9228 | False | miss |
+| e2e | paraphrase | What is the minimum registration period for a full-time PhD? | What is the minimum registration period for a full time PhD? | 0.9985 | True | hit |
+| e2e | paraphrase | What is the maximum registration period for a part-time PhD? | How long can a part-time PhD student stay registered at most? | 0.8998 | True | miss (wrong) |
+| e2e | paraphrase | Can I get an extension on my coursework? | Can I get an extension for my coursework? | 0.9931 | True | hit |
+| e2e | paraphrase | What is the deadline for submitting my PhD thesis? | When do I have to submit my PhD thesis by? | 0.8603 | True | miss (wrong) |
+| e2e | near_miss | What are the minimum and maximum registration periods for a full-time PhD? | What are the minimum and maximum registration periods for a part-time PhD? | 0.9568 | False | miss |
+| e2e | near_miss | How long can a full-time PhD student suspend their studies? | How long can a part-time PhD student suspend their studies? | 0.9530 | False | miss |
+| e2e | near_miss | What is the maximum registration period for a full-time PhD? | What is the maximum registration period for a full-time MPhil? | 0.8459 | False | miss |
+| e2e | near_miss | What is the pass mark for a taught Masters module? | What is the pass mark for a research Masters module? | 0.9290 | False | miss |
+| e2e | near_miss | Can I get an extension for my exam? | Can I get an extension for my coursework? | 0.8996 | False | miss |
+| e2e | near_miss | What happens if I miss an exam because I am ill? | What happens if I miss a coursework deadline because I am ill? | 0.9014 | False | miss |
 
 tuning paraphrase: 2/12 hit
 tuning near_miss: 0/12 hit
 holdout paraphrase: 2/24 hit
-holdout near_miss: 1/24 hit
+holdout near_miss: 0/24 hit
+e2e paraphrase: 2/4 hit
+e2e near_miss: 0/6 hit

@@ -22,6 +22,14 @@ OPPOSITES = [
     {"after"},
     {"early"},
     {"late", "lateness"},
+    {"full", "fulltime"},
+    {"part", "parttime"},
+    {"taught"},
+    {"research"},
+    {"phd", "phds", "doctorate", "doctoral"},
+    {"mphil"},
+    {"exam", "exams", "examination", "examinations"},
+    {"coursework"},
 ]
 
 

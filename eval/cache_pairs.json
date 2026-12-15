@@ -82,5 +82,21 @@
       ["Can my supervisor see my exam results?", "Can my parents see my exam results?"],
       ["Is the penalty for late submission 10 marks?", "Is the penalty for late submission 5 marks?"]
     ]
+  },
+  "e2e": {
+    "paraphrase": [
+      ["What is the minimum registration period for a full-time PhD?", "What is the minimum registration period for a full time PhD?"],
+      ["What is the maximum registration period for a part-time PhD?", "How long can a part-time PhD student stay registered at most?"],
+      ["Can I get an extension on my coursework?", "Can I get an extension for my coursework?"],
+      ["What is the deadline for submitting my PhD thesis?", "When do I have to submit my PhD thesis by?"]
+    ],
+    "near_miss": [
+      ["What are the minimum and maximum registration periods for a full-time PhD?", "What are the minimum and maximum registration periods for a part-time PhD?"],
+      ["How long can a full-time PhD student suspend their studies?", "How long can a part-time PhD student suspend their studies?"],
+      ["What is the maximum registration period for a full-time PhD?", "What is the maximum registration period for a full-time MPhil?"],
+      ["What is the pass mark for a taught Masters module?", "What is the pass mark for a research Masters module?"],
+      ["Can I get an extension for my exam?", "Can I get an extension for my coursework?"],
+      ["What happens if I miss an exam because I am ill?", "What happens if I miss a coursework deadline because I am ill?"]
+    ]
   }
 }

@@ -1,0 +1,30 @@
+---
+config:
+  layout: elk
+  themeVariables:
+    fontSize: 26px
+  flowchart:
+    padding: 18
+    nodeSpacing: 70
+    rankSpacing: 90
+    wrappingWidth: 380
+---
+flowchart LR
+    UI([Web UI<br/>browser, served by chat])
+    CHAT[chat-service]
+    DB_A[(Postgres + pgvector)]
+    RET[retrieval-service]
+    MQ_A{{RabbitMQ<br/>exchange rag.topic}}
+    LLM[OpenRouter LLM]
+
+    UI <-->|"A1: GET / page, POST /chat with access token returns answer + citations"| CHAT
+    CHAT <-->|"A1: check user rate limit + look up semantic cache, A5: check LLM budget"| DB_A
+    CHAT <-->|"A2: GET /search returns top-k chunks"| RET
+    RET <-->|"A3: read nearest chunks"| DB_A
+    RET -.->|"A4: RetrievalCompleted"| MQ_A
+    CHAT <-->|"A5: prompt returns generated answer"| LLM
+    CHAT <-->|"A6: save question + answer in the user's conversation (+ semantic cache on a miss)"| DB_A
+    CHAT -.->|"A7: AnswerGenerated"| MQ_A
+
+    linkStyle 0,1,2,3,4,5,6,7 stroke:#2563eb,stroke-width:4px
+    classDef default font-size:26px

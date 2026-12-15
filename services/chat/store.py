@@ -144,3 +144,7 @@ def save_cached_answer(conn, question, embedding, result, ttl_hours):  # shared 
         "VALUES (%s, %s, %s::vector, %s, %s, now() + %s * interval '1 hour')",
         (str(uuid.uuid4()), question, to_vector(embedding), result["answer"], Jsonb(result["citations"]), ttl_hours),
     )
+
+
+def delete_expired_cache(conn):
+    return conn.execute("DELETE FROM semantic_cache WHERE expires_at < now()").rowcount

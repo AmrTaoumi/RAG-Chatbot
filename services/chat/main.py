@@ -18,6 +18,7 @@ from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field
 
+import cleanup
 import consumer
 import embedder
 import limits
@@ -96,6 +97,9 @@ async def lifespan(app):
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as conn:
         store.ensure_tables(conn)
     logger.info("chat tables ready")
+    # after ensure_tables, so rate_limits and semantic_cache exist; runs in its own thread
+    app.state.cleanup_stop = cleanup.start()
+    logger.info("cleanup started, every %ds", cleanup.INTERVAL)
     # loaded once here, not per request, because loading takes a few seconds
     app.state.embedding_model = embedder.load_model()
     logger.info("embedding model loaded")
@@ -103,6 +107,7 @@ async def lifespan(app):
     consumer.start()
     logger.info("ChunksIndexed consumer started")
     yield
+    app.state.cleanup_stop.set()
 
 
 def get_conn():

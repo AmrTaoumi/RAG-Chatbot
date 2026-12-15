@@ -8,6 +8,7 @@ Data Owned:
   - `messages` table (`conversation_id`, `role` user or assistant, `content`, `citations`, `created_at`; the question and the answer are saved as two messages)
   - `semantic_cache` table (Tier 2, `docs/features/design-tier2-rate-limit-cache.md`; `question`, `embedding`, `answer`, `citations`, `expires_at`). Shared by all users and holds no user data. LLM answers are kept for `CACHE_TTL_HOURS` (default 24); fallback answers are never saved
   - `rate_limits` table (Tier 2; `key`, `window_start`, `count`). Counts each user's `/chat` requests per minute, and all LLM calls per minute and per day
+  - Cleanup: a background thread deletes `rate_limits` rows whose window started more than 24 hours ago, and expired `semantic_cache` rows, once at startup and then every `CLEANUP_INTERVAL_SECONDS` (default 3600). It uses its own connection and only touches old rows, so `/chat` never waits on it; a failed run is logged and tried again next time
   - All tables are created on startup with `CREATE TABLE IF NOT EXISTS`
 
 API Endpoints:

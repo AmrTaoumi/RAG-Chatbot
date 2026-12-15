@@ -1,3 +1,4 @@
+import threading
 from types import SimpleNamespace
 
 import pytest
@@ -6,6 +7,19 @@ import limits
 import main
 from tests.fake_limits import NOW, FakeLimitsDb
 from tests.fake_store import STORE_FUNCTIONS, FakeStore
+
+
+@pytest.fixture(autouse=True)
+def cleanup_starts(monkeypatch):
+    # the real cleanup thread needs Postgres
+    starts = []
+
+    def start():
+        starts.append(threading.Event())
+        return starts[-1]
+
+    monkeypatch.setattr(main, "cleanup", SimpleNamespace(start=start, INTERVAL=3600))
+    return starts
 
 
 @pytest.fixture(autouse=True)

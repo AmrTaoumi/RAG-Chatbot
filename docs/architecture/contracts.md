@@ -350,6 +350,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `USER_LIMIT_PER_MINUTE` | chat    | Tier 2. `/chat` requests one user (JWT `sub`) may send per minute before 429, default `5` |
 | `LLM_LIMIT_PER_MINUTE` | chat     | Tier 2. LLM calls per minute for all users together, retries included, before 503, default `15` |
 | `LLM_LIMIT_PER_DAY`  | chat       | Tier 2. LLM calls per day for all users together, retries included, before 503, default `45` |
+| `CLEANUP_INTERVAL_SECONDS` | chat | Tier 2. Seconds between deletes of `rate_limits` rows older than a day and of expired `semantic_cache` rows; also runs once at startup. Default `3600` |
 | `RETRIEVAL_URL`      | chat       | Set by compose to `http://retrieval:8000`          |
 | `MARP_URL`           | ingestion  | MARP index page to scrape. The integration tests point it at a stub MARP site |
 | `USER_AGENT`         | ingestion  | Sent on every request to the MARP site and checked against `robots.txt` |

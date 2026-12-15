@@ -77,9 +77,13 @@ def ask(messages, temperature=0.2):
             continue
 
         if response.status_code == 200:
-            data = response.json()
-            choice = data["choices"][0]
-            content = choice["message"]["content"]
+            try:
+                data = response.json()
+                choice = data["choices"][0]
+                content = choice["message"]["content"]
+            except (ValueError, KeyError, IndexError, TypeError) as e:
+                logger.error("OpenRouter malformed response error=%r body=%s", e, response.text[:200])
+                raise RuntimeError("OpenRouter returned a malformed response") from e
 
             if not content:
                 reason = choice.get("finish_reason")

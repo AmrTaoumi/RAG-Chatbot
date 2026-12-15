@@ -1,4 +1,5 @@
 import httpx
+import pytest
 
 import client
 
@@ -32,3 +33,33 @@ def test_ask_sends_reasoning_effort_from_the_environment(monkeypatch, limits_db)
     client.ask([{"role": "user", "content": "q"}])
 
     assert sent["reasoning"] == {"effort": "high"}
+
+
+def reply_with(monkeypatch, response):
+    """Replace httpx.post with a fake that always returns the given response."""
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr(client.httpx, "post", lambda url, headers, json, timeout: response)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"error": {"message": "upstream provider failed"}},
+        {"choices": []},
+        {"choices": [{}]},
+        {"choices": [{"message": None}]},
+        {"choices": None},
+    ],
+)
+def test_ask_raises_runtime_error_on_a_malformed_200(monkeypatch, limits_db, body):
+    reply_with(monkeypatch, httpx.Response(200, json=body))
+
+    with pytest.raises(RuntimeError, match="malformed"):
+        client.ask([{"role": "user", "content": "q"}])
+
+
+def test_ask_raises_runtime_error_when_a_200_is_not_json(monkeypatch, limits_db):
+    reply_with(monkeypatch, httpx.Response(200, text="<html>gateway error</html>"))
+
+    with pytest.raises(RuntimeError, match="malformed"):
+        client.ask([{"role": "user", "content": "q"}])

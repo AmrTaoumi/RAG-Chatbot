@@ -57,7 +57,7 @@ flowchart LR
     class CHAT,DB changed
 ```
 
-Orange = new (auth, flow C). Yellow border = changed (chat, DB). Blue (A) and green (B) are the flows from `docs/architecture/architecture-event-flow.md`, renumbered to include the Tier 2 cache steps (A2, A7; see `docs/features/design-tier2-rate-limit-cache.md`), with the pipeline services collapsed into one box. There is no chat → auth arrow, because chat verifies the JWT with auth's public key.
+Orange = new (auth, flow C). Yellow border = changed (chat, DB). Blue (A) and green (B) are the question and document flows as planned at design time, with the Tier 2 cache steps (A2, A7; see `docs/features/design-tier2-rate-limit-cache.md`) and the pipeline services collapsed into one box. There is no chat → auth call, because chat verifies the JWT with auth's public key. The step numbers here are the plan's own; the as-built flow, with its final numbering, is in `docs/architecture/architecture-event-flow.md`.
 
 ## C. Interfaces
 

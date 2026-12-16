@@ -138,3 +138,35 @@ Changed: `AnswerGenerated` adds `user_id` and `conversation_id` to its payload.
 - **Security:** no plaintext passwords or refresh tokens in the DB, cookie flags set, no tokens in logs.
 - **CORS:** the chat origin gets `Access-Control-Allow-Origin` and `Access-Control-Allow-Credentials: true`; an unlisted origin gets no CORS headers; preflight succeeds. Manual: login from the UI on 8004 sets the refresh cookie and `/auth/refresh` then works.
 - **Done when** all acceptance criteria pass in CI.
+
+## G. As built
+
+All ten Tier 1 issues are closed (milestone Sprint 2). The plan's nine items became ten issues: the RS256 key setup got its own PR, and the tests and docs became T1-10. "Commits by" lists everyone who committed to the PR's branch.
+
+| Issue | Item | PR | Commits by |
+|---|---|---|---|
+| #62 T1-1 | Auth service, Compose, CORS, RS256 keys | #60, #81 | Amr |
+| #63 T1-2 | Create Tier 1 tables on start | #61 | Amr |
+| #64 T1-3 | Register, login, JWT issuing | #82 | Layla, Amr |
+| #65 T1-4 | Refresh token rotation, logout | #83 | Amr |
+| #66 T1-5 | Chat: JWT verification | #84 | Walid, Amr |
+| #67 T1-6 | Chat: save conversations and messages | #85 | Layla, Amr |
+| #68 T1-7 | Chat: conversation endpoints | #86 | Layla, Walid, Amr |
+| #69 T1-8 | `UserLoggedIn` / `UserLoggedOut` | #87 | Amr |
+| #70 T1-9 | Web UI: login, register, logout, history | #94 | Walid, Amr |
+| #71 T1-10 | Cross-service tests and docs | #103 | Layla |
+
+**Open items from section D, as decided:**
+
+- **Keys:** `scripts/gen-keys.sh` makes the RS256 key pair in `keys/` (git-ignored); Compose mounts it as Docker secrets, the private key into auth only. Tokens carry a `kid` header, and chat rejects keys under 2048 bits.
+- **Passwords:** Argon2 (`argon2-cffi`). Unknown emails are checked against a dummy hash, so a login takes the same time whether or not the account exists.
+- **Emails:** validated with `email-validator` (no DNS lookup), normalised and lowercased.
+- **Refresh-token reuse:** presenting a rotated-out token revokes **all** of that user's refresh tokens and logs a warning.
+- **Library versions:** pinned in `services/auth/requirements.txt`.
+
+**Not done:**
+
+- Brute-force protection on login: there is no per-IP or per-email limit yet. The Tier 2 `rate_limits` table could hold one.
+- The access token stays valid until it expires (at most 15 minutes) after logout, as accepted in section D. The `jti` denylist was not built.
+
+**Verification:** 114 auth unit tests and the chat JWT and conversation tests cover section F, including expired, tampered, wrong-key and `alg: none` tokens, CORS and per-user isolation. `tests/integration/test_auth.py` runs a whole session against the real stack. Coverage and the test list: [`docs/testing/`](../testing/README.md).

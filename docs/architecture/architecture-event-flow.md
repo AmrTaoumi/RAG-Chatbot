@@ -93,6 +93,17 @@ flowchart LR
 3. **C3** Auth publishes `UserLoggedIn` after a login and `UserLoggedOut` after a logout that revokes a token.
 4. **C4** Auth signs access tokens with its private key. Chat has the matching public key (both are Docker secrets from `keys/`) and checks every token itself, so it does not call auth for each question. The user ID comes only from the token's `sub` claim.
 
+## Changes since Assessment 1
+
+New since the Assessment 1 diagram (11 Nov), by step:
+
+- **Flow C (new): signing in.** The auth service (C1–C2), the `UserLoggedIn` and `UserLoggedOut` events (C3), and the JWT key pair that lets chat check tokens without calling auth (C4).
+- **A1:** `/chat` needs an access token; chat checks the per-user rate limit and looks the question up in the semantic cache before calling retrieval.
+- **A5:** every LLM attempt counts against a budget shared by all users.
+- **A6:** the question and answer are saved in the user's conversation, and new answers in the semantic cache.
+- **B11:** `ChunksIndexed` now has a consumer: chat clears its semantic cache, so no answer built from old chunks is served.
+- **Health and resilience (not drawn):** every service's `/health` checks Postgres, services restart on failure, and RabbitMQ keeps its queues on a volume ([`rabbitmq-resilience.md`](../features/rabbitmq-resilience.md)).
+
 ## Notes
 
 - Chat consumes `ChunksIndexed` from queue `chat.chunks-indexed` and clears its semantic cache (Tier 2, T2-5), so indexing publishes it with `mandatory=True`. `RetrievalCompleted`, `AnswerGenerated`, `UserLoggedIn` and `UserLoggedOut` have no consumer yet. They are published with `mandatory=False`, so RabbitMQ drops them until a consumer binds a queue. A consumer (for example logging or a monitoring dashboard) can be added later without changing the publishers.

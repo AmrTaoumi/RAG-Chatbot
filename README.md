@@ -131,6 +131,20 @@ Feature designs for Sprint 2: Tier 1 auth and sessions ([`docs/features/design-t
 
 Scrum artefacts (product goal, backlog, sprint log, retrospective): [`docs/scrum/scrum-artefacts.md`](docs/scrum/scrum-artefacts.md).
 
+### Changes since Assessment 1
+
+| Area | Assessment 1 (11 Nov) | Assessment 2 |
+|------|-----------------------|--------------|
+| Services | 5 (ingestion, extraction, indexing, retrieval, chat) | 6: **auth** added (Tier 1); the unused service template removed |
+| Events | 6, `ChunksIndexed` had no consumer | 8: **`UserLoggedIn`, `UserLoggedOut`**; chat now **consumes `ChunksIndexed`** to clear its cache |
+| Chat | anonymous `/chat`, at least 1 citation | login required (JWT), conversation history (`/conversations`), **per-user rate limit (429), shared LLM budget (503), semantic cache** (Tier 2), prompt asks for at least 2 sources from different pages |
+| Retrieval | top 8 chunks, `SCORE_THRESHOLD` 0.6 | title in the embedding, neighbouring chunks merged, top 15, threshold 0.58 tuned on the eval set |
+| Database | `chunks`, `documents`, `discovered_documents` | plus `users`, `refresh_tokens`, `conversations`, `messages`, `semantic_cache`, `rate_limits`; PDF dates saved |
+| Operations | health checks on Postgres and RabbitMQ only | every service has a health check that tests Postgres (and its consumer), services restart on failure, RabbitMQ keeps its queues on a volume, only chat and auth are reachable from outside the machine |
+| Quality | unit tests and a Compose build in CI | lint and types, unit tests with a minimum coverage per service, 73 integration tests against the whole stack, an evaluation set of 55 + 53 questions ([`docs/testing/`](docs/testing/README.md)) |
+
+The diagrams in [`docs/architecture/architecture-event-flow.md`](docs/architecture/architecture-event-flow.md) list the new steps per flow.
+
 ## Technology Stack
 
 | Area            | Choice                                                         |
@@ -171,6 +185,8 @@ cp .env.example .env
 ```
 
 Defaults in `.env.example` work for the pipeline. For chat, set `OPENROUTER_API_KEY` in `.env` (free key at https://openrouter.ai/keys). `OPENROUTER_MODEL` defaults to `nvidia/nemotron-3.5-super-vl:free`, `SCORE_THRESHOLD` (minimum retrieval score before the LLM is called) to `0.58`, and `TOP_K` (how many chunks chat sends to the LLM, 1–20) to `15`. `CORS_ALLOWED_ORIGINS` lists the origins allowed to call auth (`*` is not allowed).
+
+Tier 2 settings, all optional: `USER_LIMIT_PER_MINUTE` (questions per user per minute, `5`), `LLM_LIMIT_PER_MINUTE` and `LLM_LIMIT_PER_DAY` (LLM calls for all users together, retries included, `15` and `45`), `CACHE_SIMILARITY` (cosine similarity for a cache hit, `0.92`), `CACHE_TTL_HOURS` (`24`), `CLEANUP_INTERVAL_SECONDS` (how often old counters and cache rows are deleted, `3600`) and `RECLEAR_DELAY` (seconds before the second cache clear after a re-index, `300`). Full list: [`contracts.md`](docs/architecture/contracts.md).
 
 Create the JWT keys (once):
 

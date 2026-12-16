@@ -55,7 +55,7 @@ flowchart LR
     class CHAT,DB changed
 ```
 
-Orange = new (rate limits R, cache A2/A7, cache invalidation C). Yellow border = changed (chat, DB). In the pipeline box only indexing changes, to publish `ChunksIndexed` with `mandatory=True`. Blue (A) and green (B) are the flows from `docs/architecture/architecture-event-flow.md`, renumbered to include the new cache steps (A2, A7), with the pipeline services collapsed into one box. On a cache hit, chat skips A3–A6.
+Orange = new (rate limits R, cache A2/A7, cache invalidation C). Yellow border = changed (chat, DB). In the pipeline box only indexing changes, to publish `ChunksIndexed` with `mandatory=True`. Blue (A) and green (B) are the question and document flows as planned at design time, with the new cache steps (A2, A7) and the pipeline services collapsed into one box. On a cache hit, chat skips A3–A6. The step numbers here are the plan's own; the as-built flow, with its final numbering, is in `docs/architecture/architecture-event-flow.md`.
 
 ## C. Interfaces
 
@@ -151,7 +151,7 @@ All Tier 2 issues are closed (milestone Sprint 2). The plan's six items became n
 | #80 T2-6 | Clean up old `rate_limits` and cache rows | #111 | Amr |
 | #76 T2-7 | Tune `CACHE_SIMILARITY` | #106 | Layla |
 | #77 T2-8 | UI messages for 429 / 503 | #95 | Walid, Amr |
-| #78 T2-9 | Cross-cutting tests and docs | tests and docs in #104, #105, #108, #111 | Walid |
+| #78 T2-9 | Cross-cutting tests and docs | #114 (end-to-end eval); tests and docs also in #104, #105, #108, #111 | Amr (#114) |
 
 **What changed from the plan:**
 

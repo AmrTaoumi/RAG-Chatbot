@@ -55,11 +55,11 @@ function authPost(path, body) {
   });
 }
 
+// returns the status, so a wrong password (401) can be told apart from an outage
 async function login(emailValue, passwordValue) {
   const response = await authPost("/auth/login", { email: emailValue, password: passwordValue });
-  if (!response.ok) return false;
-  accessToken = (await response.json()).access_token;
-  return true;
+  if (response.ok) accessToken = (await response.json()).access_token;
+  return response.status;
 }
 
 // all tabs share the cookie, so they take turns using it
@@ -98,6 +98,11 @@ async function chatFetch(path, options = {}) {
     throw new Error("session ended");
   }
   return response;
+}
+
+// "session ended" already showed the login page; anything else means chat is unreachable
+function showFailure(err) {
+  if (err.message !== "session ended") status.textContent = "The chat service is unavailable.";
 }
 
 function showLogin(message = "") {
@@ -149,9 +154,15 @@ function addMessage(role, content, citations = []) {
 }
 
 async function loadConversations() {
-  const response = await chatFetch("/conversations");
-  if (!response.ok) return;
-  const data = await response.json();
+  let data;
+  try {
+    const response = await chatFetch("/conversations");
+    if (!response.ok) return;
+    data = await response.json();
+  } catch (err) {
+    showFailure(err);
+    return;
+  }
 
   conversations.replaceChildren();
   for (const c of data.conversations) {
@@ -173,12 +184,18 @@ async function loadConversations() {
 }
 
 async function openConversation(id) {
-  const response = await chatFetch(`/conversations/${id}/messages`);
-  if (!response.ok) {
-    status.textContent = ERRORS[response.status] || `Error ${response.status}`;
+  let data;
+  try {
+    const response = await chatFetch(`/conversations/${id}/messages`);
+    if (!response.ok) {
+      status.textContent = ERRORS[response.status] || `Error ${response.status}`;
+      return;
+    }
+    data = await response.json();
+  } catch (err) {
+    showFailure(err);
     return;
   }
-  const data = await response.json();
 
   conversationId = id;
   messages.replaceChildren();
@@ -190,9 +207,14 @@ async function openConversation(id) {
 }
 
 async function deleteConversation(id) {
-  const response = await chatFetch(`/conversations/${id}`, { method: "DELETE" });
-  if (!response.ok && response.status !== 404) {
-    status.textContent = `Error ${response.status}`;
+  try {
+    const response = await chatFetch(`/conversations/${id}`, { method: "DELETE" });
+    if (!response.ok && response.status !== 404) {
+      status.textContent = `Error ${response.status}`;
+      return;
+    }
+  } catch (err) {
+    showFailure(err);
     return;
   }
   if (id === conversationId) newChat();
@@ -210,10 +232,13 @@ authForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   authStatus.textContent = "Logging in...";
   try {
-    if (await login(email.value, password.value)) {
+    const result = await login(email.value, password.value);
+    if (result === 200) {
       showChat();
-    } else {
+    } else if (result === 401) {
       authStatus.textContent = "Wrong email or password.";
+    } else {
+      authStatus.textContent = "The login service is unavailable.";
     }
   } catch {
     authStatus.textContent = "The login service is unavailable.";
@@ -231,8 +256,10 @@ registerButton.addEventListener("click", async () => {
       authStatus.textContent = "Enter a valid email and a password of at least 8 characters.";
     } else if (!response.ok) {
       authStatus.textContent = `Error ${response.status}`;
-    } else if (await login(email.value, password.value)) {
+    } else if (await login(email.value, password.value) === 200) {
       showChat();
+    } else {
+      authStatus.textContent = "Account created, please log in.";
     }
   } catch {
     authStatus.textContent = "The login service is unavailable.";
@@ -242,6 +269,8 @@ registerButton.addEventListener("click", async () => {
 logoutButton.addEventListener("click", async () => {
   try {
     await withCookieLock(() => authPost("/auth/logout"));
+  } catch {
+    // auth unreachable: still log out here, the refresh cookie expires on its own
   } finally {
     showLogin("You have logged out.");
   }
@@ -266,6 +295,11 @@ form.addEventListener("submit", async (event) => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question, conversation_id: conversationId }),
     });
+    // the conversation was deleted in another tab, so start a new one
+    if (response.status === 404) {
+      newChat();
+      loadConversations();
+    }
     // on an error the question stays in the input box so it can be sent again
     if (!response.ok) throw new Error(chatError(response));
 

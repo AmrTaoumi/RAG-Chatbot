@@ -137,3 +137,28 @@ Chat binds queue `chat.chunks-indexed` to `chunks.indexed`, making it the first 
 - **Unit:** window counting, `Retry-After`, similarity at the threshold, fallbacks not saved, each retry counted in the budget.
 - **Integration** (TestClient + test Postgres, LLM mocked): the 6th request in a minute from one user gets 429 while another user gets 200; with the budget used up, a new question gets 503 with no LLM call and a cached one gets 200; asking twice calls the LLM once; `ChunksIndexed` empties the cache.
 - **Done when** all section A criteria pass in CI.
+
+## G. As built
+
+All Tier 2 issues are closed (milestone Sprint 2). The plan's six items became nine issues (T2-1 to T2-9) so each could be one PR. "Commits by" lists everyone who committed to the PR's branch.
+
+| Issue | Item | PR | Commits by |
+|---|---|---|---|
+| #72 T2-1 | Tier 2 tables, settings, bge-small in chat | #102 | Amr |
+| #79 T2-2, #73 T2-3 | Per-user limit (429), shared LLM budget (503), every retry counted | #108 | Walid, Amr |
+| #74 T2-4 | Semantic cache: lookup, save, `cached` | #104 | Layla, Amr |
+| #75 T2-5 | `ChunksIndexed` clears the cache | #105 | Amr |
+| #80 T2-6 | Clean up old `rate_limits` and cache rows | #111 | Amr |
+| #76 T2-7 | Tune `CACHE_SIMILARITY` | #106 | Layla |
+| #77 T2-8 | UI messages for 429 / 503 | #95 | Walid, Amr |
+| #78 T2-9 | Cross-cutting tests and docs | tests and docs in #104, #105, #108, #111 | Walid |
+
+**What changed from the plan:**
+
+- **Cache guard (#106, #112).** Tuning on 72 question pairs showed that cosine similarity alone matches questions that differ in a number, a negation or an opposite word ("full-time" and "part-time"). Chat now also requires these to match, and `CACHE_SIMILARITY` is 0.92. See [`cache-similarity-tuning.md`](cache-similarity-tuning.md).
+- **Second cache clear (#105).** A request already waiting on the LLM during a re-index could save an answer built from old chunks, so chat clears the cache again after `RECLEAR_DELAY` (300 s).
+- **Cleanup job (#111)** was not in the plan: a background thread deletes old counters and expired cache rows every `CLEANUP_INTERVAL_SECONDS`.
+- **Database down (#111):** `/chat` answers 503 instead of 500.
+- **RabbitMQ (#110):** restarts by itself and keeps its queues on a volume, so `ChunksIndexed` is not lost while chat is down. See [`rabbitmq-resilience.md`](rabbitmq-resilience.md).
+
+**Verification:** section F's unit and integration cases are in the chat tests and in `tests/integration/test_limits.py`, `test_semantic_cache.py`, `test_cache_invalidation.py` and `test_tier2_setup.py`. The end-to-end eval on a fresh stack with all Tier 2 changes kept answer accuracy at 0.909 and served no stale cache answers. Coverage and the test list: [`docs/testing/`](../testing/README.md).

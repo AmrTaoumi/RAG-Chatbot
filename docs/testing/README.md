@@ -103,7 +103,7 @@ The full method (question categories, the held-out set, grading, failure causes,
 | [`devset/e2e/retrieval.json`](../../eval/results/devset/e2e/retrieval.json) | hit@8 0.792, hit@15 0.979, MRR 0.563 |
 | [`devset/e2e/full-chat.json`](../../eval/results/devset/e2e/full-chat.json) | answer accuracy 0.909, citation accuracy 0.927, 2+ pages 0.833, no errors |
 | [`holdout/e2e/chat-a`](../../eval/results/holdout/e2e/chat-a.md) + [`chat-b`](../../eval/results/holdout/e2e/chat-b.md) | 36/37 correct, 35/37 cite the expected page, no errors |
-| [`holdout/e2e/fallback.json`](../../eval/results/holdout/e2e/fallback.md) | 16/16 fall back |
+| [`holdout/e2e/fallback`](../../eval/results/holdout/e2e/fallback.md) | 16/16 fall back |
 
 To repeat the demo catalogue on a running stack (about 12 LLM calls):
 

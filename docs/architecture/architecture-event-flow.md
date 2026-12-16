@@ -102,7 +102,7 @@ New since the Assessment 1 diagram (11 Nov), by step:
 - **A5:** every LLM attempt counts against a budget shared by all users.
 - **A6:** the question and answer are saved in the user's conversation, and new answers in the semantic cache.
 - **B11:** `ChunksIndexed` now has a consumer: chat clears its semantic cache, so no answer built from old chunks is served.
-- **Health and resilience (not drawn):** every service's `/health` checks Postgres, services restart on failure, and RabbitMQ keeps its queues on a volume ([`rabbitmq-resilience.md`](../features/rabbitmq-resilience.md)).
+- **Health and resilience (not drawn):** every service's `/health` checks Postgres, services restart after a crash, and RabbitMQ keeps its queues on a volume ([`rabbitmq-resilience.md`](../features/rabbitmq-resilience.md)).
 
 ## Notes
 

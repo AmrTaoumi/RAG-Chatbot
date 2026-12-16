@@ -140,7 +140,7 @@ Scrum artefacts (product goal, backlog, sprint log, retrospective): [`docs/scrum
 | Chat | anonymous `/chat`, at least 1 citation | login required (JWT), conversation history (`/conversations`), **per-user rate limit (429), shared LLM budget (503), semantic cache** (Tier 2), prompt asks for at least 2 sources from different pages |
 | Retrieval | top 8 chunks, `SCORE_THRESHOLD` 0.6 | title in the embedding, neighbouring chunks merged, top 15, threshold 0.58 tuned on the eval set |
 | Database | `chunks`, `documents`, `discovered_documents` | plus `users`, `refresh_tokens`, `conversations`, `messages`, `semantic_cache`, `rate_limits`; PDF dates saved |
-| Operations | health checks on Postgres and RabbitMQ only | every service has a health check that tests Postgres (and its consumer), services restart on failure, RabbitMQ keeps its queues on a volume, only chat and auth are reachable from outside the machine |
+| Operations | health checks on Postgres and RabbitMQ only | every service has a health check that tests Postgres (and its consumer), services restart after a crash, RabbitMQ keeps its queues on a volume, only chat and auth are reachable from outside the machine |
 | Quality | unit tests and a Compose build in CI | lint and types, unit tests with a minimum coverage per service, 73 integration tests against the whole stack, an evaluation set of 55 + 53 questions ([`docs/testing/`](docs/testing/README.md)) |
 
 The diagrams in [`docs/architecture/architecture-event-flow.md`](docs/architecture/architecture-event-flow.md) list the new steps per flow.

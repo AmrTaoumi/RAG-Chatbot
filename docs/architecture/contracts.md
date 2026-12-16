@@ -14,6 +14,8 @@ Update 5: Ingestion stores each PDF's `Last-Modified` date and fetch time in `di
 
 Update 6: Tier 1 docs (T1-10): auth service description, chat service description with conversations, and auth (flow C) in the architecture diagrams. 11th of December, 2026.
 
+Update 7: Tier 2 tables `semantic_cache` and `rate_limits` in the database schema, and `RECLEAR_DELAY` in the configuration. 15th of December, 2026.
+
 See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events/event-catalogue.md` for the events and `docs/services/` for one description per service.
 
 ---
@@ -249,14 +251,14 @@ Emails: register and login both validate the email with `email-validator` (no DN
 
 Request:
 ```json
-{"email": "student@lancaster.ac.uk", "password": "correct horse"}
+{"email": "student@example.com", "password": "correct horse"}
 ```
 
 `password` is 8–128 characters and stored only as an Argon2 hash, never in plain text.
 
 Response `201 Created`:
 ```json
-{"user_id": "6f1c2a9e-4b7d-4c3e-9a51-2d8f0e7b3c10", "email": "student@lancaster.ac.uk"}
+{"user_id": "6f1c2a9e-4b7d-4c3e-9a51-2d8f0e7b3c10", "email": "student@example.com"}
 ```
 
 Errors:
@@ -307,7 +309,7 @@ Header: `Authorization: Bearer <access_token>`
 
 Response `200 OK`:
 ```json
-{"user_id": "6f1c2a9e-4b7d-4c3e-9a51-2d8f0e7b3c10", "email": "student@lancaster.ac.uk"}
+{"user_id": "6f1c2a9e-4b7d-4c3e-9a51-2d8f0e7b3c10", "email": "student@example.com"}
 ```
 
 Errors (all with the `WWW-Authenticate: Bearer` header):
@@ -352,6 +354,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 | `USER_LIMIT_PER_MINUTE` | chat    | Tier 2. `/chat` requests one user (JWT `sub`) may send per minute before 429, default `5` |
 | `LLM_LIMIT_PER_MINUTE` | chat     | Tier 2. LLM calls per minute for all users together, retries included, before 503, default `15` |
 | `LLM_LIMIT_PER_DAY`  | chat       | Tier 2. LLM calls per day for all users together, retries included, before 503, default `45` |
+| `RECLEAR_DELAY`      | chat       | Tier 2. Seconds after a `ChunksIndexed` before chat empties `semantic_cache` a second time, default `300` |
 | `CLEANUP_INTERVAL_SECONDS` | chat | Tier 2. Seconds between deletes of `rate_limits` rows older than a day and of expired `semantic_cache` rows; also runs once at startup. Default `3600` |
 | `RETRIEVAL_URL`      | chat       | Set by compose to `http://retrieval:8000`          |
 | `MARP_URL`           | ingestion  | MARP index page to scrape. The integration tests point it at a stub MARP site |
@@ -368,7 +371,7 @@ CORS: auth accepts browser calls only from the origins in `CORS_ALLOWED_ORIGINS`
 
 ## Database Schema
 
-Each table has one owning service. Other services must not write to it. `chunks` is created by `db/init/001_chunks.sql`, which also enables the pgvector extension. The other tables are created by their owner with `CREATE TABLE IF NOT EXISTS`: `documents` by extraction when its consumer starts (or on the first `GET /documents`), `discovered_documents` by ingestion when its fetcher starts (or on the first `POST /discover`), `users` and `refresh_tokens` by auth on startup, `conversations` and `messages` by chat on startup.
+Each table has one owning service. Other services must not write to it. `chunks` is created by `db/init/001_chunks.sql`, which also enables the pgvector extension. The other tables are created by their owner with `CREATE TABLE IF NOT EXISTS`: `documents` by extraction when its consumer starts (or on the first `GET /documents`), `discovered_documents` by ingestion when its fetcher starts (or on the first `POST /discover`), `users` and `refresh_tokens` by auth on startup, `conversations`, `messages`, `semantic_cache` and `rate_limits` by chat on startup.
 
 ### `chunks` (owner: indexing; created by `db/init/001_chunks.sql`)
 
@@ -448,6 +451,30 @@ The fetcher saves both dates before it writes the PDF file. A PDF already on the
 | `citations`       | `JSONB`       | default `[]`                                             |
 | `created_at`      | `TIMESTAMPTZ` | default `now()`                                          |
 
-### Planned for Sprint 2
+### `semantic_cache` (owner: chat)
 
-Tier 2 adds a semantic cache owned by chat. It doesn't exist yet, see [`design-tier2-rate-limit-cache.md`](../features/design-tier2-rate-limit-cache.md). This file is updated when it is built.
+Tier 2, see [`design-tier2-rate-limit-cache.md`](../features/design-tier2-rate-limit-cache.md). Shared by all users and holds no user data.
+
+| Column       | Type          | Notes                                                       |
+|--------------|---------------|-------------------------------------------------------------|
+| `id`         | `TEXT` PK     | UUID                                                        |
+| `question`   | `TEXT`        | the question as the user typed it                           |
+| `embedding`  | `vector(384)` | the question embedded like retrieval's `q`. No vector index: the cache stays small, and an HNSW index filtered on `expires_at` could miss rows |
+| `answer`     | `TEXT`        | LLM answer; fallback answers are never saved                |
+| `citations`  | `JSONB`       | default `[]`                                                |
+| `created_at` | `TIMESTAMPTZ` | default `now()`                                             |
+| `expires_at` | `TIMESTAMPTZ` | `created_at` + `CACHE_TTL_HOURS`. Expired rows are ignored and deleted by the cleanup job |
+
+Every `ChunksIndexed` empties the table, and chat empties it again `RECLEAR_DELAY` seconds later.
+
+### `rate_limits` (owner: chat)
+
+Tier 2. One counter per key and fixed window.
+
+| Column         | Type          | Notes                                                    |
+|----------------|---------------|----------------------------------------------------------|
+| `key`          | `TEXT`        | `user:<sub>` (per-user minute), `llm:minute` or `llm:day` (shared LLM budget) |
+| `window_start` | `TIMESTAMPTZ` | start of the window: the minute at `:00`, or midnight UTC for the day |
+| `count`        | `INTEGER`     | default `0`                                              |
+
+Primary key `(key, window_start)`, so each count is one atomic `INSERT ... ON CONFLICT DO UPDATE`. The cleanup job deletes rows whose window started more than 24 hours ago.

@@ -136,7 +136,7 @@ Per-service details: [`docs/services/`](docs/services/).
 
 Feature designs for Sprint 2: Tier 1 auth and sessions ([`docs/features/design-tier1-auth-sessions.md`](docs/features/design-tier1-auth-sessions.md)), Tier 2 rate limiting and caching ([`docs/features/design-tier2-rate-limit-cache.md`](docs/features/design-tier2-rate-limit-cache.md)).
 
-Scrum artefacts (product goal, backlog, sprint log, retrospective): [`docs/scrum/scrum-artefacts.md`](docs/scrum/scrum-artefacts.md).
+Scrum artefacts (product goal, backlog, sprint log, review, retrospective): [Sprint 1](docs/scrum/sprint-1/scrum-artefacts.md) and [Sprint 2](docs/scrum/sprint-2/scrum-artefacts.md).
 
 ### Changes since Assessment 1
 

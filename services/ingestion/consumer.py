@@ -47,7 +47,11 @@ def on_message(channel, method, body, client, user_agent, conn):
     channel.basic_ack(delivery_tag=method.delivery_tag)
 
 
+connected = False
+
+
 def consume(rabbitmq_url, user_agent, database_url):
+    global connected
     # autocommit so the dates are saved before DocumentFetched goes out
     with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
         discovery.ensure_table(conn)
@@ -63,8 +67,10 @@ def consume(rabbitmq_url, user_agent, database_url):
                     ),
                 )
                 logger.info("waiting for DocumentDiscovered events on %s", DISCOVERED_QUEUE)
+                connected = True
                 channel.start_consuming()
         finally:
+            connected = False
             if connection.is_open:
                 connection.close()
 

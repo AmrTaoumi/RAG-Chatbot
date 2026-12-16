@@ -171,14 +171,14 @@ T1-5 is Walid's work; Amr opened PR #84 for it. T2-9 was planned for Walid; Amr 
 
 - **Tier 2 landed at the end.** On 13 Dec four Tier 2 issues were still *To do*; they merged on 14–15 Dec. That left little time to use the finished system before the freeze.
 - **Stacked pull requests waited on each other.** T1-5, T1-6 and T1-7 (#84 → #85 → #86) depended on each other, so changes requested on the first held up all three until 8 Dec.
-- **The free LLM quota limited testing.** 45 LLM calls a day meant a full evaluation used a day's budget, so answer runs had to be planned.
+- **The free LLM quota limited testing.** Chat's budget of 45 LLM calls a day (OpenRouter's free tier allows 50) meant a full evaluation used a day's budget, so answer runs had to be planned.
 
 ### 6.3 Did the Sprint 1 actions work?
 
 | # | Action | Result |
 |---|---|---|
 | A1 | Run the end-to-end flow weekly | **Partly.** End-to-end runs on 6, 10 and 15 Dec, recorded in the weekly log, but none in the first two weeks, when the work was auth and the chat side was not changing. |
-| A2 | Build the test catalogue before further threshold or embedding changes | **Done, later than planned.** The catalogue and runner (MVP-2) arrived on 6 Dec instead of week 7, but every later change to retrieval and the threshold was measured against it. |
+| A2 | Build the test catalogue before further threshold or embedding changes | **Done, later than planned.** The catalogue and runner (MVP-2) were on a branch on 6 Dec and merged on 10 Dec (PR #98) instead of week 7, but every later change to retrieval and the threshold was measured against it. |
 
 ## 7. Lessons Learnt
 

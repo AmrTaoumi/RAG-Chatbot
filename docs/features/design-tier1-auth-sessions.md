@@ -169,4 +169,4 @@ All ten Tier 1 issues are closed (milestone Sprint 2). The plan's nine items bec
 - Brute-force protection on login: there is no per-IP or per-email limit yet. The Tier 2 `rate_limits` table could hold one.
 - The access token stays valid until it expires (at most 15 minutes) after logout, as accepted in section D. The `jti` denylist was not built.
 
-**Verification:** 114 auth unit tests and the chat JWT and conversation tests cover section F, including expired, tampered, wrong-key and `alg: none` tokens, CORS and per-user isolation. `tests/integration/test_auth.py` runs a whole session against the real stack. Coverage and the test list: [`docs/testing/`](../testing/README.md).
+**Verification:** 115 auth unit tests and the chat JWT and conversation tests cover section F, including expired, tampered, wrong-key and `alg: none` tokens, CORS and per-user isolation. `tests/integration/test_auth.py` runs a whole session against the real stack. Coverage and the test list: [`docs/testing/`](../testing/README.md).

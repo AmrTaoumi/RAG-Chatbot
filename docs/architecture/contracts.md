@@ -263,6 +263,7 @@ Response `201 Created`:
 
 Errors:
 - `409` with `{"detail": "email already registered"}` — the email is already taken, in any letter case.
+- `503` with `{"detail": "database unavailable"}` — Postgres cannot be reached. Every auth endpoint answers this way when the database is down.
 - `422` — email not valid or over 254 characters, or password under 8 or over 128 characters.
 
 **POST /auth/login**

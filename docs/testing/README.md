@@ -7,7 +7,7 @@ How the system is tested, the coverage per service, and the demo catalogue used 
 | Level | What | Where | Runs in CI |
 |-------|------|-------|------------|
 | Lint, format, types | ruff, ruff format, mypy on every service and the integration tests | `pyproject.toml`, `requirements-dev.txt` | yes, `lint` job |
-| Unit | 475 tests, one suite per service, external calls (Postgres, RabbitMQ, OpenRouter, MARP site) replaced by fakes | `services/*/tests/` | yes, `unit-tests` job, with a minimum coverage per service |
+| Unit | 494 tests, one suite per service, external calls (Postgres, RabbitMQ, OpenRouter, MARP site) replaced by fakes | `services/*/tests/` | yes, `unit-tests` job, with a minimum coverage per service |
 | Integration | 73 tests against the whole stack in Docker Compose, with a stub LLM and a stub MARP site | `tests/integration/` | yes, `integration-tests` job |
 | Build | every image builds and every `/health` answers | `.github/workflows/ci.yml` | yes, `build` job |
 | Evaluation | 55 dev questions and 53 held-out questions against the real MARP PDFs and the real LLM | `eval/` | no: needs internet, a full index and the OpenRouter quota |
@@ -23,10 +23,10 @@ Line coverage per service, measured with `pytest --cov` on the code submitted fo
 | ingestion | 61 | 98% | 98% |
 | extraction | 47 | 99% | 99% |
 | indexing | 37 | 85% | 69% |
-| retrieval | 19 | 99% | 75% |
-| chat | 197 | 95% | 79% |
-| auth | 114 | 98% | 97% |
-| **total** | **475** | | |
+| retrieval | 28 | 99% | 75% |
+| chat | 206 | 95% | 79% |
+| auth | 115 | 98% | 97% |
+| **total** | **494** | | |
 
 Each CI run also uploads `coverage.xml` per service as an artifact and writes the totals to the job summary.
 

@@ -2,7 +2,7 @@
 
 ## Method
 
-72 question pairs in `eval/cache_pairs.json`, scored with chat's own embedder (`bge-small`, same query prefix) and cache guard by `eval/tune_cache.py`:
+82 question pairs in `eval/cache_pairs.json`, scored with chat's own embedder (`bge-small`, same query prefix) and cache guard by `eval/tune_cache.py`:
 
 - **Paraphrases** (36) mean the same thing in different words and should hit the cache.
 - **Near-misses** (36) look almost the same but need a different answer ("miss classes" vs "miss 5 classes") and should miss. A near-miss that hits gives the student the wrong answer.

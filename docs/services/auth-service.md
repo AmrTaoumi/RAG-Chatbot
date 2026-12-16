@@ -10,7 +10,7 @@ Data Owned:
 
 API Endpoints:
   - [GET] /health - checks Postgres (`503` when down)
-  - [POST] /auth/register - create an account from `email` and `password` (8–128 characters); returns `user_id` and `email`. Errors: `409` email already registered, `422` invalid email or password length
+  - [POST] /auth/register - create an account from `email` and `password` (8–128 characters); returns `user_id` and `email`. Errors: `409` email already registered, `422` invalid email or password length, `503` database unavailable (any auth endpoint)
   - [POST] /auth/login - check `email` and `password`; returns `access_token`, `token_type` and `expires_in`, and sets the `refresh_token` cookie (`HttpOnly; SameSite=Strict; Path=/auth`, 7 days). Publishes `UserLoggedIn`. Errors: `401` invalid email or password (same message and timing for every cause), `422` missing or too long fields
   - [POST] /auth/refresh - read the `refresh_token` cookie and return a new access token and a new cookie; the old refresh token is revoked (rotation). Sending a revoked token again revokes every session of that user. Errors: `401` invalid refresh token
   - [POST] /auth/logout - revoke the refresh token in the cookie and clear the cookie; always `204`. Publishes `UserLoggedOut` when a token was revoked

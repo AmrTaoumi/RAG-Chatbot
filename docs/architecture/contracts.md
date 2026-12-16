@@ -32,6 +32,8 @@ See `docs/architecture/architecture-event-flow.md` for the diagram, `docs/events
 | rabbitmq   | 5672  | AMQP broker                                           |
 | rabbitmq   | 15672 | Management UI                                         |
 
+Only chat (8004) and auth (8006) are published on all interfaces; the other ports bind to `127.0.0.1` for local debugging. Services reach each other over the Compose network. Every service restarts `unless-stopped`.
+
 All backend services expose `GET /health → {"status": "ok", "database": "ok"}`. It runs `SELECT 1` on Postgres and answers `503` with `{"status": "unavailable", "database": "unavailable"}` when that fails. Ingestion, extraction, indexing and chat add `"consumer": "connected"` or `"reconnecting"` for their event consumer, and still answer `200` while it reconnects (queues are durable). Compose uses it as each app container's health check, and chat waits for retrieval to be healthy before it starts.
 
 ---

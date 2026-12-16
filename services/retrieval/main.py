@@ -17,6 +17,8 @@ import psycopg
 from fastapi import FastAPI, Header, HTTPException, Query, Response
 from sentence_transformers import SentenceTransformer
 
+from publisher import Publisher
+
 logging.basicConfig(
     stream=sys.stdout,
     level=logging.INFO,
@@ -121,6 +123,9 @@ def connection_parameters(url):
     return params
 
 
+publisher = Publisher(lambda: connection_parameters(os.environ["RABBITMQ_URL"]), EXCHANGE)
+
+
 def publish_retrieval_completed(query, k, results, correlation_id):
     event = {
         "eventType": "RetrievalCompleted",
@@ -145,18 +150,7 @@ def publish_retrieval_completed(query, k, results, correlation_id):
     }
     # the search result matters more than the event, so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(connection_parameters(os.environ["RABBITMQ_URL"]))
-        try:
-            channel = connection.channel()
-            channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
-            channel.basic_publish(
-                exchange=EXCHANGE,
-                routing_key=ROUTING_KEY,
-                body=json.dumps(event),
-                properties=pika.BasicProperties(delivery_mode=2, content_type="application/json"),
-            )
-        finally:
-            connection.close()
+        publisher.publish(ROUTING_KEY, json.dumps(event))
     except Exception as e:
         logger.warning("could not publish RetrievalCompleted: %s", e)
 

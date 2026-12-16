@@ -60,3 +60,11 @@ def fake_embed(monkeypatch):
         return vector
 
     monkeypatch.setattr(main, "embed", embed)
+
+
+@pytest.fixture(autouse=True)
+def fresh_publisher():
+    # drop any connection left by the previous test
+    main.publisher.close()
+    yield
+    main.publisher.close()

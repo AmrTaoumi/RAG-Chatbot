@@ -206,3 +206,20 @@ def test_limit_defaults_and_is_read_from_the_setting():
 def test_limit_below_1_is_refused(value):
     with pytest.raises(RuntimeError, match="USER_LIMIT_PER_MINUTE must be at least 1"):
         main.read_positive_int("USER_LIMIT_PER_MINUTE", value, 5)
+
+
+def test_answer_generated_goes_through_the_shared_publisher(monkeypatch):
+    sent = []
+    monkeypatch.setattr(main.publisher, "publish", lambda key, body: sent.append((key, body)))
+    main.publish_answer_generated("q", {"answer": "a", "citations": []}, "cid", "u1", "c1", False)
+    assert sent[0][0] == "answer.generated"
+    assert '"correlationId": "cid"' in sent[0][1]
+
+
+def test_broker_failure_does_not_fail_the_answer(monkeypatch, caplog):
+    def broken(key, body):
+        raise OSError("broker down")
+
+    monkeypatch.setattr(main.publisher, "publish", broken)
+    main.publish_answer_generated("q", {"answer": "a", "citations": []}, "cid", "u1", "c1", False)
+    assert "could not publish AnswerGenerated" in caplog.text

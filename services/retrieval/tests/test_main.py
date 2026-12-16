@@ -149,7 +149,7 @@ def test_event_envelope(monkeypatch):
     uuid.UUID(event["eventId"])
     assert event["payload"]["query"] == "q" and event["payload"]["k"] == 5
     assert "text" not in event["payload"]["results"][0]
-    conn.close.assert_called_once()
+    conn.close.assert_not_called()  # kept open for reuse
 
 
 def test_broker_failure_does_not_fail_search(monkeypatch):
@@ -200,3 +200,20 @@ def test_retrieval_completed_publish_uses_short_broker_timeouts(monkeypatch):
     assert params.socket_timeout == main.SOCKET_TIMEOUT
     assert params.stack_timeout == main.STACK_TIMEOUT
     assert params.blocked_connection_timeout == main.BLOCKED_CONNECTION_TIMEOUT
+
+
+def test_retrieval_completed_goes_through_the_shared_publisher(monkeypatch):
+    sent = []
+    monkeypatch.setattr(main.publisher, "publish", lambda key, body: sent.append((key, body)))
+    main.publish_retrieval_completed("q", 3, [], "cid")
+    assert sent[0][0] == "retrieval.completed"
+    assert '"correlationId": "cid"' in sent[0][1]
+
+
+def test_broker_failure_does_not_fail_the_search(monkeypatch, caplog):
+    def broken(key, body):
+        raise OSError("broker down")
+
+    monkeypatch.setattr(main.publisher, "publish", broken)
+    main.publish_retrieval_completed("q", 3, [], "cid")
+    assert "could not publish RetrievalCompleted" in caplog.text

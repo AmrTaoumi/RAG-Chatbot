@@ -28,6 +28,7 @@ from cache_guard import same_details
 from client import ask
 from limits import LimitReached, read_positive_int
 from prompt import FALLBACK_ANSWER, build_messages, build_response
+from publisher import Publisher
 
 logging.basicConfig(
     stream=sys.stdout,
@@ -66,6 +67,9 @@ def connection_parameters(url):
     params.stack_timeout = STACK_TIMEOUT
     params.blocked_connection_timeout = BLOCKED_CONNECTION_TIMEOUT
     return params
+
+
+publisher = Publisher(lambda: connection_parameters(os.environ["RABBITMQ_URL"]), EXCHANGE)
 
 
 STATIC_DIR = Path(__file__).parent / "static"
@@ -179,18 +183,7 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
     }
     # the answer matters more than the event so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(connection_parameters(os.environ["RABBITMQ_URL"]))
-        try:
-            channel = connection.channel()
-            channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
-            channel.basic_publish(
-                exchange=EXCHANGE,
-                routing_key=ROUTING_KEY,
-                body=json.dumps(event),
-                properties=pika.BasicProperties(delivery_mode=2, content_type="application/json"),
-            )
-        finally:
-            connection.close()
+        publisher.publish(ROUTING_KEY, json.dumps(event))
     except Exception as e:
         logger.warning("could not publish AnswerGenerated correlationId=%s error=%s", correlation_id, e)
 

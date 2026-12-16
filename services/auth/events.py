@@ -18,7 +18,7 @@ ROUTING_KEYS = {
     USER_LOGGED_OUT: "user.logged_out",
 }
 
-# keep these short so a slow broker cant hold up login or logout
+# keep these short so a slow broker can't hold up login or logout
 SOCKET_TIMEOUT = 2
 STACK_TIMEOUT = 3
 BLOCKED_CONNECTION_TIMEOUT = 2

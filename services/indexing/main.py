@@ -35,7 +35,7 @@ def database_ok():
         return False
 
 
-@app.get("/health")
+@app.get("/health", summary="Health check: database and consumer")
 def health(response: Response):
     # 503 only when Postgres is down; a reconnecting consumer still gets 200
     database = "ok" if database_ok() else "unavailable"

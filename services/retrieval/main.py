@@ -113,7 +113,7 @@ STACK_TIMEOUT = 3
 BLOCKED_CONNECTION_TIMEOUT = 2
 
 
-def broker_parameters(url):
+def connection_parameters(url):
     params = pika.URLParameters(url)
     params.socket_timeout = SOCKET_TIMEOUT
     params.stack_timeout = STACK_TIMEOUT
@@ -145,7 +145,7 @@ def publish_retrieval_completed(query, k, results, correlation_id):
     }
     # the search result matters more than the event, so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(broker_parameters(os.environ["RABBITMQ_URL"]))
+        connection = pika.BlockingConnection(connection_parameters(os.environ["RABBITMQ_URL"]))
         try:
             channel = connection.channel()
             channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
@@ -170,7 +170,7 @@ def database_ok():
         return False
 
 
-@app.get("/health")
+@app.get("/health", summary="Health check: database")
 def health(response: Response):
     # 503 when Postgres is down so the compose healthcheck sees it
     database = "ok" if database_ok() else "unavailable"

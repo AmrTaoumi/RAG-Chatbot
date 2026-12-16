@@ -19,6 +19,8 @@ FETCHED_QUEUE = "extraction.documents"
 FETCHED_KEY = "document.fetched"
 
 RETRY_DELAY = 5
+# True while listening on the queue, False while reconnecting
+connected = False
 
 
 def setup(channel):
@@ -45,9 +47,6 @@ def on_message(channel, method, body, client, user_agent, conn):
         properties=pika.BasicProperties(delivery_mode=2, content_type="application/json"),
     )
     channel.basic_ack(delivery_tag=method.delivery_tag)
-
-
-connected = False
 
 
 def consume(rabbitmq_url, user_agent, database_url):

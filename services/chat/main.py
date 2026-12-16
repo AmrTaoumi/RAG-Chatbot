@@ -60,7 +60,7 @@ STACK_TIMEOUT = 3
 BLOCKED_CONNECTION_TIMEOUT = 2
 
 
-def broker_parameters(url):
+def connection_parameters(url):
     params = pika.URLParameters(url)
     params.socket_timeout = SOCKET_TIMEOUT
     params.stack_timeout = STACK_TIMEOUT
@@ -179,7 +179,7 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
     }
     # the answer matters more than the event so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(broker_parameters(os.environ["RABBITMQ_URL"]))
+        connection = pika.BlockingConnection(connection_parameters(os.environ["RABBITMQ_URL"]))
         try:
             channel = connection.channel()
             channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
@@ -204,7 +204,7 @@ def database_ok():
         return False
 
 
-@app.get("/health")
+@app.get("/health", summary="Health check: database and consumer")
 def health(response: Response):
     # 503 only when Postgres is down; a reconnecting consumer still gets 200
     database = "ok" if database_ok() else "unavailable"
@@ -275,7 +275,7 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
     # 1 a follow-up must be in one of the user's own conversations
     conversation_id = request.conversation_id
     if conversation_id is not None and not store.conversation_belongs_to(conn, conversation_id, user_id):
-        raise HTTPException(status_code=404, detail="conversation not found")
+        raise not_found()
 
     # 2 answer from the cache when a similar question was answered before (Tier 2)
     embedding = embed(request.question)

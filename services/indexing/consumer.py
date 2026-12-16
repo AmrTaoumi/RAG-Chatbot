@@ -17,6 +17,8 @@ INDEXED_QUEUE = "chat.chunks-indexed"
 INDEXED_KEY = "chunks.indexed"
 
 RETRY_DELAY = 5
+# True while listening on the queue, False while reconnecting
+connected = False
 
 
 def setup(channel):
@@ -49,9 +51,6 @@ def on_message(channel, method, body, conn):
         properties=pika.BasicProperties(delivery_mode=2, content_type="application/json"),
     )
     channel.basic_ack(delivery_tag=method.delivery_tag)
-
-
-connected = False
 
 
 def consume(rabbitmq_url, database_url):

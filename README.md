@@ -189,12 +189,12 @@ docker compose up --build -d
 The first build takes several minutes. After start-up, give indexing and retrieval up to a minute to load the embedding model. Compose checks each app service's `/health` every 10 seconds: `docker compose ps` shows `healthy` once a service answers. Chat starts only after retrieval is healthy. Or check by hand:
 
 ```bash
-curl localhost:8001/health      # ingestion  -> {"status":"ok"}
-curl localhost:8002/health      # indexing   -> {"status":"ok"}
-curl localhost:8003/health      # retrieval  -> {"status":"ok"}
-curl localhost:8004/health      # chat       -> {"status":"ok","consumer":"connected"}
-curl localhost:8005/health      # extraction -> {"status":"ok"}
-curl localhost:8006/health      # auth       -> {"status":"ok"}
+curl localhost:8001/health      # ingestion  -> {"status":"ok","database":"ok","consumer":"connected"}
+curl localhost:8002/health      # indexing   -> {"status":"ok","database":"ok","consumer":"connected"}
+curl localhost:8003/health      # retrieval  -> {"status":"ok","database":"ok"}
+curl localhost:8004/health      # chat       -> {"status":"ok","database":"ok","consumer":"connected"}
+curl localhost:8005/health      # extraction -> {"status":"ok","database":"ok","consumer":"connected"}
+curl localhost:8006/health      # auth       -> {"status":"ok","database":"ok"}
 ```
 
 Optional: watch queues and events in the RabbitMQ UI at http://localhost:15672 (login from `.env`, default `guest` / `guest`). The login is set when the `rabbitmq_data` volume is first created; to change it later, remove that volume.

@@ -7,6 +7,7 @@ x-app-healthcheck: &app-healthcheck
   start_period: 20s
 
 services:
+  # chat and auth are public (browser); the rest are localhost-only
   rabbitmq:
     image: rabbitmq:3.13-management
     # fixed name, because RabbitMQ stores its data under rabbit@<hostname>; the default
@@ -15,8 +16,8 @@ services:
     # comes back by itself after a crash; "unless-stopped" leaves it down after a manual stop
     restart: unless-stopped
     ports:
-      - "5672:5672"
-      - "15672:15672"
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     env_file: .env
     # durable queues and persistent messages survive a recreated container
     volumes:
@@ -29,8 +30,9 @@ services:
 
   postgres:
     image: pgvector/pgvector:pg16
+    restart: unless-stopped
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
     env_file: .env
     volumes:
       - postgres_data:/var/lib/postgresql/data
@@ -43,9 +45,10 @@ services:
 
   ingestion:
     build: ./services/ingestion
+    restart: unless-stopped
     healthcheck: *app-healthcheck
     ports:
-      - "8001:8000"
+      - "127.0.0.1:8001:8000"
     env_file: .env
     environment:
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
@@ -60,9 +63,10 @@ services:
 
   extraction:
     build: ./services/extraction
+    restart: unless-stopped
     healthcheck: *app-healthcheck
     ports:
-      - "8005:8000"
+      - "127.0.0.1:8005:8000"
     env_file: .env
     environment:
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
@@ -77,12 +81,13 @@ services:
 
   retrieval:
     build: ./services/retrieval
+    restart: unless-stopped
     healthcheck:
       <<: *app-healthcheck
       # needs time to load the embedding model
       start_period: 60s
     ports:
-      - "8003:8000"
+      - "127.0.0.1:8003:8000"
     env_file: .env
     environment:
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
@@ -95,12 +100,13 @@ services:
 
   indexing:
     build: ./services/indexing
+    restart: unless-stopped
     healthcheck:
       <<: *app-healthcheck
       # same as retrieval
       start_period: 60s
     ports:
-      - "8002:8000"
+      - "127.0.0.1:8002:8000"
     env_file: .env
     environment:
       RABBITMQ_URL: amqp://${RABBITMQ_DEFAULT_USER}:${RABBITMQ_DEFAULT_PASS}@rabbitmq:5672/
@@ -112,6 +118,7 @@ services:
         condition: service_healthy
   chat:
     build: ./services/chat
+    restart: unless-stopped
     healthcheck:
       <<: *app-healthcheck
       # same as retrieval
@@ -135,6 +142,7 @@ services:
         condition: service_healthy
   auth:
     build: ./services/auth
+    restart: unless-stopped
     healthcheck: *app-healthcheck
     ports:
       - "8006:8000"

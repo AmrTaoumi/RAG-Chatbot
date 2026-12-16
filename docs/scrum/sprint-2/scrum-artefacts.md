@@ -31,9 +31,9 @@ Final snapshot taken on **16 Dec 2026** from the GitHub issues, the *Sprint 2* m
 
 | Member | GitHub | Sprint 2 issues |
 |---|---|---|
-| Amr Khalil Taoumi | AmrTaoumi | Auth service and keys (T1-1), Tier 1 tables (T1-2), refresh and logout (T1-4), user events (T1-8), Tier 2 groundwork (T2-1), cache invalidation (T2-5), cleanup (T2-6), PDF dates and health checks (S2-1), test catalogue (MVP-2), CI pipeline (MVP-3) |
+| Amr Khalil Taoumi | AmrTaoumi | Auth service and keys (T1-1), Tier 1 tables (T1-2), refresh and logout (T1-4), user events (T1-8), Tier 2 groundwork (T2-1), cache invalidation (T2-5), cleanup (T2-6), PDF dates and health checks (S2-1), test catalogue (MVP-2), CI pipeline (MVP-3), Tier 2 tests and end-to-end eval (T2-9) |
 | Layla Alwahabi | layla-alw | Register and login (T1-3), saving conversations (T1-6), conversation endpoints (T1-7), Tier 1 tests and docs (T1-10), semantic cache (T2-4), cache threshold tuning (T2-7), retrieval improvements (MVP-5), RabbitMQ resilience (S2-2) |
-| Walid Alwahabi | Walid-Alwahabi | JWT verification in chat (T1-5), web UI login and history (T1-9), per-user rate limit (T2-2), LLM budget (T2-3), UI limit messages (T2-8), Tier 2 tests and docs (T2-9) |
+| Walid Alwahabi | Walid-Alwahabi | JWT verification in chat (T1-5), web UI login and history (T1-9), per-user rate limit (T2-2), LLM budget (T2-3), UI limit messages (T2-8) |
 
 Owners are the issue assignees; several PRs had commits from more than one member (see the as-built sections of the design docs).
 
@@ -93,7 +93,7 @@ Final status on 16 Dec 2026. Dates are when the issue was closed.
 | T2-6 | #80 | Clean up old `rate_limits` rows *(added 23 Nov)* | Tier 2 | Amr | 0.5d | Done 15 Dec (PR #111) |
 | T2-7 | #76 | Tune `CACHE_SIMILARITY` | Tier 2 | Layla | 0.5d | Done 14 Dec (PR #106) |
 | T2-8 | #77 | UI messages for 429 / 503 | Tier 2 | Walid | 0.5d | Done 14 Dec (PR #95) |
-| T2-9 | #78 | Tier 2 cross-cutting tests and docs | Tier 2 | Walid | 1d | Done 15 Dec (PR #114) |
+| T2-9 | #78 | Tier 2 cross-cutting tests and docs | Tier 2 | Amr *(planned: Walid)* | 1d | Done 15 Dec (PR #114) |
 | S2-1 | #89 | Save PDF dates and add Compose health checks *(added 7 Dec)* | MVP | Amr | – | Done 9 Dec (PR #97) |
 | MVP-1 | #91 | Cite at least 2 sources per answer *(added 7 Dec)* | MVP | – (PR by Amr) | – | Done 14 Dec (PR #101) |
 | MVP-2 | #90 | Test catalogue and evaluation runner *(added 7 Dec)* | MVP | Amr | – | Done 10 Dec (PR #98) |
@@ -101,7 +101,7 @@ Final status on 16 Dec 2026. Dates are when the issue was closed.
 | MVP-5 | #93 | Retrieval improvements and `SCORE_THRESHOLD` re-tune *(added 7 Dec)* | MVP | Layla | – | Done 10 Dec (PRs #88, #96) |
 | S2-2 | #109 | RabbitMQ restart and persistent queues *(added 13 Dec)* | Ops | Layla | – | Done 14 Dec (PR #110) |
 
-T1-5 is Walid's work; Amr opened PR #84 for it. The issues added on 7 and 13 Dec have no estimate, so they are not counted in the estimated days below. MVP-1 asks the prompt for at least 2 sources; chat does not force a second citation in code, because a one-page answer would then cite a page that does not support it (see [docs/testing](../../testing/README.md#acceptance-criteria)).
+T1-5 is Walid's work; Amr opened PR #84 for it. T2-9 was planned for Walid; Amr did it (PR #114). The issues added on 7 and 13 Dec have no estimate, so they are not counted in the estimated days below. MVP-1 asks the prompt for at least 2 sources; chat does not force a second citation in code, because a one-page answer would then cite a page that does not support it (see [docs/testing](../../testing/README.md#acceptance-criteria)).
 
 ### 4.3 Progress
 

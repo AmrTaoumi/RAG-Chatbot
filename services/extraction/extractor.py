@@ -10,7 +10,7 @@ DOT_LEADERS = re.compile(r"(\.\s?){6,}")
 LIST_MARKER = re.compile(r"^([•\-–*▪◦]|\(?\w{1,4}[.)]|\d+(\.\d+)+)\s")
 EDGE_LINES = 3  # lines at the top and bottom of a page checked for headers and footers
 # all 3 picked by eye and only checked against the MARP PDFs
-REPEAT_SHARE = 0.6  # # share of pages a top/bottom line must repeat on to be a header or footer
+REPEAT_SHARE = 0.6  # share of pages a top/bottom line must repeat on to be a header or footer
 SHORT_LINE_SHARE = 0.15  # a line ending this far short of the right edge ends its paragraph
 PARAGRAPH_GAP = 1.5  # a vertical gap this many times the usual line gap starts a new paragraph
 

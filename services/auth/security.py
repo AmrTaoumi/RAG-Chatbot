@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 
-# Argon2 adds a salt which are random extra characters mixed in each time
+# Argon2 mixes a random salt into each hash,
 # so the same password gives a different hash every time
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError
@@ -20,7 +20,7 @@ REFRESH_TOKEN_SECONDS = REFRESH_TOKEN_DAYS * 24 * 3600  # cookie max_age needs s
 _hasher = PasswordHasher()
 
 # used when the email is unknown, so login takes the same time either way
-DUMMY_HASH = _hasher.hash("not-a-real-password")  # defence for hackers
+DUMMY_HASH = _hasher.hash("not-a-real-password")
 
 
 def hash_password(password):
@@ -59,10 +59,10 @@ def create_access_token(private_key, user_id, email):
         "jti": str(uuid.uuid4()),
     }
     kid = key_id(private_key.public_key())
-    return jwt.encode(payload, private_key, algorithm="RS256", headers={"kid": kid})  #  stamps it with the private key.
+    return jwt.encode(payload, private_key, algorithm="RS256", headers={"kid": kid})
 
 
-def decode_access_token(public_key, token):  # checks the stamp against the public key and gives abck the payloud
+def decode_access_token(public_key, token):  # checks the signature with the public key and returns the payload
     return jwt.decode(
         token,
         public_key,
@@ -74,12 +74,12 @@ def decode_access_token(public_key, token):  # checks the stamp against the publ
 def hash_refresh_token(token):
     return hashlib.sha256(
         token.encode()
-    ).hexdigest()  # use sha 256 its fast and the same input always gives the same hash
+    ).hexdigest()  # SHA-256 is fast and always gives the same hash for a token, so it can be looked up
 
 
 def new_refresh_token():
     token = secrets.token_urlsafe(32)
-    return token, hash_refresh_token(token)  # one for the user and th eother is ofr the db
+    return token, hash_refresh_token(token)  # the token for the user, the hash for the database
 
 
 def refresh_expiry():

@@ -7,7 +7,7 @@ Data Owned:
   - `chunks` table (`chunk_id`, `doc_id`, `title`, `url`, `page`, `text`, 384-dim `embedding` with HNSW cosine index)
 
 API Endpoints:
-  - [GET] /health - liveness check
+  - [GET] /health - checks Postgres (`503` when down); `consumer` is `connected` or `reconnecting` (still `200`)
 
 Communicates With:
   - extraction (Events, consumes `DocumentExtracted` from queue `indexing.documents`)

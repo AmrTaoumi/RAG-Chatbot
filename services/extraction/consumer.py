@@ -18,6 +18,8 @@ EXTRACTED_QUEUE = "indexing.documents"
 EXTRACTED_KEY = "document.extracted"
 
 RETRY_DELAY = 5
+# True while listening on the queue, False while reconnecting
+connected = False
 
 
 def setup(channel):
@@ -48,6 +50,7 @@ def on_message(channel, method, body, conn):
 
 
 def consume(rabbitmq_url, database_url):
+    global connected
     with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
         store.ensure_table(conn)
         connection = pika.BlockingConnection(pika.URLParameters(rabbitmq_url))
@@ -59,8 +62,10 @@ def consume(rabbitmq_url, database_url):
                 on_message_callback=lambda ch, method, properties, body: on_message(ch, method, body, conn),
             )
             logger.info("waiting for DocumentFetched events on %s", FETCHED_QUEUE)
+            connected = True
             channel.start_consuming()
         finally:
+            connected = False
             if connection.is_open:
                 connection.close()
 

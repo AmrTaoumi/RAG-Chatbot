@@ -1,9 +1,11 @@
 import logging
+import os
 import sys
 import threading
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+import psycopg
+from fastapi import FastAPI, Response
 
 import consumer
 
@@ -24,6 +26,23 @@ async def lifespan(app):
 app = FastAPI(lifespan=lifespan)
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+def database_ok():
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
+@app.get("/health", summary="Health check: database and consumer")
+def health(response: Response):
+    # 503 only when Postgres is down; a reconnecting consumer still gets 200
+    database = "ok" if database_ok() else "unavailable"
+    if database != "ok":
+        response.status_code = 503
+    return {
+        "status": "ok" if database == "ok" else "unavailable",
+        "database": database,
+        "consumer": "connected" if consumer.connected else "reconnecting",
+    }

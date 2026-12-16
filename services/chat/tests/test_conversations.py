@@ -188,3 +188,21 @@ def test_event_payload_has_user_id_and_conversation_id(monkeypatch):
         "conversation_id": "conv-1",
         "cached": True,
     }
+
+
+def test_answer_generated_publish_uses_short_broker_timeouts(monkeypatch):
+    seen = []
+
+    def connect(params):
+        seen.append(params)
+        return MagicMock()
+
+    monkeypatch.setattr(main.pika, "BlockingConnection", connect)
+    monkeypatch.setenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
+
+    main.publish_answer_generated("q", {"answer": "a", "citations": []}, "corr-1", "alice", "conv-1", False)
+
+    params = seen[0]
+    assert params.socket_timeout == main.SOCKET_TIMEOUT
+    assert params.stack_timeout == main.STACK_TIMEOUT
+    assert params.blocked_connection_timeout == main.BLOCKED_CONNECTION_TIMEOUT

@@ -1,4 +1,7 @@
+from unittest.mock import MagicMock
+
 import httpx
+import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
@@ -23,18 +26,40 @@ def published(monkeypatch):
     return calls
 
 
-def test_health_shows_the_consumer_connected(monkeypatch):
+@pytest.mark.parametrize("connected, state", [(True, "connected"), (False, "reconnecting")])
+def test_health_is_200_when_the_database_is_up(monkeypatch, connected, state):
+    monkeypatch.setattr(main, "database_ok", lambda: True)
+    monkeypatch.setattr(main.consumer, "connected", connected)
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok", "database": "ok", "consumer": state}
+
+
+def test_health_is_503_when_the_database_is_down(monkeypatch):
+    monkeypatch.setattr(main, "database_ok", lambda: False)
     monkeypatch.setattr(main.consumer, "connected", True)
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok", "consumer": "connected"}
+    r = client.get("/health")
+    assert r.status_code == 503
+    assert r.json() == {"status": "unavailable", "database": "unavailable", "consumer": "connected"}
 
 
-def test_health_stays_ok_while_the_consumer_reconnects(monkeypatch):
-    monkeypatch.setattr(main.consumer, "connected", False)
-    response = client.get("/health")
-    assert response.status_code == 200
-    assert response.json() == {"status": "ok", "consumer": "reconnecting"}
+def test_database_ok_runs_select_1(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x")
+    conn = MagicMock()
+    conn.__enter__.return_value = conn
+    monkeypatch.setattr(main.psycopg, "connect", lambda *a, **kw: conn)
+    assert main.database_ok() is True
+    conn.execute.assert_called_once_with("SELECT 1")
+
+
+def test_database_ok_is_false_when_postgres_is_down(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x")
+
+    def refuse(*a, **kw):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(main.psycopg, "connect", refuse)
+    assert main.database_ok() is False
 
 
 def test_chat_returns_answer_and_citations(monkeypatch, published):
@@ -181,3 +206,20 @@ def test_limit_defaults_and_is_read_from_the_setting():
 def test_limit_below_1_is_refused(value):
     with pytest.raises(RuntimeError, match="USER_LIMIT_PER_MINUTE must be at least 1"):
         main.read_positive_int("USER_LIMIT_PER_MINUTE", value, 5)
+
+
+def test_answer_generated_goes_through_the_shared_publisher(monkeypatch):
+    sent = []
+    monkeypatch.setattr(main.publisher, "publish", lambda key, body: sent.append((key, body)))
+    main.publish_answer_generated("q", {"answer": "a", "citations": []}, "cid", "u1", "c1", False)
+    assert sent[0][0] == "answer.generated"
+    assert '"correlationId": "cid"' in sent[0][1]
+
+
+def test_broker_failure_does_not_fail_the_answer(monkeypatch, caplog):
+    def broken(key, body):
+        raise OSError("broker down")
+
+    monkeypatch.setattr(main.publisher, "publish", broken)
+    main.publish_answer_generated("q", {"answer": "a", "citations": []}, "cid", "u1", "c1", False)
+    assert "could not publish AnswerGenerated" in caplog.text

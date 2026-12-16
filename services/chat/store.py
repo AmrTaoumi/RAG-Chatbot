@@ -81,7 +81,8 @@ def conversation_belongs_to(conn, conversation_id, user_id):
     return row is not None
 
 
-def add_message(conn, conversation_id, role, content, citations=None):  # adds row for user and one for assistent
+# one row per message: chat adds the question, then the answer
+def add_message(conn, conversation_id, role, content, citations=None):
     conn.execute(
         "INSERT INTO messages (id, conversation_id, role, content, citations) VALUES (%s, %s, %s, %s, %s)",
         (str(uuid.uuid4()), conversation_id, role, content, Jsonb(citations or [])),

@@ -6,16 +6,18 @@ let other services know that retrieval has finished
 """
 
 import json
-import logging  # lets application record messages about what is happening
+import logging
 import os
 import sys
 import uuid
 from datetime import datetime, timezone
 
-import pika  # communicating with rabbitmq
-import psycopg  # to communicate with PostgreSQL databases
-from fastapi import FastAPI, Header, HTTPException, Query
+import pika
+import psycopg
+from fastapi import FastAPI, Header, HTTPException, Query, Response
 from sentence_transformers import SentenceTransformer
+
+from publisher import Publisher
 
 logging.basicConfig(
     stream=sys.stdout,
@@ -69,7 +71,7 @@ def run_search(vector, k):  # finds the closest chunks in the database
     v = "[" + ",".join(str(x) for x in vector) + "]"
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as conn:
         conn.execute(f"SET hnsw.ef_search = {EF_SEARCH}")
-        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k * 3}).fetchall()  # executes the SQL query
+        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k * 3}).fetchall()
     results = [
         {
             "chunk_id": r[0],
@@ -103,8 +105,25 @@ def run_search(vector, k):  # finds the closest chunks in the database
     return picked
 
 
-EXCHANGE = "rag.topic"  # the exchange receives messages and routes them to matching queues
-ROUTING_KEY = "retrieval.completed"  # the routing key identifies the type of event being published
+EXCHANGE = "rag.topic"
+ROUTING_KEY = "retrieval.completed"
+
+
+# short so a blocked broker drops the event, not the request
+SOCKET_TIMEOUT = 2
+STACK_TIMEOUT = 3
+BLOCKED_CONNECTION_TIMEOUT = 2
+
+
+def connection_parameters(url):
+    params = pika.URLParameters(url)
+    params.socket_timeout = SOCKET_TIMEOUT
+    params.stack_timeout = STACK_TIMEOUT
+    params.blocked_connection_timeout = BLOCKED_CONNECTION_TIMEOUT
+    return params
+
+
+publisher = Publisher(lambda: connection_parameters(os.environ["RABBITMQ_URL"]), EXCHANGE)
 
 
 def publish_retrieval_completed(query, k, results, correlation_id):
@@ -131,25 +150,27 @@ def publish_retrieval_completed(query, k, results, correlation_id):
     }
     # the search result matters more than the event, so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(pika.URLParameters(os.environ["RABBITMQ_URL"]))
-        try:
-            channel = connection.channel()  # opens a channel for communicating with RabbitMQ
-            channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
-            channel.basic_publish(
-                exchange=EXCHANGE,
-                routing_key=ROUTING_KEY,
-                body=json.dumps(event),
-                properties=pika.BasicProperties(delivery_mode=2, content_type="application/json"),
-            )
-        finally:
-            connection.close()
+        publisher.publish(ROUTING_KEY, json.dumps(event))
     except Exception as e:
         logger.warning("could not publish RetrievalCompleted: %s", e)
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+def database_ok():
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
+@app.get("/health", summary="Health check: database")
+def health(response: Response):
+    # 503 when Postgres is down so the compose healthcheck sees it
+    database = "ok" if database_ok() else "unavailable"
+    if database != "ok":
+        response.status_code = 503
+    return {"status": "ok" if database == "ok" else "unavailable", "database": database}
 
 
 @app.get("/search")
@@ -158,7 +179,7 @@ def search(
     k: int = Query(5, ge=1, le=20),
     x_correlation_id: str | None = Header(None),
 ):
-    # chat sends its correlation ID ,if it is missing this search starts a new one
+    # chat sends its correlation ID; if it is missing, this search starts a new one
     correlation_id = x_correlation_id or str(uuid.uuid4())
     try:
         results = run_search(embed(q), k)

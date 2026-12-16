@@ -17,14 +17,14 @@ INDEXED_QUEUE = "chat.chunks-indexed"
 INDEXED_KEY = "chunks.indexed"
 
 RETRY_DELAY = 5
+# True while listening on the queue, False while reconnecting
+connected = False
 
 
 def setup(channel):
     channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
     channel.queue_declare(queue=EXTRACTED_QUEUE, durable=True)
-    channel.queue_bind(
-        queue=EXTRACTED_QUEUE, exchange=EXCHANGE, routing_key=EXTRACTED_KEY
-    )  # put letters labelled document.extracted into indexing.documents.
+    channel.queue_bind(queue=EXTRACTED_QUEUE, exchange=EXCHANGE, routing_key=EXTRACTED_KEY)
     channel.queue_declare(queue=INDEXED_QUEUE, durable=True)
     channel.queue_bind(queue=INDEXED_QUEUE, exchange=EXCHANGE, routing_key=INDEXED_KEY)
     channel.confirm_delivery()
@@ -32,11 +32,10 @@ def setup(channel):
     channel.basic_qos(prefetch_count=1)
 
 
-def on_message(channel, method, body, conn):  # runs every time a letter arrives
+def on_message(channel, method, body, conn):
     try:
-        event = handler.handle_extracted(
-            body, conn
-        )  # opens the letter (body is the raw JSON), then chunks, embeds and saves. It returns the ChunksIndexed letter to send
+        # chunks, embeds and saves the document, and returns the ChunksIndexed event to publish
+        event = handler.handle_extracted(body, conn)
     except (handler.Unreadable, psycopg.DataError, psycopg.IntegrityError) as e:
         # the data itself is bad, so retrying would fail the same way and block the queue;
         # connection errors are not caught here, they are retried
@@ -44,7 +43,7 @@ def on_message(channel, method, body, conn):  # runs every time a letter arrives
         channel.basic_ack(delivery_tag=method.delivery_tag)
         return
     # mandatory now that chat consumes it: a failed publish raises before the ack, so it's retried
-    channel.basic_publish(  # sends chunks indexed letter
+    channel.basic_publish(
         exchange=EXCHANGE,
         routing_key=INDEXED_KEY,
         mandatory=True,
@@ -55,6 +54,7 @@ def on_message(channel, method, body, conn):  # runs every time a letter arrives
 
 
 def consume(rabbitmq_url, database_url):
+    global connected
     with psycopg.connect(database_url, autocommit=True, connect_timeout=10) as conn:
         connection = pika.BlockingConnection(pika.URLParameters(rabbitmq_url))
         try:
@@ -65,8 +65,10 @@ def consume(rabbitmq_url, database_url):
                 on_message_callback=lambda ch, method, properties, body: on_message(ch, method, body, conn),
             )
             logger.info("waiting for DocumentExtracted events on %s", EXTRACTED_QUEUE)
+            connected = True
             channel.start_consuming()
         finally:
+            connected = False
             if connection.is_open:
                 connection.close()
 

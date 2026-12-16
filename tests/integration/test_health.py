@@ -13,6 +13,8 @@ def test_health(url):
     check_response("health", response.json())
 
 
-def test_chat_health_shows_the_consumer_connected():
-    response = httpx.get(f"{CHAT_URL}/health", timeout=10)
+@pytest.mark.parametrize("url", [INGESTION_URL, EXTRACTION_URL, INDEXING_URL, CHAT_URL])
+def test_health_shows_the_consumer_connected(url):
+    response = httpx.get(f"{url}/health", timeout=10)
+    assert response.json()["database"] == "ok"
     assert response.json()["consumer"] == "connected"

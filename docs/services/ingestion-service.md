@@ -8,7 +8,7 @@ Data Owned:
   - Downloaded PDFs on the shared `pdfs` volume (written here, read by extraction)
 
 API Endpoints:
-  - [GET] /health - liveness check
+  - [GET] /health - checks Postgres (`503` when down); `consumer` is `connected` or `reconnecting` (still `200`)
   - [POST] /discover - scrape MARP page and publish `DocumentDiscovered` per new PDF; returns `{"published": N}` (implemented; 403 if robots.txt disallows, 409 if a run is in progress)
 
 Communicates With:

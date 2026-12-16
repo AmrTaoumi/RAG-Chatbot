@@ -27,8 +27,41 @@ def published(monkeypatch):
     return calls
 
 
-def test_health():
-    assert client.get("/health").json() == {"status": "ok"}
+@pytest.fixture
+def database_up(monkeypatch):
+    monkeypatch.setattr(main, "database_ok", lambda: True)
+
+
+def test_health(database_up):
+    r = client.get("/health")
+    assert r.status_code == 200
+    assert r.json() == {"status": "ok", "database": "ok"}
+
+
+def test_health_is_503_when_the_database_is_down(monkeypatch):
+    monkeypatch.setattr(main, "database_ok", lambda: False)
+    r = client.get("/health")
+    assert r.status_code == 503
+    assert r.json() == {"status": "unavailable", "database": "unavailable"}
+
+
+def test_database_ok_runs_select_1(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x")
+    conn = MagicMock()
+    conn.__enter__.return_value = conn
+    monkeypatch.setattr(main.psycopg, "connect", lambda *a, **kw: conn)
+    assert main.database_ok() is True
+    conn.execute.assert_called_once_with("SELECT 1")
+
+
+def test_database_ok_is_false_when_postgres_is_down(monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x")
+
+    def refuse(*a, **kw):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(main.psycopg, "connect", refuse)
+    assert main.database_ok() is False
 
 
 def test_search_returns_contract_shape(monkeypatch, published):
@@ -116,7 +149,7 @@ def test_event_envelope(monkeypatch):
     uuid.UUID(event["eventId"])
     assert event["payload"]["query"] == "q" and event["payload"]["k"] == 5
     assert "text" not in event["payload"]["results"][0]
-    conn.close.assert_called_once()
+    conn.close.assert_not_called()  # kept open for reuse
 
 
 def test_broker_failure_does_not_fail_search(monkeypatch):
@@ -149,3 +182,38 @@ def test_search_merges_neighbouring_chunks(monkeypatch, published):
     assert [r["chunk_id"] for r in results] == ["d-p3-c1", "d-p4-c0"]
     assert results[0]["text"] == "a b"
     assert "merged" not in results[0]
+
+
+def test_retrieval_completed_publish_uses_short_broker_timeouts(monkeypatch):
+    seen = []
+
+    def connect(params):
+        seen.append(params)
+        return MagicMock()
+
+    monkeypatch.setattr(main.pika, "BlockingConnection", connect)
+    monkeypatch.setenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
+
+    main.publish_retrieval_completed("q", 5, [], "cid")
+
+    params = seen[0]
+    assert params.socket_timeout == main.SOCKET_TIMEOUT
+    assert params.stack_timeout == main.STACK_TIMEOUT
+    assert params.blocked_connection_timeout == main.BLOCKED_CONNECTION_TIMEOUT
+
+
+def test_retrieval_completed_goes_through_the_shared_publisher(monkeypatch):
+    sent = []
+    monkeypatch.setattr(main.publisher, "publish", lambda key, body: sent.append((key, body)))
+    main.publish_retrieval_completed("q", 3, [], "cid")
+    assert sent[0][0] == "retrieval.completed"
+    assert '"correlationId": "cid"' in sent[0][1]
+
+
+def test_broker_failure_does_not_fail_the_search(monkeypatch, caplog):
+    def broken(key, body):
+        raise OSError("broker down")
+
+    monkeypatch.setattr(main.publisher, "publish", broken)
+    main.publish_retrieval_completed("q", 3, [], "cid")
+    assert "could not publish RetrievalCompleted" in caplog.text

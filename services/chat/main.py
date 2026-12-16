@@ -12,7 +12,7 @@ import pika
 import psycopg
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
@@ -28,6 +28,7 @@ from cache_guard import same_details
 from client import ask
 from limits import LimitReached, read_positive_int
 from prompt import FALLBACK_ANSWER, build_messages, build_response
+from publisher import Publisher
 
 logging.basicConfig(
     stream=sys.stdout,
@@ -52,6 +53,24 @@ def read_top_k(value: str | None) -> int:
 TOP_K = read_top_k(os.environ.get("TOP_K"))
 EXCHANGE = "rag.topic"
 ROUTING_KEY = "answer.generated"
+
+
+# short so a blocked broker drops the event, not the request
+SOCKET_TIMEOUT = 2
+STACK_TIMEOUT = 3
+BLOCKED_CONNECTION_TIMEOUT = 2
+
+
+def connection_parameters(url):
+    params = pika.URLParameters(url)
+    params.socket_timeout = SOCKET_TIMEOUT
+    params.stack_timeout = STACK_TIMEOUT
+    params.blocked_connection_timeout = BLOCKED_CONNECTION_TIMEOUT
+    return params
+
+
+publisher = Publisher(lambda: connection_parameters(os.environ["RABBITMQ_URL"]), EXCHANGE)
+
 
 STATIC_DIR = Path(__file__).parent / "static"
 
@@ -111,7 +130,7 @@ async def lifespan(app):
 
 
 def get_conn():
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=10) as conn:
         yield conn
 
 
@@ -128,7 +147,7 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 class ChatRequest(BaseModel):
-    question: str = Field(min_length=1)  # empty question FastAPI returns 422
+    question: str = Field(min_length=1)  # FastAPI returns 422 for an empty question
     conversation_id: str | None = None
 
 
@@ -164,26 +183,31 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
     }
     # the answer matters more than the event so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(pika.URLParameters(os.environ["RABBITMQ_URL"]))
-        try:
-            channel = connection.channel()
-            channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
-            channel.basic_publish(
-                exchange=EXCHANGE,
-                routing_key=ROUTING_KEY,
-                body=json.dumps(event),
-                properties=pika.BasicProperties(delivery_mode=2, content_type="application/json"),
-            )
-        finally:
-            connection.close()
+        publisher.publish(ROUTING_KEY, json.dumps(event))
     except Exception as e:
         logger.warning("could not publish AnswerGenerated correlationId=%s error=%s", correlation_id, e)
 
 
-@app.get("/health")
-def health():
-    # still 200 while reconnecting: chat answers questions, only cache clearing is paused
-    return {"status": "ok", "consumer": "connected" if consumer.connected else "reconnecting"}
+def database_ok():
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
+@app.get("/health", summary="Health check: database and consumer")
+def health(response: Response):
+    # 503 only when Postgres is down; a reconnecting consumer still gets 200
+    database = "ok" if database_ok() else "unavailable"
+    if database != "ok":
+        response.status_code = 503
+    return {
+        "status": "ok" if database == "ok" else "unavailable",
+        "database": database,
+        "consumer": "connected" if consumer.connected else "reconnecting",
+    }
 
 
 @app.get("/")
@@ -244,7 +268,7 @@ def chat(request: ChatRequest, user_id: str = Depends(get_user_id), conn=Depends
     # 1 a follow-up must be in one of the user's own conversations
     conversation_id = request.conversation_id
     if conversation_id is not None and not store.conversation_belongs_to(conn, conversation_id, user_id):
-        raise HTTPException(status_code=404, detail="conversation not found")
+        raise not_found()
 
     # 2 answer from the cache when a similar question was answered before (Tier 2)
     embedding = embed(request.question)

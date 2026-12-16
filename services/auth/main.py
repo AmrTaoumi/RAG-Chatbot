@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from psycopg.rows import dict_row
 from pydantic import BaseModel, Field, field_validator
@@ -36,7 +37,7 @@ def parse_origins(raw: str | None) -> list[str]:
 
 
 ALLOWED_ORIGINS = parse_origins(os.getenv("CORS_ALLOWED_ORIGINS"))
-logger.info(f"CORS allowed origins: {ALLOWED_ORIGINS}")
+logger.info("CORS allowed origins: %s", ALLOWED_ORIGINS)
 
 MIN_KEY_BITS = 2048
 
@@ -68,7 +69,7 @@ async def lifespan(app):
     yield
 
 
-class RegisterRequest(BaseModel):  # request model
+class RegisterRequest(BaseModel):
     email: str = Field(max_length=254)
     password: str = Field(min_length=8, max_length=128)
 
@@ -81,17 +82,24 @@ class RegisterRequest(BaseModel):  # request model
         return email
 
 
-class LoginRequest(BaseModel):  #  bad login always gets 401
+class LoginRequest(BaseModel):  # a bad login always gets 401
     email: str = Field(max_length=254)
     password: str = Field(max_length=128)
 
 
-def get_conn():  # connection to database
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+def get_conn():
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=10) as conn:
         yield conn
 
 
 app = FastAPI(lifespan=lifespan)
+
+
+@app.exception_handler(psycopg.OperationalError)
+def database_unavailable(request, error):
+    logger.error("database unavailable error=%s", error)
+    return JSONResponse(status_code=503, content={"detail": "database unavailable"})
+
 
 app.add_middleware(
     CORSMiddleware,
@@ -102,18 +110,31 @@ app.add_middleware(
 )
 
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+def database_ok():
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
+@app.get("/health", summary="Health check: database")
+def health(response: Response):
+    # 503 when Postgres is down so the compose healthcheck sees it
+    database = "ok" if database_ok() else "unavailable"
+    if database != "ok":
+        response.status_code = 503
+    return {"status": "ok" if database == "ok" else "unavailable", "database": database}
 
 
 @app.post("/auth/register", status_code=201)
-def register(body: RegisterRequest, conn=Depends(get_conn)):  # get_conn gives this function the database connection
+def register(body: RegisterRequest, conn=Depends(get_conn)):
     email = body.email
     user_id = store.create_user(conn, email, security.hash_password(body.password))
     if user_id is None:
         raise HTTPException(409, "email already registered")
-    logger.info(f"user registered: {user_id}")
+    logger.info("user registered: %s", user_id)
     return {"user_id": user_id, "email": email}
 
 
@@ -143,7 +164,6 @@ def token_response(user):
     }
 
 
-# httpbearer means token reader
 bearer = HTTPBearer(auto_error=False)
 
 
@@ -153,10 +173,10 @@ def unauthorized(detail):
 
 @app.get("/auth/me")
 def me(credentials: HTTPAuthorizationCredentials | None = Depends(bearer), conn=Depends(get_conn)):
-    #  1 no tokens sent
+    # 1 no token sent
     if credentials is None:
         raise unauthorized("not authorized")
-    #   2 check the stamp , the expiry and the required fields
+    # 2 check the signature, the expiry and the required fields
     try:
         claims = security.decode_access_token(app.state.private_key.public_key(), credentials.credentials)
     except jwt.InvalidTokenError:
@@ -187,7 +207,7 @@ def login(body: LoginRequest, response: Response, conn=Depends(get_conn)):
     # 3 give the refresh token to the browser in a cookie, the access token in the body
     set_refresh_cookie(response, refresh_token)
     tokens = token_response(user)
-    logger.info(f"user logged in: {user['id']}")
+    logger.info("user logged in: %s", user["id"])
 
     # 4 publish the event last
     events.publish_user_event(events.USER_LOGGED_IN, user["id"])
@@ -212,7 +232,7 @@ def refresh(
         if saved is not None and saved["revoked_at"] is not None:
             store.revoke_all_refresh_tokens(conn, saved["user_id"])
             conn.commit()
-            logger.warning(f"refresh token reused, all sessions revoked for user: {saved['user_id']}")
+            logger.warning("refresh token reused, all sessions revoked for user: %s", saved["user_id"])
         raise HTTPException(401, INVALID_REFRESH)
 
     user = store.get_user_by_id(conn, user_id)
@@ -220,7 +240,7 @@ def refresh(
         raise HTTPException(401, INVALID_REFRESH)
 
     set_refresh_cookie(response, new_token)
-    logger.info(f"refresh token rotated for user: {user_id}")
+    logger.info("refresh token rotated for user: %s", user_id)
     return token_response(user)
 
 
@@ -236,7 +256,7 @@ def logout(
         # None means nothing was revoked
         if user_id is not None:
             conn.commit()
-            logger.info(f"user logged out: {user_id}")
+            logger.info("user logged out: %s", user_id)
             events.publish_user_event(events.USER_LOGGED_OUT, user_id)
     response.delete_cookie(
         key=REFRESH_COOKIE,

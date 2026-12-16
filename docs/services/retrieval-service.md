@@ -7,7 +7,7 @@ Data Owned:
   - None (read-only access to the `chunks` table owned by indexing)
 
 API Endpoints:
-  - [GET] /health - liveness check
+  - [GET] /health - checks Postgres (`503` when down)
   - [GET] /search - search chunks by query `q` (required) and result count `k` (default 5, 1–20); optional `X-Correlation-ID` header (a new one is created if missing); results ordered by score descending, ties broken by `chunk_id` ascending, `score` rounded to 4 decimals. Errors: `422` bad `q` or `k`, `503` database unavailable
 
 Communicates With:

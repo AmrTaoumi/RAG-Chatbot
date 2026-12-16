@@ -1,6 +1,5 @@
 import logging
 import os
-import sys
 import time
 
 import httpx
@@ -17,8 +16,8 @@ logger = logging.getLogger(__name__)
 
 MAX_ATTEMPTS = 5  # 4 waits of 1+2+4+8 = 15s max, so a user never waits much longer than 15s plus request time
 BASE_DELAY = 1  # seconds; doubles each retry (exponential backoff) to give rate limits time to reset
-RETRYABLE_STATUS = {429, 500, 502, 503, 504}  # temporary errors
-MAX_TOKENS = 8000  # thinking used up 4000 on some questions, leaving no answer, so i increased it
+RETRYABLE_STATUS = {429, 500, 502, 503, 504}  # transient errors
+MAX_TOKENS = 8000  # reasoning used up 4000 on some questions and left no room for the answer
 TIMEOUT_SECONDS = 30
 
 
@@ -35,9 +34,7 @@ def load_settings():
 
 def backoff_delay(attempt, response=None):
     # BASE_DELAY = 1: attempts 1 = 1s, 2 = 2s, 3 = 4s, 4 = 8s.
-    return BASE_DELAY * 2 ** (
-        attempt - 1
-    )  # we need to justify this number. it it fine to wait max 15 seconds total for a response before fail
+    return BASE_DELAY * 2 ** (attempt - 1)
 
 
 # sends a question to the model and returns the answer.
@@ -49,7 +46,7 @@ def ask(messages, temperature=0.2):
 
     body = {
         "model": model,
-        "max_tokens": MAX_TOKENS,  # increase this number to allow for more tokens. i found that 1500 is able to get a response most of the time wile having 400 will stop at the thinking stage for some modles
+        "max_tokens": MAX_TOKENS,
         "temperature": temperature,
         "messages": messages,
     }
@@ -80,12 +77,13 @@ def ask(messages, temperature=0.2):
             continue
 
         if response.status_code == 200:
-            data = response.json()
-            choice = data["choices"][0]
-            content = choice["message"]["content"]
-
-            # for debugging and understanding the json keys, etc
-            # print(json.dumps(data, indent=2))
+            try:
+                data = response.json()
+                choice = data["choices"][0]
+                content = choice["message"]["content"]
+            except (ValueError, KeyError, IndexError, TypeError) as e:
+                logger.error("OpenRouter malformed response error=%r body=%s", e, response.text[:200])
+                raise RuntimeError("OpenRouter returned a malformed response") from e
 
             if not content:
                 reason = choice.get("finish_reason")
@@ -111,23 +109,10 @@ def ask(messages, temperature=0.2):
             )
             time.sleep(delay)
             continue
-        # vlaue error check if it is a jsnon and key error to check the key
+        # the error body may not be JSON, or may have no message
         try:
             message = response.json()["error"]["message"]
         except (ValueError, KeyError):
             message = response.text[:200]
         logger.error("OpenRouter failed status=%d message=%s", response.status_code, message)
         raise RuntimeError(f"OpenRouter error {response.status_code}: {message}")
-
-
-if __name__ == "__main__":
-    logging.basicConfig(
-        stream=sys.stdout,
-        level=logging.INFO,
-        format='{"time": "%(asctime)s", "level": "%(levelname)s", "message": "%(message)s"}',
-    )
-
-    logging.getLogger("httpx").setLevel(logging.WARNING)
-    result = ask([{"role": "user", "content": "What happens if I miss an exam?"}])
-
-    print(result)

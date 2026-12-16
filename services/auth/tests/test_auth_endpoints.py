@@ -1,6 +1,7 @@
 import uuid
 from datetime import datetime, timedelta, timezone
 
+import psycopg
 import pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
@@ -471,3 +472,15 @@ def test_login_and_logout_still_work_when_the_broker_is_down(db, monkeypatch):
     r = login(client)
     assert r.status_code == 200
     assert logout(client, r.cookies["refresh_token"]).status_code == 204
+
+
+def test_database_down_returns_503(client, monkeypatch):
+    def down(conn, email):
+        raise psycopg.OperationalError("connection refused")
+
+    monkeypatch.setattr(main.store, "get_user_by_email", down)
+
+    r = login(client)
+
+    assert r.status_code == 503
+    assert r.json() == {"detail": "database unavailable"}

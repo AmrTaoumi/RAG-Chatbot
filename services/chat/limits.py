@@ -50,7 +50,7 @@ def add_one(conn, key, seconds, now):
 
 def connect():
     # own connection with autocommit, so a counter is not locked while the LLM answers
-    return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True)
+    return psycopg.connect(os.environ["DATABASE_URL"], autocommit=True, connect_timeout=10)
 
 
 def count_user_request(user_id, now=None):

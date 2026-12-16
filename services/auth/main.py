@@ -87,7 +87,7 @@ class LoginRequest(BaseModel):  # a bad login always gets 401
 
 
 def get_conn():
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=10) as conn:
         yield conn
 
 

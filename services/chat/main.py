@@ -53,6 +53,21 @@ TOP_K = read_top_k(os.environ.get("TOP_K"))
 EXCHANGE = "rag.topic"
 ROUTING_KEY = "answer.generated"
 
+
+# short so a blocked broker drops the event, not the request
+SOCKET_TIMEOUT = 2
+STACK_TIMEOUT = 3
+BLOCKED_CONNECTION_TIMEOUT = 2
+
+
+def broker_parameters(url):
+    params = pika.URLParameters(url)
+    params.socket_timeout = SOCKET_TIMEOUT
+    params.stack_timeout = STACK_TIMEOUT
+    params.blocked_connection_timeout = BLOCKED_CONNECTION_TIMEOUT
+    return params
+
+
 STATIC_DIR = Path(__file__).parent / "static"
 
 SCORE_THRESHOLD = float(os.environ.get("SCORE_THRESHOLD") or "0.58")
@@ -111,7 +126,7 @@ async def lifespan(app):
 
 
 def get_conn():
-    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row) as conn:
+    with psycopg.connect(os.environ["DATABASE_URL"], row_factory=dict_row, connect_timeout=10) as conn:
         yield conn
 
 
@@ -164,7 +179,7 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
     }
     # the answer matters more than the event so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(pika.URLParameters(os.environ["RABBITMQ_URL"]))
+        connection = pika.BlockingConnection(broker_parameters(os.environ["RABBITMQ_URL"]))
         try:
             channel = connection.channel()
             channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)

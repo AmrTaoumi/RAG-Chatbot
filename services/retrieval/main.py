@@ -107,6 +107,20 @@ EXCHANGE = "rag.topic"
 ROUTING_KEY = "retrieval.completed"
 
 
+# short so a blocked broker drops the event, not the request
+SOCKET_TIMEOUT = 2
+STACK_TIMEOUT = 3
+BLOCKED_CONNECTION_TIMEOUT = 2
+
+
+def broker_parameters(url):
+    params = pika.URLParameters(url)
+    params.socket_timeout = SOCKET_TIMEOUT
+    params.stack_timeout = STACK_TIMEOUT
+    params.blocked_connection_timeout = BLOCKED_CONNECTION_TIMEOUT
+    return params
+
+
 def publish_retrieval_completed(query, k, results, correlation_id):
     event = {
         "eventType": "RetrievalCompleted",
@@ -131,7 +145,7 @@ def publish_retrieval_completed(query, k, results, correlation_id):
     }
     # the search result matters more than the event, so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(pika.URLParameters(os.environ["RABBITMQ_URL"]))
+        connection = pika.BlockingConnection(broker_parameters(os.environ["RABBITMQ_URL"]))
         try:
             channel = connection.channel()
             channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)

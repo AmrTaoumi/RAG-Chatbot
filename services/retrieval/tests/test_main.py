@@ -149,3 +149,21 @@ def test_search_merges_neighbouring_chunks(monkeypatch, published):
     assert [r["chunk_id"] for r in results] == ["d-p3-c1", "d-p4-c0"]
     assert results[0]["text"] == "a b"
     assert "merged" not in results[0]
+
+
+def test_retrieval_completed_publish_uses_short_broker_timeouts(monkeypatch):
+    seen = []
+
+    def connect(params):
+        seen.append(params)
+        return MagicMock()
+
+    monkeypatch.setattr(main.pika, "BlockingConnection", connect)
+    monkeypatch.setenv("RABBITMQ_URL", "amqp://guest:guest@localhost:5672/")
+
+    main.publish_retrieval_completed("q", 5, [], "cid")
+
+    params = seen[0]
+    assert params.socket_timeout == main.SOCKET_TIMEOUT
+    assert params.stack_timeout == main.STACK_TIMEOUT
+    assert params.blocked_connection_timeout == main.BLOCKED_CONNECTION_TIMEOUT

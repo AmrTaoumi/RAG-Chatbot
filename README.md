@@ -218,6 +218,8 @@ Stop: `docker compose down` (add `-v` to also wipe the database, downloaded PDFs
 
 ### Tests
 
+Coverage per service, the integration test list, the demo catalogue and the acceptance results: [`docs/testing/`](docs/testing/README.md).
+
 CI runs four jobs on every push to any branch, once; a pull request shows the checks from its branch's latest push. A pull request into `develop` or `main` can only be merged when all CI jobs pass. `lint` and `unit-tests` run first, then `integration-tests`, then `build`. You can run each one locally with Python 3.12. The tool versions are pinned in `requirements-dev.txt` and their settings are in `pyproject.toml`.
 
 **Lint, format and types** (from the repo root):

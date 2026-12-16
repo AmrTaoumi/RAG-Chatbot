@@ -4,16 +4,30 @@
   "description": "Written from docs/architecture/contracts.md, Services and Ports.",
   "type": "object",
   "required": [
-    "status"
+    "status",
+    "database"
   ],
   "additionalProperties": false,
   "properties": {
     "status": {
-      "const": "ok"
+      "enum": [
+        "ok",
+        "unavailable"
+      ]
+    },
+    "database": {
+      "description": "whether SELECT 1 on Postgres succeeds",
+      "enum": [
+        "ok",
+        "unavailable"
+      ]
     },
     "consumer": {
-      "description": "chat only: whether the ChunksIndexed consumer is listening",
-      "enum": ["connected", "reconnecting"]
+      "description": "ingestion, extraction, indexing and chat: whether the event consumer is listening",
+      "enum": [
+        "connected",
+        "reconnecting"
+      ]
     }
   }
 }

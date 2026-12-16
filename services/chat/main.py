@@ -12,7 +12,7 @@ import pika
 import psycopg
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg.rows import dict_row
@@ -195,10 +195,26 @@ def publish_answer_generated(question, result, correlation_id, user_id, conversa
         logger.warning("could not publish AnswerGenerated correlationId=%s error=%s", correlation_id, e)
 
 
+def database_ok():
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
 @app.get("/health")
-def health():
-    # still 200 while reconnecting: chat answers questions, only cache clearing is paused
-    return {"status": "ok", "consumer": "connected" if consumer.connected else "reconnecting"}
+def health(response: Response):
+    # 503 only when Postgres is down; a reconnecting consumer still gets 200
+    database = "ok" if database_ok() else "unavailable"
+    if database != "ok":
+        response.status_code = 503
+    return {
+        "status": "ok" if database == "ok" else "unavailable",
+        "database": database,
+        "consumer": "connected" if consumer.connected else "reconnecting",
+    }
 
 
 @app.get("/")

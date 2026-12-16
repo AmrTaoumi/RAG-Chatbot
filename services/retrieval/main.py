@@ -14,7 +14,7 @@ from datetime import datetime, timezone
 
 import pika
 import psycopg
-from fastapi import FastAPI, Header, HTTPException, Query
+from fastapi import FastAPI, Header, HTTPException, Query, Response
 from sentence_transformers import SentenceTransformer
 
 logging.basicConfig(
@@ -161,9 +161,22 @@ def publish_retrieval_completed(query, k, results, correlation_id):
         logger.warning("could not publish RetrievalCompleted: %s", e)
 
 
+def database_ok():
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
 @app.get("/health")
-def health():
-    return {"status": "ok"}
+def health(response: Response):
+    # 503 when Postgres is down so the compose healthcheck sees it
+    database = "ok" if database_ok() else "unavailable"
+    if database != "ok":
+        response.status_code = 503
+    return {"status": "ok" if database == "ok" else "unavailable", "database": database}
 
 
 @app.get("/search")

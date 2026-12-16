@@ -3,9 +3,11 @@ from unittest.mock import MagicMock
 
 import httpx
 import pika
+import psycopg
 import pytest
 
 import consumer
+import discovery
 import fetcher
 
 EVENT = {"eventType": "DocumentFetched", "correlationId": "c", "payload": {"doc_id": "d"}}
@@ -22,9 +24,7 @@ def test_setup_declares_both_queues_with_their_bindings():
 
     consumer.setup(channel)
 
-    channel.exchange_declare.assert_called_once_with(
-        exchange="rag.topic", exchange_type="topic", durable=True
-    )
+    channel.exchange_declare.assert_called_once_with(exchange="rag.topic", exchange_type="topic", durable=True)
     declared = [c.kwargs for c in channel.queue_declare.call_args_list]
     assert declared == [
         {"queue": "ingestion.fetch", "durable": True},
@@ -43,12 +43,14 @@ def test_on_message_publishes_the_event_and_then_acks(monkeypatch):
     channel = MagicMock()
     seen = []
     monkeypatch.setattr(
-        fetcher, "handle_discovered", lambda body, client, ua: seen.append((body, client, ua)) or EVENT
+        fetcher,
+        "handle_discovered",
+        lambda body, client, ua, conn: seen.append((body, client, ua, conn)) or EVENT,
     )
 
-    consumer.on_message(channel, delivery(), b"the body", "client", "UA")
+    consumer.on_message(channel, delivery(), b"the body", "client", "UA", "conn")
 
-    assert seen == [(b"the body", "client", "UA")]
+    assert seen == [(b"the body", "client", "UA", "conn")]
     call = channel.basic_publish.call_args.kwargs
     assert call["exchange"] == "rag.topic"
     assert call["routing_key"] == "document.fetched"
@@ -62,14 +64,14 @@ def test_on_message_publishes_the_event_and_then_acks(monkeypatch):
 
 
 def test_unreadable_message_is_acked_and_nothing_is_published(monkeypatch, caplog):
-    def unreadable(body, client, ua):
+    def unreadable(body, client, ua, conn):
         raise fetcher.Unreadable("bad message (doc_id=d correlationId=c)")
 
     channel = MagicMock()
     monkeypatch.setattr(fetcher, "handle_discovered", unreadable)
 
     with caplog.at_level("ERROR"):
-        consumer.on_message(channel, delivery(), b"x", "client", "UA")
+        consumer.on_message(channel, delivery(), b"x", "client", "UA", "conn")
 
     channel.basic_ack.assert_called_once_with(delivery_tag=7)
     channel.basic_publish.assert_not_called()
@@ -77,14 +79,14 @@ def test_unreadable_message_is_acked_and_nothing_is_published(monkeypatch, caplo
 
 
 def test_network_error_leaves_the_message_unacked(monkeypatch):
-    def down(body, client, ua):
+    def down(body, client, ua, conn):
         raise httpx.ConnectError("refused")
 
     channel = MagicMock()
     monkeypatch.setattr(fetcher, "handle_discovered", down)
 
     with pytest.raises(httpx.ConnectError):
-        consumer.on_message(channel, delivery(), b"x", "client", "UA")
+        consumer.on_message(channel, delivery(), b"x", "client", "UA", "conn")
 
     channel.basic_ack.assert_not_called()
     channel.basic_publish.assert_not_called()
@@ -93,10 +95,10 @@ def test_network_error_leaves_the_message_unacked(monkeypatch):
 def test_unroutable_event_leaves_the_message_unacked(monkeypatch):
     channel = MagicMock()
     channel.basic_publish.side_effect = pika.exceptions.UnroutableError([])
-    monkeypatch.setattr(fetcher, "handle_discovered", lambda body, client, ua: EVENT)
+    monkeypatch.setattr(fetcher, "handle_discovered", lambda body, client, ua, conn: EVENT)
 
     with pytest.raises(pika.exceptions.UnroutableError):
-        consumer.on_message(channel, delivery(), b"x", "client", "UA")
+        consumer.on_message(channel, delivery(), b"x", "client", "UA", "conn")
 
     channel.basic_ack.assert_not_called()
 
@@ -105,26 +107,35 @@ def test_consume_sets_up_the_channel_and_waits_for_messages(monkeypatch):
     connection = MagicMock()
     channel = connection.channel.return_value
     monkeypatch.setattr(pika, "BlockingConnection", lambda params: connection)
+    db = MagicMock()
+    db.__enter__.return_value = db
+    connected = []
+    monkeypatch.setattr(psycopg, "connect", lambda *a, **kw: connected.append((a, kw)) or db)
+    tables = []
+    monkeypatch.setattr(discovery, "ensure_table", tables.append)
     handled = []
     monkeypatch.setattr(consumer, "on_message", lambda *args: handled.append(args))
 
-    consumer.consume("amqp://x", "TestBot/1.0")
+    consumer.consume("amqp://x", "TestBot/1.0", "postgresql://x")
 
+    assert connected == [(("postgresql://x",), {"autocommit": True, "connect_timeout": 10})]
+    assert tables == [db]
     kwargs = channel.basic_consume.call_args.kwargs
     assert kwargs["queue"] == "ingestion.fetch"
     kwargs["on_message_callback"]("ch", "method", "props", b"body")
-    ch, method, body, client, user_agent = handled[0]
-    assert (ch, method, body, user_agent) == ("ch", "method", b"body", "TestBot/1.0")
+    ch, method, body, client, user_agent, conn = handled[0]
+    assert (ch, method, body, user_agent, conn) == ("ch", "method", b"body", "TestBot/1.0", db)
     assert client.headers["User-Agent"] == "TestBot/1.0"
     channel.start_consuming.assert_called_once()
     connection.close.assert_called_once()
+    db.__exit__.assert_called_once()
 
 
 def test_run_retries_after_a_failure(monkeypatch):
     calls = []
 
-    def consume(rabbitmq_url, user_agent):
-        calls.append((rabbitmq_url, user_agent))
+    def consume(rabbitmq_url, user_agent, database_url):
+        calls.append((rabbitmq_url, user_agent, database_url))
         if len(calls) == 1:
             raise pika.exceptions.AMQPConnectionError("refused")
         raise KeyboardInterrupt  # ends the loop
@@ -132,11 +143,12 @@ def test_run_retries_after_a_failure(monkeypatch):
     sleeps = []
     monkeypatch.setenv("RABBITMQ_URL", "amqp://x")
     monkeypatch.setenv("USER_AGENT", "TestBot/1.0")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x")
     monkeypatch.setattr(consumer, "consume", consume)
     monkeypatch.setattr(consumer.time, "sleep", sleeps.append)
 
     with pytest.raises(KeyboardInterrupt):
         consumer.run()
 
-    assert calls == [("amqp://x", "TestBot/1.0")] * 2
+    assert calls == [("amqp://x", "TestBot/1.0", "postgresql://x")] * 2
     assert sleeps == [consumer.RETRY_DELAY]

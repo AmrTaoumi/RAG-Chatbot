@@ -4,11 +4,12 @@ import sys
 import threading
 from contextlib import asynccontextmanager
 
-import consumer
 import psycopg
-import store
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from pydantic import BaseModel
+
+import consumer
+import store
 
 logging.basicConfig(
     stream=sys.stdout,
@@ -26,6 +27,8 @@ async def lifespan(app):
 
 class Health(BaseModel):
     status: str
+    database: str
+    consumer: str
 
 
 class Document(BaseModel):
@@ -47,9 +50,26 @@ app = FastAPI(
 )
 
 
-@app.get("/health", response_model=Health, summary="Liveness check")
-def health():
-    return {"status": "ok"}
+def database_ok():
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
+@app.get("/health", response_model=Health, summary="Health check: database and consumer")
+def health(response: Response):
+    # 503 only when Postgres is down; a reconnecting consumer still gets 200
+    database = "ok" if database_ok() else "unavailable"
+    if database != "ok":
+        response.status_code = 503
+    return {
+        "status": "ok" if database == "ok" else "unavailable",
+        "database": database,
+        "consumer": "connected" if consumer.connected else "reconnecting",
+    }
 
 
 @app.get(

@@ -7,7 +7,7 @@ Data Owned:
   - `documents` table (`doc_id`, `title`, `url`, `page_count`, `pages`, `extracted_at`)
 
 API Endpoints:
-  - [GET] /health - liveness check
+  - [GET] /health - checks Postgres (`503` when down); `consumer` is `connected` or `reconnecting` (still `200`)
   - [GET] /documents - list extracted documents (`[]` when there are none; 503 if the database is unreachable)
 
 Communicates With:

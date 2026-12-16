@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DocumentDiscovered payload",
+  "description": "Written from docs/events/event-catalogue.md, section DocumentDiscovered.",
+  "type": "object",
+  "required": [
+    "url",
+    "title"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "url": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    }
+  }
+}

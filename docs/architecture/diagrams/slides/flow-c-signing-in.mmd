@@ -1,0 +1,25 @@
+---
+config:
+  layout: elk
+  themeVariables:
+    fontSize: 26px
+  flowchart:
+    padding: 18
+    nodeSpacing: 70
+    rankSpacing: 90
+    wrappingWidth: 380
+---
+flowchart LR
+    UI([Web UI<br/>browser, served by chat])
+    AUTH[auth-service]
+    DB_C[(Postgres + pgvector)]
+    MQ_C{{RabbitMQ<br/>exchange rag.topic}}
+    CHAT[chat-service]
+
+    UI <-->|"C1: register, login, refresh, logout"| AUTH
+    AUTH <-->|"C2: check and save users + refresh token hashes"| DB_C
+    AUTH -.->|"C3: UserLoggedIn, UserLoggedOut"| MQ_C
+    AUTH -->|"C4: JWT key pair, chat checks tokens with the public key"| CHAT
+
+    linkStyle 0,1,2,3 stroke:#ea580c,stroke-width:4px
+    classDef default font-size:26px

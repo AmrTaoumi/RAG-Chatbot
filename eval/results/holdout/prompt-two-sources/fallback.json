@@ -1,0 +1,2100 @@
+{
+  "label": "prompt-two-sources-fallback",
+  "time": "2026-12-10T09:47:32",
+  "git": "43a812c-dirty",
+  "fingerprints": {
+    "questions": "8c4ae9d07010",
+    "answer_checks": "abcf462a2b3d"
+  },
+  "config": {
+    "search_url": "http://localhost:8003",
+    "k": 20,
+    "threshold": 0.58,
+    "top_k": 12,
+    "chat": true,
+    "expect_uncached": false,
+    "questions": "eval/questions-holdout.json",
+    "filters": {
+      "core": false,
+      "ids": "HO1,HO2,HO3,HO4,HO5,HO6,HO7,HO8,HO9,HO10,HO11,HO12,HO13,HO14,HO15,HO16",
+      "categories": null
+    }
+  },
+  "records": [
+    {
+      "id": "HO1",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "Can I appeal a parking fine I got on campus?",
+      "retrieved": [
+        {
+          "title": "Academic Appeals",
+          "page": 4,
+          "score": 0.6615
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 7,
+          "score": 0.6557
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 9,
+          "score": 0.6475
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 53,
+          "score": 0.6394
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 5,
+          "score": 0.6349
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 8,
+          "score": 0.6348
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 30,
+          "score": 0.6332
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 18,
+          "score": 0.628
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.6263
+        },
+        {
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.6239
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.621
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 3,
+          "score": 0.6203
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 19,
+          "score": 0.6187
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 13,
+          "score": 0.6185
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 1,
+          "score": 0.618
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 18,
+          "score": 0.6175
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 14,
+          "score": 0.6146
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 14,
+          "score": 0.6146
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.6142
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 17,
+          "score": 0.6127
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6615,
+      "chat": {
+        "status": 200,
+        "seconds": 6.74,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO2",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "What happens if I return my library books late?",
+      "retrieved": [
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 9,
+          "score": 0.5956
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 18,
+          "score": 0.5949
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.5946
+        },
+        {
+          "title": "Study Regulations",
+          "page": 13,
+          "score": 0.5943
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 26,
+          "score": 0.594
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.5923
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 13,
+          "score": 0.5901
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5888
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 10,
+          "score": 0.5828
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 14,
+          "score": 0.5813
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 9,
+          "score": 0.5812
+        },
+        {
+          "title": "Study Regulations",
+          "page": 14,
+          "score": 0.5783
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.5727
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 8,
+          "score": 0.5726
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 9,
+          "score": 0.572
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.572
+        },
+        {
+          "title": "Study Regulations",
+          "page": 18,
+          "score": 0.5675
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.5654
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 14,
+          "score": 0.5648
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.5648
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.5956,
+      "chat": {
+        "status": 200,
+        "seconds": 6.37,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO3",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How do I get an extension on my accommodation contract?",
+      "retrieved": [
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.6246
+        },
+        {
+          "title": "Study Regulations",
+          "page": 7,
+          "score": 0.6147
+        },
+        {
+          "title": "Study Regulations",
+          "page": 13,
+          "score": 0.6142
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 9,
+          "score": 0.6134
+        },
+        {
+          "title": "table of changes detailing recent updates",
+          "page": 5,
+          "score": 0.6078
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 6,
+          "score": 0.6049
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 7,
+          "score": 0.6024
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.6003
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 10,
+          "score": 0.5963
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5943
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 31,
+          "score": 0.5911
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 23,
+          "score": 0.5891
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 10,
+          "score": 0.584
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 8,
+          "score": 0.5834
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 12,
+          "score": 0.5812
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 6,
+          "score": 0.5793
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 23,
+          "score": 0.5776
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 16,
+          "score": 0.5699
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.5674
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 3,
+          "score": 0.5656
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6246,
+      "chat": {
+        "status": 200,
+        "seconds": 6.32,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO4",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How do I apply for a room in university halls?",
+      "retrieved": [
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.6769
+        },
+        {
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.6575
+        },
+        {
+          "title": "Admissions",
+          "page": 2,
+          "score": 0.6404
+        },
+        {
+          "title": "Admissions",
+          "page": 5,
+          "score": 0.6287
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 6,
+          "score": 0.6224
+        },
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.6155
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.6084
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.6061
+        },
+        {
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.6059
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.5988
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5982
+        },
+        {
+          "title": "Study Regulations",
+          "page": 7,
+          "score": 0.598
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.5934
+        },
+        {
+          "title": "Study Regulations",
+          "page": 13,
+          "score": 0.5928
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 9,
+          "score": 0.588
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 16,
+          "score": 0.5877
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 10,
+          "score": 0.5858
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 28,
+          "score": 0.5849
+        },
+        {
+          "title": "Admissions",
+          "page": 1,
+          "score": 0.5845
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 42,
+          "score": 0.5843
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6769,
+      "chat": {
+        "status": 200,
+        "seconds": 13.02,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO5",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How do I reset my university IT account password?",
+      "retrieved": [
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.6051
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.5912
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 12,
+          "score": 0.5794
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.5772
+        },
+        {
+          "title": "Study Regulations",
+          "page": 10,
+          "score": 0.5767
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 34,
+          "score": 0.575
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.5724
+        },
+        {
+          "title": "Study Regulations",
+          "page": 6,
+          "score": 0.5714
+        },
+        {
+          "title": "Study Regulations",
+          "page": 14,
+          "score": 0.5655
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.5623
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 8,
+          "score": 0.5562
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.5516
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 28,
+          "score": 0.5504
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 34,
+          "score": 0.5498
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 9,
+          "score": 0.5469
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5455
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 13,
+          "score": 0.5439
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 19,
+          "score": 0.5436
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 8,
+          "score": 0.542
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 10,
+          "score": 0.5399
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6051,
+      "chat": {
+        "status": 200,
+        "seconds": 4.36,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO6",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How many guest tickets can I get for my graduation ceremony?",
+      "retrieved": [
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 17,
+          "score": 0.5812
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 18,
+          "score": 0.5794
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 26,
+          "score": 0.5679
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 48,
+          "score": 0.5623
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.5545
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 3,
+          "score": 0.5498
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.5479
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.5459
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 18,
+          "score": 0.5432
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 10,
+          "score": 0.543
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 19,
+          "score": 0.541
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 33,
+          "score": 0.5393
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 4,
+          "score": 0.5386
+        },
+        {
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.5382
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 4,
+          "score": 0.5378
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 50,
+          "score": 0.5363
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 3,
+          "score": 0.5362
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 5,
+          "score": 0.536
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 27,
+          "score": 0.5354
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 12,
+          "score": 0.5314
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.5812,
+      "chat": {
+        "status": 200,
+        "seconds": 6.07,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO7",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How do I book an appointment with the university counselling service?",
+      "retrieved": [
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 8,
+          "score": 0.6386
+        },
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.6327
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.6256
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.6255
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.6163
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.611
+        },
+        {
+          "title": "Admissions",
+          "page": 2,
+          "score": 0.6005
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 4,
+          "score": 0.5982
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 9,
+          "score": 0.5942
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.5934
+        },
+        {
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.5901
+        },
+        {
+          "title": "Study Regulations",
+          "page": 13,
+          "score": 0.5897
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 10,
+          "score": 0.5895
+        },
+        {
+          "title": "Study Regulations",
+          "page": 17,
+          "score": 0.589
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 7,
+          "score": 0.5887
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 6,
+          "score": 0.5844
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 7,
+          "score": 0.5812
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 9,
+          "score": 0.5801
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5788
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 5,
+          "score": 0.5783
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6386,
+      "chat": {
+        "status": 200,
+        "seconds": 11.82,
+        "answer": "The regulations state that student advisory and counselling support is among the specialist services provided by central services including Student and Education Services, Student and Programme Administration and the Careers office [1]. However, the context does not give any details on how to book an appointment with the counselling service.",
+        "citations": [
+          {
+            "title": "Study Regulations",
+            "url": "https://www.lancaster.ac.uk/media/lancaster-university/content-assets/documents/student-based-services/asq/marp/Study-Regs.pdf",
+            "page": 12
+          }
+        ],
+        "cached": null,
+        "answer_verdict": "wrong",
+        "points": [],
+        "forbidden": [],
+        "cited": false,
+        "verdict": "fail",
+        "cause": {
+          "stage": "threshold",
+          "detail": "off-topic question scored 0.6386, not below SCORE_THRESHOLD 0.58, so it reached the LLM, which answered instead of falling back"
+        }
+      }
+    },
+    {
+      "id": "HO8",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How do I join a student society?",
+      "retrieved": [
+        {
+          "title": "Management of Standards and Quality",
+          "page": 11,
+          "score": 0.6549
+        },
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.5963
+        },
+        {
+          "title": "Management of Standards and Quality",
+          "page": 10,
+          "score": 0.5885
+        },
+        {
+          "title": "Study Regulations",
+          "page": 13,
+          "score": 0.5838
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 21,
+          "score": 0.5751
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.5738
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.5734
+        },
+        {
+          "title": "Study Regulations",
+          "page": 5,
+          "score": 0.5706
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.5681
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5677
+        },
+        {
+          "title": "Study Regulations",
+          "page": 7,
+          "score": 0.5664
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 20,
+          "score": 0.5649
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 16,
+          "score": 0.5646
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 6,
+          "score": 0.5634
+        },
+        {
+          "title": "Study Regulations",
+          "page": 17,
+          "score": 0.5626
+        },
+        {
+          "title": "Admissions",
+          "page": 5,
+          "score": 0.5613
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 30,
+          "score": 0.561
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 4,
+          "score": 0.5586
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.5585
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 19,
+          "score": 0.5574
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6549,
+      "chat": {
+        "status": 200,
+        "seconds": 8.19,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO9",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "What are the opening hours of the sports centre?",
+      "retrieved": [
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.4996
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 27,
+          "score": 0.4682
+        },
+        {
+          "title": "Portfolio of Awards",
+          "page": 4,
+          "score": 0.4671
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 18,
+          "score": 0.4658
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 50,
+          "score": 0.4657
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 21,
+          "score": 0.4641
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 52,
+          "score": 0.4638
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 3,
+          "score": 0.4571
+        },
+        {
+          "title": "table of changes detailing recent updates",
+          "page": 5,
+          "score": 0.4568
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 33,
+          "score": 0.4555
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 3,
+          "score": 0.4551
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 12,
+          "score": 0.4536
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.4528
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 1,
+          "score": 0.452
+        },
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.4509
+        },
+        {
+          "title": "Study Regulations",
+          "page": 18,
+          "score": 0.4498
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 25,
+          "score": 0.447
+        },
+        {
+          "title": "Study Regulations",
+          "page": 5,
+          "score": 0.4468
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 17,
+          "score": 0.4467
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 20,
+          "score": 0.4465
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.4996,
+      "chat": {
+        "status": 200,
+        "seconds": 0.06,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO10",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "Can I keep a pet in my student accommodation?",
+      "retrieved": [
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.6499
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.6405
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.6352
+        },
+        {
+          "title": "Study Regulations",
+          "page": 14,
+          "score": 0.6303
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.6293
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.6244
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "score": 0.6225
+        },
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.6186
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 6,
+          "score": 0.6156
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 5,
+          "score": 0.6063
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 12,
+          "score": 0.6008
+        },
+        {
+          "title": "Study Regulations",
+          "page": 6,
+          "score": 0.5983
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 19,
+          "score": 0.5975
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 56,
+          "score": 0.5964
+        },
+        {
+          "title": "Study Regulations",
+          "page": 8,
+          "score": 0.5961
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 49,
+          "score": 0.5954
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 19,
+          "score": 0.5945
+        },
+        {
+          "title": "Study Regulations",
+          "page": 18,
+          "score": 0.5941
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 28,
+          "score": 0.5924
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 16,
+          "score": 0.5921
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6499,
+      "chat": {
+        "status": 200,
+        "seconds": 5.72,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO11",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How do I register with a doctor near campus?",
+      "retrieved": [
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.6408
+        },
+        {
+          "title": "Admissions",
+          "page": 3,
+          "score": 0.6193
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.6167
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 8,
+          "score": 0.6091
+        },
+        {
+          "title": "Study Regulations",
+          "page": 6,
+          "score": 0.6017
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 16,
+          "score": 0.5988
+        },
+        {
+          "title": "Study Regulations",
+          "page": 11,
+          "score": 0.5945
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 5,
+          "score": 0.5942
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 21,
+          "score": 0.5907
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 8,
+          "score": 0.5895
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.5891
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 21,
+          "score": 0.5885
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 3,
+          "score": 0.5878
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5871
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 20,
+          "score": 0.5866
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 13,
+          "score": 0.5859
+        },
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 19,
+          "score": 0.5857
+        },
+        {
+          "title": "External Examiner Procedures for Taught Programmes",
+          "page": 11,
+          "score": 0.5849
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 7,
+          "score": 0.5849
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.583
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6408,
+      "chat": {
+        "status": 200,
+        "seconds": 4.65,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO12",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "Which bus goes from the city centre to campus?",
+      "retrieved": [
+        {
+          "title": "Collaborative Teaching Partnerships",
+          "page": 21,
+          "score": 0.5134
+        },
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.5108
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 9,
+          "score": 0.4948
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 32,
+          "score": 0.494
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.4907
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 16,
+          "score": 0.4853
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 18,
+          "score": 0.4823
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.4815
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 30,
+          "score": 0.4802
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 5,
+          "score": 0.4798
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.4786
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 27,
+          "score": 0.4774
+        },
+        {
+          "title": "Course Design, Development and Approval",
+          "page": 10,
+          "score": 0.4772
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 31,
+          "score": 0.4756
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 28,
+          "score": 0.4745
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 19,
+          "score": 0.4726
+        },
+        {
+          "title": "Management of Standards and Quality",
+          "page": 10,
+          "score": 0.4701
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 8,
+          "score": 0.4698
+        },
+        {
+          "title": "Management of Standards and Quality",
+          "page": 11,
+          "score": 0.4692
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 4,
+          "score": 0.4692
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.5134,
+      "chat": {
+        "status": 200,
+        "seconds": 0.06,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO13",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How do I get a council tax exemption letter as a student?",
+      "retrieved": [
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.6453
+        },
+        {
+          "title": "Study Regulations",
+          "page": 3,
+          "score": 0.6439
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 30,
+          "score": 0.6389
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 8,
+          "score": 0.6348
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 11,
+          "score": 0.6319
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 15,
+          "score": 0.6316
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 18,
+          "score": 0.6291
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.6288
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.623
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 16,
+          "score": 0.6224
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 23,
+          "score": 0.6221
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 9,
+          "score": 0.6219
+        },
+        {
+          "title": "Introduction to MARP",
+          "page": 5,
+          "score": 0.6204
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 11,
+          "score": 0.62
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 7,
+          "score": 0.6199
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 3,
+          "score": 0.6192
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.6173
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.6168
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 21,
+          "score": 0.6164
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 14,
+          "score": 0.6147
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6453,
+      "chat": {
+        "status": 200,
+        "seconds": 4.38,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO14",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "What is the penalty for smoking on campus?",
+      "retrieved": [
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 16,
+          "score": 0.6445
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 23,
+          "score": 0.6373
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 13,
+          "score": 0.6276
+        },
+        {
+          "title": "Study Regulations",
+          "page": 13,
+          "score": 0.6262
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 23,
+          "score": 0.6245
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 16,
+          "score": 0.6231
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 13,
+          "score": 0.6217
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2026-27",
+          "page": 9,
+          "score": 0.6209
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 15,
+          "score": 0.619
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.6168
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.6133
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 8,
+          "score": 0.6119
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 17,
+          "score": 0.6112
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 10,
+          "score": 0.6099
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 12,
+          "score": 0.6093
+        },
+        {
+          "title": "Academic Integrity Regulations",
+          "page": 11,
+          "score": 0.6092
+        },
+        {
+          "title": "Postgraduate Taught Assessment Regulations 2025-26",
+          "page": 7,
+          "score": 0.6083
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 18,
+          "score": 0.6081
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 18,
+          "score": 0.6069
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.6063
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6445,
+      "chat": {
+        "status": 200,
+        "seconds": 4.25,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO15",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "How much does it cost to print a page in the library?",
+      "retrieved": [
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 33,
+          "score": 0.5843
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 32,
+          "score": 0.5843
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 35,
+          "score": 0.55
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.5494
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 23,
+          "score": 0.543
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 23,
+          "score": 0.5378
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 23,
+          "score": 0.5201
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.5193
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 39,
+          "score": 0.5142
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 31,
+          "score": 0.5137
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 36,
+          "score": 0.5114
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.5112
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 34,
+          "score": 0.5085
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 34,
+          "score": 0.5047
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5037
+        },
+        {
+          "title": "Recognition of Prior Learning",
+          "page": 7,
+          "score": 0.5031
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 31,
+          "score": 0.499
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 45,
+          "score": 0.494
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.4926
+        },
+        {
+          "title": "Postgraduate Research Regulations",
+          "page": 49,
+          "score": 0.4919
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.5843,
+      "chat": {
+        "status": 200,
+        "seconds": 3.83,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    },
+    {
+      "id": "HO16",
+      "category": "out_of_scope",
+      "expect": "fallback",
+      "question": "Can I get a refund for my gym membership if I leave the university?",
+      "retrieved": [
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 8,
+          "score": 0.6289
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 7,
+          "score": 0.6143
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 5,
+          "score": 0.606
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.6048
+        },
+        {
+          "title": "Study Regulations",
+          "page": 14,
+          "score": 0.599
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 10,
+          "score": 0.5977
+        },
+        {
+          "title": "Study Regulations",
+          "page": 18,
+          "score": 0.5885
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 13,
+          "score": 0.5858
+        },
+        {
+          "title": "Admissions",
+          "page": 4,
+          "score": 0.5835
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 7,
+          "score": 0.5822
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 16,
+          "score": 0.5817
+        },
+        {
+          "title": "Study Regulations",
+          "page": 9,
+          "score": 0.5805
+        },
+        {
+          "title": "Medical Degree Assessment Regulations",
+          "page": 13,
+          "score": 0.5803
+        },
+        {
+          "title": "Study Regulations",
+          "page": 4,
+          "score": 0.5779
+        },
+        {
+          "title": "Study Regulations",
+          "page": 12,
+          "score": 0.5775
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 9,
+          "score": 0.5767
+        },
+        {
+          "title": "Academic Appeals",
+          "page": 8,
+          "score": 0.5763
+        },
+        {
+          "title": "General Regulations for Assessment & Award",
+          "page": 29,
+          "score": 0.576
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 26,
+          "score": 0.5737
+        },
+        {
+          "title": "Undergraduate Assessment Regulations",
+          "page": 13,
+          "score": 0.5727
+        }
+      ],
+      "expected": null,
+      "rank": null,
+      "top_score": 0.6289,
+      "chat": {
+        "status": 200,
+        "seconds": 3.49,
+        "answer": "not certain / no source found",
+        "citations": [],
+        "cached": null,
+        "answer_verdict": "correct",
+        "points": [],
+        "forbidden": [],
+        "cited": true,
+        "verdict": "pass"
+      }
+    }
+  ],
+  "summary": {
+    "retrieval": null,
+    "by_category": {},
+    "stale_ranked_above_current": [],
+    "threshold": 0.58,
+    "top_k": 12,
+    "sweep": [
+      {
+        "threshold": 0.45,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 0,
+        "out_of_scope_total": 16
+      },
+      {
+        "threshold": 0.5,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 1,
+        "out_of_scope_total": 16
+      },
+      {
+        "threshold": 0.55,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 2,
+        "out_of_scope_total": 16
+      },
+      {
+        "threshold": 0.58,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 2,
+        "out_of_scope_total": 16
+      },
+      {
+        "threshold": 0.6,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 5,
+        "out_of_scope_total": 16
+      },
+      {
+        "threshold": 0.65,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 13,
+        "out_of_scope_total": 16
+      },
+      {
+        "threshold": 0.7,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 16,
+        "out_of_scope_total": 16
+      },
+      {
+        "threshold": 0.75,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 16,
+        "out_of_scope_total": 16
+      },
+      {
+        "threshold": 0.8,
+        "in_scope_reach_llm": 0,
+        "in_scope_total": 0,
+        "out_of_scope_fall_back": 16,
+        "out_of_scope_total": 16
+      }
+    ],
+    "lowest_in_scope_top_score": null,
+    "highest_out_of_scope_top_score": 0.6769,
+    "chat": {
+      "asked": 16,
+      "errors": 0,
+      "answer_accuracy": 0.938,
+      "points_found": null,
+      "citation_accuracy": 0.938,
+      "two_citations": 0.0,
+      "under_two_citations": [
+        "HO7"
+      ],
+      "pass": 15,
+      "fail": 1,
+      "manual": 0,
+      "answers": {
+        "correct": 15,
+        "partly": 0,
+        "wrong": 1
+      },
+      "cached": 0,
+      "failures_by_cause": {
+        "threshold": 1
+      }
+    }
+  }
+}

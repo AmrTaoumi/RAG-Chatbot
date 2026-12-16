@@ -15,21 +15,23 @@
    - Chat makes at most 15 LLM requests per minute and 45 per day, counting every retry.
    - When this budget is used up, cache hits still get 200 and cache misses get 503 with `Retry-After`.
 3. As a student, I want the chatbot to stay available when another user sends many questions.
-   - A user (JWT `sub`, or IP if not logged in) sending more than 5 requests per minute gets 429 with `Retry-After`.
+   - A logged-in user (JWT `sub`) sending more than 5 requests per minute gets 429 with `Retry-After`. Requests without a valid token get 401 before this check.
    - Other users are not affected and still get 200.
 
 ## B. Where it fits
 
 - **New:** no new service. Both parts live in chat, the only service that calls the LLM.
-- **Changed:** chat (8004) gets a database connection, embeds questions with `BAAI/bge-small-en-v1.5` (same model and query prefix as retrieval), checks both limits and consumes `ChunksIndexed`. The DB gets two tables (section C).
-- **Unchanged:** ingestion, extraction, indexing, retrieval.
+- **Changed:**
+  - chat (8004) gets a database connection, embeds questions with `BAAI/bge-small-en-v1.5` (same model and query prefix as retrieval), checks both limits and consumes `ChunksIndexed`. The DB gets two tables (section C).
+  - indexing publishes `ChunksIndexed` with `mandatory=True` and publisher confirms, now that chat consumes it, and declares chat's queue `chat.chunks-indexed` on startup.
+- **Unchanged:** ingestion, extraction, retrieval.
 
 ```mermaid
 flowchart LR
     UI([Web UI<br/>served by chat])
     CHAT[chat-service<br/>rate limits + semantic cache]
     RET[retrieval-service]
-    PIPE[ingestion, extraction,<br/>indexing - unchanged]
+    PIPE[ingestion, extraction,<br/>indexing - only indexing changed]
     MQ{{RabbitMQ<br/>exchange rag.topic}}
     DB[(Postgres + pgvector<br/>+ semantic_cache, rate_limits)]
     LLM[OpenRouter LLM<br/>20/min, 50/day]
@@ -53,7 +55,7 @@ flowchart LR
     class CHAT,DB changed
 ```
 
-Orange = new (rate limits R, cache A2/A7, cache invalidation C). Yellow border = changed (chat, DB). Blue (A) and green (B) are the flows from `docs/architecture/architecture-event-flow.md`, renumbered to include the new cache steps (A2, A7), with the pipeline services collapsed into one box. On a cache hit, chat skips A3–A6.
+Orange = new (rate limits R, cache A2/A7, cache invalidation C). Yellow border = changed (chat, DB). In the pipeline box only indexing changes, to publish `ChunksIndexed` with `mandatory=True`. Blue (A) and green (B) are the flows from `docs/architecture/architecture-event-flow.md`, renumbered to include the new cache steps (A2, A7), with the pipeline services collapsed into one box. On a cache hit, chat skips A3–A6.
 
 ## C. Interfaces
 
@@ -95,15 +97,17 @@ Chat binds queue `chat.chunks-indexed` to `chunks.indexed`, making it the first 
 
 **Data model.** Both tables are owned by chat and created on startup.
 - `semantic_cache(id, question, embedding vector(384), answer, citations JSONB, created_at, expires_at)`. `expires_at` is `created_at` + 24 hours; expired rows are ignored.
-- `rate_limits(key, window_start, count)`, where `key` is `user:<sub>`, `ip:<address>`, `llm:minute` or `llm:day`. Rows older than a day are deleted, so IP addresses are not kept.
+- `rate_limits(key, window_start, count)`, where `key` is `user:<sub>`, `llm:minute` or `llm:day`. Rows older than a day are deleted.
 
 ## D. How
 
 - **Order in `/chat`:** per-user limit → embed question → cache lookup → retrieval and score threshold → global budget → LLM → save to cache. The cache comes before the budget, so cached questions still work once the budget is used up.
 - **Retries:** chat checks and counts the global budget before every LLM attempt, including retries, because OpenRouter counts each one. If the budget runs out mid-retry, chat stops and returns 503.
 - **Counting:** fixed one-minute and one-day windows. Each count is one atomic upsert, so two concurrent requests cannot both slip under the limit.
-- **Similarity:** pgvector cosine distance on question embeddings, as in retrieval. 0.92 will be tuned on paraphrases (should hit) against near-misses such as "miss classes" vs "miss 5 classes" (should not).
+- **Cleanup:** a background thread in chat deletes `rate_limits` rows whose window started more than 24 hours ago, and expired `semantic_cache` rows, at startup and then every hour (`CLEANUP_INTERVAL_SECONDS`). Today's day window started less than 24 hours ago, so live counters are never deleted. `/chat` only updates the current windows, so it never waits on the cleanup's row locks. There is no index on `window_start`: after cleanup the table holds about a day of rows, and an index would slow every count.
+- **Similarity:** pgvector cosine distance on question embeddings, as in retrieval. 0.92, tuned on 72 question pairs, plus a guard for numbers, negations and opposites; see [`cache-similarity-tuning.md`](cache-similarity-tuning.md).
 - **Invalidation:** every `ChunksIndexed` clears the cache, so no answer built from old documents survives. The 24-hour TTL is the safety net.
+  - A request already waiting on the LLM when the cache is cleared can still save an answer built from the old chunks. Chat clears the cache a second time 5 minutes later, longer than the slowest request (about 195 s: 30 s retrieval, 5 LLM tries of 30 s and 15 s backoff).
   - **Note:** ingestion skips URLs it has already seen, so a PDF replaced at the same URL is not re-indexed and `ChunksIndexed` is not sent. The 24-hour TTL limits stale cache answers to one day. Re-checking known PDFs by content hash is future work.
 - **Failure:** if Postgres is down, `/chat` returns 503. Retrieval cannot work without it either, so skipping the limits would not help.
 - **Privacy:** the cache is shared and stores no user data, matching Tier 1.
@@ -133,3 +137,28 @@ Chat binds queue `chat.chunks-indexed` to `chunks.indexed`, making it the first 
 - **Unit:** window counting, `Retry-After`, similarity at the threshold, fallbacks not saved, each retry counted in the budget.
 - **Integration** (TestClient + test Postgres, LLM mocked): the 6th request in a minute from one user gets 429 while another user gets 200; with the budget used up, a new question gets 503 with no LLM call and a cached one gets 200; asking twice calls the LLM once; `ChunksIndexed` empties the cache.
 - **Done when** all section A criteria pass in CI.
+
+## G. As built
+
+All Tier 2 issues are closed (milestone Sprint 2). The plan's six items became nine issues (T2-1 to T2-9) so each could be one PR. "Commits by" lists everyone who committed to the PR's branch.
+
+| Issue | Item | PR | Commits by |
+|---|---|---|---|
+| #72 T2-1 | Tier 2 tables, settings, bge-small in chat | #102 | Amr |
+| #79 T2-2, #73 T2-3 | Per-user limit (429), shared LLM budget (503), every retry counted | #108 | Walid, Amr |
+| #74 T2-4 | Semantic cache: lookup, save, `cached` | #104 | Layla, Amr |
+| #75 T2-5 | `ChunksIndexed` clears the cache | #105 | Amr |
+| #80 T2-6 | Clean up old `rate_limits` and cache rows | #111 | Amr |
+| #76 T2-7 | Tune `CACHE_SIMILARITY` | #106 | Layla |
+| #77 T2-8 | UI messages for 429 / 503 | #95 | Walid, Amr |
+| #78 T2-9 | Cross-cutting tests and docs | tests and docs in #104, #105, #108, #111 | Walid |
+
+**What changed from the plan:**
+
+- **Cache guard (#106, #112).** Tuning on 72 question pairs showed that cosine similarity alone matches questions that differ in a number, a negation or an opposite word ("full-time" and "part-time"). Chat now also requires these to match, and `CACHE_SIMILARITY` is 0.92. See [`cache-similarity-tuning.md`](cache-similarity-tuning.md).
+- **Second cache clear (#105).** A request already waiting on the LLM during a re-index could save an answer built from old chunks, so chat clears the cache again after `RECLEAR_DELAY` (300 s).
+- **Cleanup job (#111)** was not in the plan: a background thread deletes old counters and expired cache rows every `CLEANUP_INTERVAL_SECONDS`.
+- **Database down (#111):** `/chat` answers 503 instead of 500.
+- **RabbitMQ (#110):** restarts by itself and keeps its queues on a volume, so `ChunksIndexed` is not lost while chat is down. See [`rabbitmq-resilience.md`](rabbitmq-resilience.md).
+
+**Verification:** section F's unit and integration cases are in the chat tests and in `tests/integration/test_limits.py`, `test_semantic_cache.py`, `test_cache_invalidation.py` and `test_tier2_setup.py`. The end-to-end eval on a fresh stack with all Tier 2 changes kept answer accuracy at 0.909 and served no stale cache answers. Coverage and the test list: [`docs/testing/`](../testing/README.md).

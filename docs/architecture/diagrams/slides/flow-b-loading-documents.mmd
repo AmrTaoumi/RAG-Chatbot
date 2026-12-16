@@ -1,0 +1,37 @@
+---
+config:
+  layout: elk
+  themeVariables:
+    fontSize: 26px
+  flowchart:
+    padding: 18
+    nodeSpacing: 70
+    rankSpacing: 90
+    wrappingWidth: 380
+---
+flowchart LR
+    OP([Operator])
+    ING[ingestion-service]
+    MARP[MARP website<br/>index page + PDFs]
+    DB_B[(Postgres + pgvector)]
+    MQ_B{{RabbitMQ<br/>exchange rag.topic}}
+    EXT[extraction-service]
+    IDX[indexing-service]
+    CHAT[chat-service]
+
+    OP -->|"B1: POST /discover"| ING
+    ING <-->|"B2: get index page (finder), B5: get PDF file (downloader)"| MARP
+    ING <-->|"B3: check and save discovered URLs"| DB_B
+    ING <-.->|"B4: DocumentDiscovered (published, delivered back)"| MQ_B
+    ING -->|"B6: write PDF to shared pdfs volume"| EXT
+    ING -.->|"B7: DocumentFetched"| MQ_B
+    MQ_B -.->|"B7: DocumentFetched"| EXT
+    EXT -->|"B8: save extracted documents"| DB_B
+    EXT -.->|"B9: DocumentExtracted"| MQ_B
+    MQ_B -.->|"B9: DocumentExtracted"| IDX
+    IDX -->|"B10: write chunks + embeddings"| DB_B
+    IDX -.->|"B11: ChunksIndexed"| MQ_B
+    MQ_B -.->|"B11: ChunksIndexed (chat clears semantic cache)"| CHAT
+
+    linkStyle 0,1,2,3,4,5,6,7,8,9,10,11,12 stroke:#16a34a,stroke-width:4px
+    classDef default font-size:26px

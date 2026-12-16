@@ -1,19 +1,23 @@
-'''
-retrieval service. Its job is to take a user's question, find the most relevant pieces 
-of information in a database, and return them. It also sends an event to RabbitMQ to 
+"""
+retrieval service. Its job is to take a user's question, find the most relevant pieces
+of information in a database, and return them. It also sends an event to RabbitMQ to
 let other services know that retrieval has finished
 
-'''
-import uuid
-import logging #lets application record messages about what is happening
-import sys
-import os 
-import psycopg #to communicate with PostgreSQL databases
+"""
+
 import json
-import pika #communicating with rabbitmq
+import logging
+import os
+import sys
+import uuid
 from datetime import datetime, timezone
-from fastapi import FastAPI, Query, Header, HTTPException
+
+import pika
+import psycopg
+from fastapi import FastAPI, Header, HTTPException, Query, Response
 from sentence_transformers import SentenceTransformer
+
+from publisher import Publisher
 
 logging.basicConfig(
     stream=sys.stdout,
@@ -29,8 +33,10 @@ QUERY_PREFIX = "Represent this sentence for searching relevant passages: "
 
 model = SentenceTransformer(MODEL_NAME)
 
-def embed(text): # turns text into 384 numbers
+
+def embed(text):  # turns text into 384 numbers
     return model.encode(QUERY_PREFIX + text, normalize_embeddings=True).tolist()
+
 
 SEARCH_SQL = """
     SELECT chunk_id, doc_id, title, url, page, text,
@@ -39,14 +45,34 @@ SEARCH_SQL = """
     ORDER BY embedding <=> %(v)s::vector, chunk_id
     LIMIT %(k)s
 """
+MAX_MERGED = 3  # at most 3 neighbouring chunks (about 520 tokens) joined into one snippet
+# the HNSW index looks at ef_search candidates (pgvector default 40), but the query asks for
+# k * 3 rows, up to 60, so a lower value would silently return fewer rows than asked
+EF_SEARCH = 100
 
 
-def run_search(vector, k): #finds the closest chunks in the database
+def chunk_index(result):
+    # chunk_id is "{doc_id}-p{page}-c{index}"
+    return int(result["chunk_id"].rsplit("-c", 1)[1])
+
+
+def find_group(result, picked):
+    # the picked snippet this chunk sits directly before or after on the same page, or None
+    for p in picked:
+        if p["doc_id"] == result["doc_id"] and p["page"] == result["page"]:
+            i = chunk_index(result)
+            if i == min(p["merged"]) - 1 or i == max(p["merged"]) + 1:
+                return p
+    return None
+
+
+def run_search(vector, k):  # finds the closest chunks in the database
     # pgvector accepts a vector written as text
     v = "[" + ",".join(str(x) for x in vector) + "]"
     with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=10) as conn:
-        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k}).fetchall() # executes the SQL query
-    return [
+        conn.execute(f"SET hnsw.ef_search = {EF_SEARCH}")
+        rows = conn.execute(SEARCH_SQL, {"v": v, "k": k * 3}).fetchall()
+    results = [
         {
             "chunk_id": r[0],
             "doc_id": r[1],
@@ -59,9 +85,45 @@ def run_search(vector, k): #finds the closest chunks in the database
         for r in rows
     ]
 
+    # a neighbour of a picked chunk holds the previous or next part of the same page,
+    # so it is joined onto that snippet instead of taking its own slot or being dropped
+    picked = []
+    for result in results:
+        group = find_group(result, picked)
+        if group is None:
+            if len(picked) < k:
+                result["merged"] = [chunk_index(result)]
+                picked.append(result)
+        elif len(group["merged"]) < MAX_MERGED:
+            if chunk_index(result) < min(group["merged"]):
+                group["text"] = result["text"] + " " + group["text"]
+            else:
+                group["text"] = group["text"] + " " + result["text"]
+            group["merged"].append(chunk_index(result))
+    for p in picked:
+        del p["merged"]
+    return picked
 
-EXCHANGE = "rag.topic" # the exchange receives messages and routes them to matching queues
-ROUTING_KEY = "retrieval.completed" # the routing key identifies the type of event being published
+
+EXCHANGE = "rag.topic"
+ROUTING_KEY = "retrieval.completed"
+
+
+# short so a blocked broker drops the event, not the request
+SOCKET_TIMEOUT = 2
+STACK_TIMEOUT = 3
+BLOCKED_CONNECTION_TIMEOUT = 2
+
+
+def connection_parameters(url):
+    params = pika.URLParameters(url)
+    params.socket_timeout = SOCKET_TIMEOUT
+    params.stack_timeout = STACK_TIMEOUT
+    params.blocked_connection_timeout = BLOCKED_CONNECTION_TIMEOUT
+    return params
+
+
+publisher = Publisher(lambda: connection_parameters(os.environ["RABBITMQ_URL"]), EXCHANGE)
 
 
 def publish_retrieval_completed(query, k, results, correlation_id):
@@ -88,24 +150,28 @@ def publish_retrieval_completed(query, k, results, correlation_id):
     }
     # the search result matters more than the event, so a broker problem is logged, not raised
     try:
-        connection = pika.BlockingConnection(pika.URLParameters(os.environ["RABBITMQ_URL"]))
-        try:
-            channel = connection.channel() #opens a channel for communicating with RabbitMQ
-            channel.exchange_declare(exchange=EXCHANGE, exchange_type="topic", durable=True)
-            channel.basic_publish(
-                exchange=EXCHANGE,
-                routing_key=ROUTING_KEY,
-                body=json.dumps(event),
-                properties=pika.BasicProperties(delivery_mode=2, content_type="application/json"),
-            )
-        finally:
-            connection.close()
+        publisher.publish(ROUTING_KEY, json.dumps(event))
     except Exception as e:
         logger.warning("could not publish RetrievalCompleted: %s", e)
 
-@app.get("/health")
-def health():
-    return {"status": "ok"}
+
+def database_ok():
+    try:
+        with psycopg.connect(os.environ["DATABASE_URL"], connect_timeout=2) as conn:
+            conn.execute("SELECT 1")
+        return True
+    except psycopg.Error:
+        return False
+
+
+@app.get("/health", summary="Health check: database")
+def health(response: Response):
+    # 503 when Postgres is down so the compose healthcheck sees it
+    database = "ok" if database_ok() else "unavailable"
+    if database != "ok":
+        response.status_code = 503
+    return {"status": "ok" if database == "ok" else "unavailable", "database": database}
+
 
 @app.get("/search")
 def search(
@@ -113,7 +179,7 @@ def search(
     k: int = Query(5, ge=1, le=20),
     x_correlation_id: str | None = Header(None),
 ):
-    # chat sends its correlation ID ,if it is missing this search starts a new one
+    # chat sends its correlation ID; if it is missing, this search starts a new one
     correlation_id = x_correlation_id or str(uuid.uuid4())
     try:
         results = run_search(embed(q), k)

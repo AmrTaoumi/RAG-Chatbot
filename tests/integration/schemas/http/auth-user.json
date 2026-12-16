@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "POST /auth/register and GET /auth/me response (auth)",
+  "description": "Written from docs/architecture/contracts.md, Auth.",
+  "type": "object",
+  "required": [
+    "user_id",
+    "email"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "user_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "email": {
+      "type": "string",
+      "format": "email",
+      "maxLength": 254
+    }
+  }
+}

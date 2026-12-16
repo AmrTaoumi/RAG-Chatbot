@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "GET /health response (every service)",
+  "description": "Written from docs/architecture/contracts.md, Services and Ports.",
+  "type": "object",
+  "required": [
+    "status",
+    "database"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "status": {
+      "enum": [
+        "ok",
+        "unavailable"
+      ]
+    },
+    "database": {
+      "description": "whether SELECT 1 on Postgres succeeds",
+      "enum": [
+        "ok",
+        "unavailable"
+      ]
+    },
+    "consumer": {
+      "description": "ingestion, extraction, indexing and chat: whether the event consumer is listening",
+      "enum": [
+        "connected",
+        "reconnecting"
+      ]
+    }
+  }
+}

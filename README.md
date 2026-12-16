@@ -179,8 +179,8 @@ On Windows, run the commands below in Git Bash or WSL.
 ### Installation
 
 ```bash
-git clone https://github.com/AmrTaoumi/RAG-Chatbot-.git
-cd RAG-Chatbot-
+git clone https://github.com/AmrTaoumi/RAG-Chatbot.git
+cd RAG-Chatbot
 cp .env.example .env
 ```
 
